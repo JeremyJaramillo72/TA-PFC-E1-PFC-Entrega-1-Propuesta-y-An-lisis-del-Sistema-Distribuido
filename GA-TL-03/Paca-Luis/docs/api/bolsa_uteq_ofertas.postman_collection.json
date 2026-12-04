@@ -1,0 +1,2396 @@
+{
+  "info": {
+    "_postman_id": "4c6e8f21-3d7a-4b92-8e15-9a20b5c7d401",
+    "name": "Bolsa de Empleos UTEQ — Servicio de Ofertas y Validación (GA-TL-03)",
+    "description": "Colección de Postman v2.1 alineada con docs/api/openapi.yaml para el microservicio Servicio de Ofertas y Validación (GA-TL-03, Aplicaciones Distribuidas ISR-701). Emplea las variables {{baseUrl}} y {{token}} e incluye ejemplos de solicitud y respuesta idénticos al contrato OpenAPI 3.0.3.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Listar ofertas laborales vigentes (GET /api/v1/ofertas)",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas?page=1&limit=10&carrera=Ingeniería en Software&modalidad=HIBRIDO&ciudad=Quevedo&procedencia=INTERNA",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Número de página solicitada (inicia en 1)."
+            },
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Cantidad de ofertas por página (1 a 50)."
+            },
+            {
+              "key": "carrera",
+              "value": "Ingeniería en Software",
+              "description": "Filtro por carrera UTEQ."
+            },
+            {
+              "key": "modalidad",
+              "value": "HIBRIDO",
+              "description": "Filtro por modalidad laboral."
+            },
+            {
+              "key": "ciudad",
+              "value": "Quevedo",
+              "description": "Filtro por ciudad o provincia."
+            },
+            {
+              "key": "procedencia",
+              "value": "INTERNA",
+              "description": "Filtro INTERNA o EXTERNA."
+            }
+          ]
+        },
+        "description": "Devuelve una página de ofertas laborales aprobadas y vigentes (**RF-03**, **RF-10**), permitiendo filtrar por carrera objetivo, modalidad, ciudad y procedencia (`INTERNA` o `EXTERNA`). La consulta es pública (`security: []`) y utiliza paginación explícita (`page`, `limit`) para sostener el objetivo de latencia `p95 <= 300 ms` (**RNF-01**)."
+      },
+      "response": [
+        {
+          "name": "200 OK - Listado paginado de ofertas",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&limit=10&carrera=Ingeniería en Software&modalidad=HIBRIDO&ciudad=Quevedo&procedencia=INTERNA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página solicitada (inicia en 1)."
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Cantidad de ofertas por página (1 a 50)."
+                },
+                {
+                  "key": "carrera",
+                  "value": "Ingeniería en Software",
+                  "description": "Filtro por carrera UTEQ."
+                },
+                {
+                  "key": "modalidad",
+                  "value": "HIBRIDO",
+                  "description": "Filtro por modalidad laboral."
+                },
+                {
+                  "key": "ciudad",
+                  "value": "Quevedo",
+                  "description": "Filtro por ciudad o provincia."
+                },
+                {
+                  "key": "procedencia",
+                  "value": "INTERNA",
+                  "description": "Filtro INTERNA o EXTERNA."
+                }
+              ]
+            },
+            "description": "Devuelve una página de ofertas laborales aprobadas y vigentes (**RF-03**, **RF-10**), permitiendo filtrar por carrera objetivo, modalidad, ciudad y procedencia (`INTERNA` o `EXTERNA`). La consulta es pública (`security: []`) y utiliza paginación explícita (`page`, `limit`) para sostener el objetivo de latencia `p95 <= 300 ms` (**RNF-01**)."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"items\": [\n    {\n      \"id\": \"OFE-2026-101\",\n      \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n      \"cargo\": \"Desarrollador Full Stack Python y React Jr.\",\n      \"carreraObjetivo\": \"Ingeniería en Software\",\n      \"modalidad\": \"HIBRIDO\",\n      \"ciudad\": \"Quevedo, Los Ríos\",\n      \"salarioMinimo\": 900,\n      \"salarioMaximo\": 1250,\n      \"moneda\": \"USD\",\n      \"procedencia\": \"INTERNA\",\n      \"fuenteExterna\": null,\n      \"enlaceOriginal\": null,\n      \"estado\": \"APROBADA\",\n      \"fechaCierrePostulacion\": \"2027-02-10\",\n      \"fechaCreacion\": \"2026-12-03T15:20:00Z\"\n    },\n    {\n      \"id\": \"OFE-2026-102\",\n      \"razonSocialEmpresa\": \"Industrias Lácteas Andinas S.A.\",\n      \"cargo\": \"Analista de Datos y ETL Jr.\",\n      \"carreraObjetivo\": \"Ingeniería en Software\",\n      \"modalidad\": \"REMOTO\",\n      \"ciudad\": \"Quito, Pichincha\",\n      \"salarioMinimo\": 1050,\n      \"salarioMaximo\": 1400,\n      \"moneda\": \"USD\",\n      \"procedencia\": \"EXTERNA\",\n      \"fuenteExterna\": \"Computrabajo\",\n      \"enlaceOriginal\": \"https://ec.computrabajo.com/ofertas-de-trabajo/oferta-analista-datos-uteq-88421\",\n      \"estado\": \"APROBADA\",\n      \"fechaCierrePostulacion\": \"2027-02-18\",\n      \"fechaCreacion\": \"2026-12-03T16:05:00Z\"\n    }\n  ],\n  \"paginacion\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"totalRegistros\": 2,\n    \"totalPaginas\": 1,\n    \"tieneSiguiente\": false,\n    \"tieneAnterior\": false\n  }\n}"
+        },
+        {
+          "name": "400 Bad Request - Parámetro limit fuera de rango",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&limit=10&carrera=Ingeniería en Software&modalidad=HIBRIDO&ciudad=Quevedo&procedencia=INTERNA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página solicitada (inicia en 1)."
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Cantidad de ofertas por página (1 a 50)."
+                },
+                {
+                  "key": "carrera",
+                  "value": "Ingeniería en Software",
+                  "description": "Filtro por carrera UTEQ."
+                },
+                {
+                  "key": "modalidad",
+                  "value": "HIBRIDO",
+                  "description": "Filtro por modalidad laboral."
+                },
+                {
+                  "key": "ciudad",
+                  "value": "Quevedo",
+                  "description": "Filtro por ciudad o provincia."
+                },
+                {
+                  "key": "procedencia",
+                  "value": "INTERNA",
+                  "description": "Filtro INTERNA o EXTERNA."
+                }
+              ]
+            },
+            "description": "Devuelve una página de ofertas laborales aprobadas y vigentes (**RF-03**, **RF-10**), permitiendo filtrar por carrera objetivo, modalidad, ciudad y procedencia (`INTERNA` o `EXTERNA`). La consulta es pública (`security: []`) y utiliza paginación explícita (`page`, `limit`) para sostener el objetivo de latencia `p95 <= 300 ms` (**RNF-01**)."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:20:10Z\",\n  \"status\": 400,\n  \"codigo\": \"INVALID_QUERY_PARAM\",\n  \"mensaje\": \"Uno o más parámetros de consulta o paginación son inválidos.\",\n  \"ruta\": \"/api/v1/ofertas\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": [\n    {\n      \"campo\": \"limit\",\n      \"mensaje\": \"El parámetro limit debe ser un número entero entre 1 y 50.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "404 Not Found - Página sin ofertas disponibles",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&limit=10&carrera=Ingeniería en Software&modalidad=HIBRIDO&ciudad=Quevedo&procedencia=INTERNA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página solicitada (inicia en 1)."
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Cantidad de ofertas por página (1 a 50)."
+                },
+                {
+                  "key": "carrera",
+                  "value": "Ingeniería en Software",
+                  "description": "Filtro por carrera UTEQ."
+                },
+                {
+                  "key": "modalidad",
+                  "value": "HIBRIDO",
+                  "description": "Filtro por modalidad laboral."
+                },
+                {
+                  "key": "ciudad",
+                  "value": "Quevedo",
+                  "description": "Filtro por ciudad o provincia."
+                },
+                {
+                  "key": "procedencia",
+                  "value": "INTERNA",
+                  "description": "Filtro INTERNA o EXTERNA."
+                }
+              ]
+            },
+            "description": "Devuelve una página de ofertas laborales aprobadas y vigentes (**RF-03**, **RF-10**), permitiendo filtrar por carrera objetivo, modalidad, ciudad y procedencia (`INTERNA` o `EXTERNA`). La consulta es pública (`security: []`) y utiliza paginación explícita (`page`, `limit`) para sostener el objetivo de latencia `p95 <= 300 ms` (**RNF-01**)."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:21:05Z\",\n  \"status\": 404,\n  \"codigo\": \"PAGE_NOT_FOUND\",\n  \"mensaje\": \"No existen ofertas vigentes en la página solicitada para los criterios de búsqueda.\",\n  \"ruta\": \"/api/v1/ofertas\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno del servidor",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&limit=10&carrera=Ingeniería en Software&modalidad=HIBRIDO&ciudad=Quevedo&procedencia=INTERNA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página solicitada (inicia en 1)."
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Cantidad de ofertas por página (1 a 50)."
+                },
+                {
+                  "key": "carrera",
+                  "value": "Ingeniería en Software",
+                  "description": "Filtro por carrera UTEQ."
+                },
+                {
+                  "key": "modalidad",
+                  "value": "HIBRIDO",
+                  "description": "Filtro por modalidad laboral."
+                },
+                {
+                  "key": "ciudad",
+                  "value": "Quevedo",
+                  "description": "Filtro por ciudad o provincia."
+                },
+                {
+                  "key": "procedencia",
+                  "value": "INTERNA",
+                  "description": "Filtro INTERNA o EXTERNA."
+                }
+              ]
+            },
+            "description": "Devuelve una página de ofertas laborales aprobadas y vigentes (**RF-03**, **RF-10**), permitiendo filtrar por carrera objetivo, modalidad, ciudad y procedencia (`INTERNA` o `EXTERNA`). La consulta es pública (`security: []`) y utiliza paginación explícita (`page`, `limit`) para sostener el objetivo de latencia `p95 <= 300 ms` (**RNF-01**)."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:22:00Z\",\n  \"status\": 500,\n  \"codigo\": \"INTERNAL_SERVER_ERROR\",\n  \"mensaje\": \"Ocurrió un fallo interno al consultar el catálogo en el Servicio de Ofertas y Validación.\",\n  \"ruta\": \"/api/v1/ofertas\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "2. Registrar nueva oferta laboral (POST /api/v1/ofertas)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas"
+          ]
+        },
+        "description": "Registra una vacante laboral enviada por una empresa autenticada con token **Bearer JWT** y rol `EMPRESA` (**RF-07**, **RNF-04**). Toda vacante nueva se almacena en estado `PENDIENTE_VALIDACION` y no aparece en el catálogo público hasta superar la revisión institucional (**RF-09**).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"empresaId\": \"EMP-QUE-027\",\n  \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n  \"cargo\": \"Desarrollador Full Stack Python y React Jr.\",\n  \"descripcion\": \"Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o áreas afines\",\n    \"Experiencia académica o laboral en Python 3.11+ y consultas SQL\",\n    \"Manejo de Git y contenedores Docker\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 900,\n  \"salarioMaximo\": 1250,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 2,\n  \"fechaCierrePostulacion\": \"2027-02-10\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 Created - Oferta creada en estado PENDIENTE_VALIDACION",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "description": "Registra una vacante laboral enviada por una empresa autenticada con token **Bearer JWT** y rol `EMPRESA` (**RF-07**, **RNF-04**). Toda vacante nueva se almacena en estado `PENDIENTE_VALIDACION` y no aparece en el catálogo público hasta superar la revisión institucional (**RF-09**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresaId\": \"EMP-QUE-027\",\n  \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n  \"cargo\": \"Desarrollador Full Stack Python y React Jr.\",\n  \"descripcion\": \"Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o áreas afines\",\n    \"Experiencia académica o laboral en Python 3.11+ y consultas SQL\",\n    \"Manejo de Git y contenedores Docker\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 900,\n  \"salarioMaximo\": 1250,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 2,\n  \"fechaCierrePostulacion\": \"2027-02-10\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/ofertas/OFE-2026-101"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"OFE-2026-101\",\n  \"empresaId\": \"EMP-QUE-027\",\n  \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n  \"cargo\": \"Desarrollador Full Stack Python y React Jr.\",\n  \"descripcion\": \"Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o áreas afines\",\n    \"Experiencia académica o laboral en Python 3.11+ y consultas SQL\",\n    \"Manejo de Git y contenedores Docker\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 900,\n  \"salarioMaximo\": 1250,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 2,\n  \"procedencia\": \"INTERNA\",\n  \"fuenteExterna\": null,\n  \"enlaceOriginal\": null,\n  \"estado\": \"PENDIENTE_VALIDACION\",\n  \"motivoRechazo\": null,\n  \"fechaCierrePostulacion\": \"2027-02-10\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\",\n  \"fechaCreacion\": \"2026-12-03T15:20:00Z\",\n  \"fechaActualizacion\": \"2026-12-03T15:20:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Fecha de cierre inválida",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "description": "Registra una vacante laboral enviada por una empresa autenticada con token **Bearer JWT** y rol `EMPRESA` (**RF-07**, **RNF-04**). Toda vacante nueva se almacena en estado `PENDIENTE_VALIDACION` y no aparece en el catálogo público hasta superar la revisión institucional (**RF-09**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresaId\": \"EMP-QUE-027\",\n  \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n  \"cargo\": \"Desarrollador Full Stack Python y React Jr.\",\n  \"descripcion\": \"Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o áreas afines\",\n    \"Experiencia académica o laboral en Python 3.11+ y consultas SQL\",\n    \"Manejo de Git y contenedores Docker\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 900,\n  \"salarioMaximo\": 1250,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 2,\n  \"fechaCierrePostulacion\": \"2027-02-10\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:23:15Z\",\n  \"status\": 400,\n  \"codigo\": \"VALIDATION_ERROR\",\n  \"mensaje\": \"El cuerpo de la solicitud contiene campos inválidos.\",\n  \"ruta\": \"/api/v1/ofertas\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": [\n    {\n      \"campo\": \"fechaCierrePostulacion\",\n      \"mensaje\": \"La fecha de cierre debe respetar el formato YYYY-MM-DD y ser posterior a hoy.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Token Bearer JWT faltante o inválido",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "description": "Registra una vacante laboral enviada por una empresa autenticada con token **Bearer JWT** y rol `EMPRESA` (**RF-07**, **RNF-04**). Toda vacante nueva se almacena en estado `PENDIENTE_VALIDACION` y no aparece en el catálogo público hasta superar la revisión institucional (**RF-09**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresaId\": \"EMP-QUE-027\",\n  \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n  \"cargo\": \"Desarrollador Full Stack Python y React Jr.\",\n  \"descripcion\": \"Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o áreas afines\",\n    \"Experiencia académica o laboral en Python 3.11+ y consultas SQL\",\n    \"Manejo de Git y contenedores Docker\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 900,\n  \"salarioMaximo\": 1250,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 2,\n  \"fechaCierrePostulacion\": \"2027-02-10\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:24:00Z\",\n  \"status\": 401,\n  \"codigo\": \"UNAUTHORIZED_TOKEN\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido y vigente para registrar ofertas laborales.\",\n  \"ruta\": \"/api/v1/ofertas\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "404 Not Found - Empresa colaboradora no encontrada",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "description": "Registra una vacante laboral enviada por una empresa autenticada con token **Bearer JWT** y rol `EMPRESA` (**RF-07**, **RNF-04**). Toda vacante nueva se almacena en estado `PENDIENTE_VALIDACION` y no aparece en el catálogo público hasta superar la revisión institucional (**RF-09**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresaId\": \"EMP-QUE-027\",\n  \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n  \"cargo\": \"Desarrollador Full Stack Python y React Jr.\",\n  \"descripcion\": \"Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o áreas afines\",\n    \"Experiencia académica o laboral en Python 3.11+ y consultas SQL\",\n    \"Manejo de Git y contenedores Docker\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 900,\n  \"salarioMaximo\": 1250,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 2,\n  \"fechaCierrePostulacion\": \"2027-02-10\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:24:40Z\",\n  \"status\": 404,\n  \"codigo\": \"COMPANY_NOT_FOUND\",\n  \"mensaje\": \"No se encontró la empresa colaboradora EMP-QUE-999 en el registro UTEQ.\",\n  \"ruta\": \"/api/v1/ofertas\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno del servidor",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "description": "Registra una vacante laboral enviada por una empresa autenticada con token **Bearer JWT** y rol `EMPRESA` (**RF-07**, **RNF-04**). Toda vacante nueva se almacena en estado `PENDIENTE_VALIDACION` y no aparece en el catálogo público hasta superar la revisión institucional (**RF-09**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresaId\": \"EMP-QUE-027\",\n  \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n  \"cargo\": \"Desarrollador Full Stack Python y React Jr.\",\n  \"descripcion\": \"Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o áreas afines\",\n    \"Experiencia académica o laboral en Python 3.11+ y consultas SQL\",\n    \"Manejo de Git y contenedores Docker\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 900,\n  \"salarioMaximo\": 1250,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 2,\n  \"fechaCierrePostulacion\": \"2027-02-10\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:25:10Z\",\n  \"status\": 500,\n  \"codigo\": \"INTERNAL_SERVER_ERROR\",\n  \"mensaje\": \"Ocurrió un fallo interno al registrar la oferta en el Servicio de Ofertas y Validación.\",\n  \"ruta\": \"/api/v1/ofertas\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "3. Consultar detalle de oferta por ID (GET /api/v1/ofertas/{ofertaId})",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas",
+            ":ofertaId"
+          ],
+          "variable": [
+            {
+              "key": "ofertaId",
+              "value": "OFE-2026-101",
+              "description": "Identificador único de la oferta laboral."
+            }
+          ]
+        },
+        "description": "Recupera todos los atributos de una vacante laboral a partir de su identificador único `ofertaId` (**RF-03**, **RF-10**), incluyendo descripción extensa, lista de requisitos, banda salarial, correo de contacto y enlace externo cuando corresponda. Ruta pública sin token JWT."
+      },
+      "response": [
+        {
+          "name": "200 OK - Detalle completo de la oferta",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral."
+                }
+              ]
+            },
+            "description": "Recupera todos los atributos de una vacante laboral a partir de su identificador único `ofertaId` (**RF-03**, **RF-10**), incluyendo descripción extensa, lista de requisitos, banda salarial, correo de contacto y enlace externo cuando corresponda. Ruta pública sin token JWT."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"OFE-2026-101\",\n  \"empresaId\": \"EMP-QUE-027\",\n  \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n  \"cargo\": \"Desarrollador Full Stack Python y React Jr.\",\n  \"descripcion\": \"Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o áreas afines\",\n    \"Experiencia académica o laboral en Python 3.11+ y consultas SQL\",\n    \"Manejo de Git y contenedores Docker\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 900,\n  \"salarioMaximo\": 1250,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 2,\n  \"procedencia\": \"INTERNA\",\n  \"fuenteExterna\": null,\n  \"enlaceOriginal\": null,\n  \"estado\": \"APROBADA\",\n  \"motivoRechazo\": null,\n  \"fechaCierrePostulacion\": \"2027-02-10\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\",\n  \"fechaCreacion\": \"2026-12-03T15:20:00Z\",\n  \"fechaActualizacion\": \"2026-12-03T16:40:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Formato inválido de ofertaId",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral."
+                }
+              ]
+            },
+            "description": "Recupera todos los atributos de una vacante laboral a partir de su identificador único `ofertaId` (**RF-03**, **RF-10**), incluyendo descripción extensa, lista de requisitos, banda salarial, correo de contacto y enlace externo cuando corresponda. Ruta pública sin token JWT."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:26:05Z\",\n  \"status\": 400,\n  \"codigo\": \"INVALID_PATH_PARAM\",\n  \"mensaje\": \"El identificador de oferta proporcionado en la ruta no cumple el formato esperado.\",\n  \"ruta\": \"/api/v1/ofertas/abc-123\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": [\n    {\n      \"campo\": \"ofertaId\",\n      \"mensaje\": \"El identificador debe seguir el patrón OFE-AAAA-NNN (ejemplo OFE-2026-101).\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "404 Not Found - Oferta no encontrada",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral."
+                }
+              ]
+            },
+            "description": "Recupera todos los atributos de una vacante laboral a partir de su identificador único `ofertaId` (**RF-03**, **RF-10**), incluyendo descripción extensa, lista de requisitos, banda salarial, correo de contacto y enlace externo cuando corresponda. Ruta pública sin token JWT."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:26:40Z\",\n  \"status\": 404,\n  \"codigo\": \"OFFER_NOT_FOUND\",\n  \"mensaje\": \"No se encontró ninguna oferta laboral con el identificador OFE-2026-999.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-999\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno del servidor",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral."
+                }
+              ]
+            },
+            "description": "Recupera todos los atributos de una vacante laboral a partir de su identificador único `ofertaId` (**RF-03**, **RF-10**), incluyendo descripción extensa, lista de requisitos, banda salarial, correo de contacto y enlace externo cuando corresponda. Ruta pública sin token JWT."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:27:15Z\",\n  \"status\": 500,\n  \"codigo\": \"INTERNAL_SERVER_ERROR\",\n  \"mensaje\": \"Ocurrió un fallo interno al consultar el detalle de la oferta solicitada.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "4. Actualizar oferta laboral por ID (PUT /api/v1/ofertas/{ofertaId})",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas",
+            ":ofertaId"
+          ],
+          "variable": [
+            {
+              "key": "ofertaId",
+              "value": "OFE-2026-101",
+              "description": "Identificador único de la oferta laboral a actualizar."
+            }
+          ]
+        },
+        "description": "Reemplaza integralmente los campos editables de una oferta laboral identificada por `ofertaId` (**RF-07**), tales como requisitos, banda salarial, plazas disponibles y fecha de cierre. Requiere autenticación **Bearer JWT** con rol `EMPRESA` propietario del registro (**RNF-04**).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cargo\": \"Desarrollador Full Stack Python y React Semi-Sr.\",\n  \"descripcion\": \"Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o Sistemas\",\n    \"Dominio de Python 3.11+, FastAPI, PostgreSQL y React\",\n    \"Conocimiento práctico de Docker y colas de mensajería\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 1050,\n  \"salarioMaximo\": 1450,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 3,\n  \"fechaCierrePostulacion\": \"2027-02-28\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Oferta actualizada correctamente",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a actualizar."
+                }
+              ]
+            },
+            "description": "Reemplaza integralmente los campos editables de una oferta laboral identificada por `ofertaId` (**RF-07**), tales como requisitos, banda salarial, plazas disponibles y fecha de cierre. Requiere autenticación **Bearer JWT** con rol `EMPRESA` propietario del registro (**RNF-04**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cargo\": \"Desarrollador Full Stack Python y React Semi-Sr.\",\n  \"descripcion\": \"Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o Sistemas\",\n    \"Dominio de Python 3.11+, FastAPI, PostgreSQL y React\",\n    \"Conocimiento práctico de Docker y colas de mensajería\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 1050,\n  \"salarioMaximo\": 1450,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 3,\n  \"fechaCierrePostulacion\": \"2027-02-28\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"OFE-2026-101\",\n  \"empresaId\": \"EMP-QUE-027\",\n  \"razonSocialEmpresa\": \"Corporación Cacaotera del Centro Cía. Ltda.\",\n  \"cargo\": \"Desarrollador Full Stack Python y React Semi-Sr.\",\n  \"descripcion\": \"Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o Sistemas\",\n    \"Dominio de Python 3.11+, FastAPI, PostgreSQL y React\",\n    \"Conocimiento práctico de Docker y colas de mensajería\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 1050,\n  \"salarioMaximo\": 1450,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 3,\n  \"procedencia\": \"INTERNA\",\n  \"fuenteExterna\": null,\n  \"enlaceOriginal\": null,\n  \"estado\": \"APROBADA\",\n  \"motivoRechazo\": null,\n  \"fechaCierrePostulacion\": \"2027-02-28\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\",\n  \"fechaCreacion\": \"2026-12-03T15:20:00Z\",\n  \"fechaActualizacion\": \"2026-12-03T18:10:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Rango salarial inconsistente",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a actualizar."
+                }
+              ]
+            },
+            "description": "Reemplaza integralmente los campos editables de una oferta laboral identificada por `ofertaId` (**RF-07**), tales como requisitos, banda salarial, plazas disponibles y fecha de cierre. Requiere autenticación **Bearer JWT** con rol `EMPRESA` propietario del registro (**RNF-04**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cargo\": \"Desarrollador Full Stack Python y React Semi-Sr.\",\n  \"descripcion\": \"Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o Sistemas\",\n    \"Dominio de Python 3.11+, FastAPI, PostgreSQL y React\",\n    \"Conocimiento práctico de Docker y colas de mensajería\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 1050,\n  \"salarioMaximo\": 1450,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 3,\n  \"fechaCierrePostulacion\": \"2027-02-28\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:28:05Z\",\n  \"status\": 400,\n  \"codigo\": \"VALIDATION_ERROR\",\n  \"mensaje\": \"Los datos enviados para actualizar la oferta incumplen reglas de validación.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": [\n    {\n      \"campo\": \"salarioMaximo\",\n      \"mensaje\": \"El salario máximo debe ser mayor o igual al salario mínimo indicado.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Token Bearer JWT faltante o inválido",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a actualizar."
+                }
+              ]
+            },
+            "description": "Reemplaza integralmente los campos editables de una oferta laboral identificada por `ofertaId` (**RF-07**), tales como requisitos, banda salarial, plazas disponibles y fecha de cierre. Requiere autenticación **Bearer JWT** con rol `EMPRESA` propietario del registro (**RNF-04**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cargo\": \"Desarrollador Full Stack Python y React Semi-Sr.\",\n  \"descripcion\": \"Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o Sistemas\",\n    \"Dominio de Python 3.11+, FastAPI, PostgreSQL y React\",\n    \"Conocimiento práctico de Docker y colas de mensajería\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 1050,\n  \"salarioMaximo\": 1450,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 3,\n  \"fechaCierrePostulacion\": \"2027-02-28\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:28:40Z\",\n  \"status\": 401,\n  \"codigo\": \"UNAUTHORIZED_TOKEN\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido de la empresa propietaria para actualizar esta oferta.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "404 Not Found - Oferta no encontrada para actualizar",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a actualizar."
+                }
+              ]
+            },
+            "description": "Reemplaza integralmente los campos editables de una oferta laboral identificada por `ofertaId` (**RF-07**), tales como requisitos, banda salarial, plazas disponibles y fecha de cierre. Requiere autenticación **Bearer JWT** con rol `EMPRESA` propietario del registro (**RNF-04**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cargo\": \"Desarrollador Full Stack Python y React Semi-Sr.\",\n  \"descripcion\": \"Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o Sistemas\",\n    \"Dominio de Python 3.11+, FastAPI, PostgreSQL y React\",\n    \"Conocimiento práctico de Docker y colas de mensajería\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 1050,\n  \"salarioMaximo\": 1450,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 3,\n  \"fechaCierrePostulacion\": \"2027-02-28\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:29:10Z\",\n  \"status\": 404,\n  \"codigo\": \"OFFER_NOT_FOUND\",\n  \"mensaje\": \"No se encontró la oferta laboral OFE-2026-999 para actualizar.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-999\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno del servidor",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a actualizar."
+                }
+              ]
+            },
+            "description": "Reemplaza integralmente los campos editables de una oferta laboral identificada por `ofertaId` (**RF-07**), tales como requisitos, banda salarial, plazas disponibles y fecha de cierre. Requiere autenticación **Bearer JWT** con rol `EMPRESA` propietario del registro (**RNF-04**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cargo\": \"Desarrollador Full Stack Python y React Semi-Sr.\",\n  \"descripcion\": \"Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.\",\n  \"requisitos\": [\n    \"Título de tercer nivel en Ingeniería en Software o Sistemas\",\n    \"Dominio de Python 3.11+, FastAPI, PostgreSQL y React\",\n    \"Conocimiento práctico de Docker y colas de mensajería\"\n  ],\n  \"carreraObjetivo\": \"Ingeniería en Software\",\n  \"modalidad\": \"HIBRIDO\",\n  \"tipoContrato\": \"TIEMPO_COMPLETO\",\n  \"ciudad\": \"Quevedo, Los Ríos\",\n  \"salarioMinimo\": 1050,\n  \"salarioMaximo\": 1450,\n  \"moneda\": \"USD\",\n  \"plazasDisponibles\": 3,\n  \"fechaCierrePostulacion\": \"2027-02-28\",\n  \"correoPostulacion\": \"seleccion@cacaoteracentro.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:29:45Z\",\n  \"status\": 500,\n  \"codigo\": \"INTERNAL_SERVER_ERROR\",\n  \"mensaje\": \"Ocurrió un fallo interno al actualizar la oferta laboral en el servicio.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "5. Cerrar oferta laboral por ID (DELETE /api/v1/ofertas/{ofertaId})",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas",
+            ":ofertaId"
+          ],
+          "query": [
+            {
+              "key": "motivoCierre",
+              "value": "PLAZA_CUBIERTA",
+              "description": "Causa del cierre lógico de la vacante."
+            }
+          ],
+          "variable": [
+            {
+              "key": "ofertaId",
+              "value": "OFE-2026-101",
+              "description": "Identificador único de la oferta laboral a cerrar."
+            }
+          ]
+        },
+        "description": "Ejecuta el cierre y baja lógica de una vacante laboral (**RF-07**, **RF-09**), actualizando su estado a `CERRADA` y publicando el evento `oferta.cerrada` en RabbitMQ para notificar a los servicios suscritos. Requiere autenticación **Bearer JWT** con rol `EMPRESA` o `ADMIN` (**RNF-04**)."
+      },
+      "response": [
+        {
+          "name": "200 OK - Oferta cerrada correctamente",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA",
+                  "description": "Causa del cierre lógico de la vacante."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a cerrar."
+                }
+              ]
+            },
+            "description": "Ejecuta el cierre y baja lógica de una vacante laboral (**RF-07**, **RF-09**), actualizando su estado a `CERRADA` y publicando el evento `oferta.cerrada` en RabbitMQ para notificar a los servicios suscritos. Requiere autenticación **Bearer JWT** con rol `EMPRESA` o `ADMIN` (**RNF-04**)."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"ofertaId\": \"OFE-2026-101\",\n  \"estado\": \"CERRADA\",\n  \"motivoCierre\": \"PLAZA_CUBIERTA\",\n  \"fechaCierre\": \"2026-12-03T19:15:00Z\",\n  \"mensaje\": \"La oferta OFE-2026-101 pasó a estado CERRADA y se encoló el evento oferta.cerrada en RabbitMQ.\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Motivo de cierre inválido",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA",
+                  "description": "Causa del cierre lógico de la vacante."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a cerrar."
+                }
+              ]
+            },
+            "description": "Ejecuta el cierre y baja lógica de una vacante laboral (**RF-07**, **RF-09**), actualizando su estado a `CERRADA` y publicando el evento `oferta.cerrada` en RabbitMQ para notificar a los servicios suscritos. Requiere autenticación **Bearer JWT** con rol `EMPRESA` o `ADMIN` (**RNF-04**)."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:30:20Z\",\n  \"status\": 400,\n  \"codigo\": \"INVALID_QUERY_PARAM\",\n  \"mensaje\": \"El motivo de cierre especificado no pertenece al catálogo permitido.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": [\n    {\n      \"campo\": \"motivoCierre\",\n      \"mensaje\": \"El parámetro motivoCierre debe ser PLAZA_CUBIERTA, RETIRADA_EMPRESA o BAJA_ADMINISTRATIVA.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Token Bearer JWT faltante o inválido",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA",
+                  "description": "Causa del cierre lógico de la vacante."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a cerrar."
+                }
+              ]
+            },
+            "description": "Ejecuta el cierre y baja lógica de una vacante laboral (**RF-07**, **RF-09**), actualizando su estado a `CERRADA` y publicando el evento `oferta.cerrada` en RabbitMQ para notificar a los servicios suscritos. Requiere autenticación **Bearer JWT** con rol `EMPRESA` o `ADMIN` (**RNF-04**)."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:30:55Z\",\n  \"status\": 401,\n  \"codigo\": \"UNAUTHORIZED_TOKEN\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido con rol EMPRESA o ADMIN para cerrar una oferta.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "404 Not Found - Oferta no encontrada para cierre",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA",
+                  "description": "Causa del cierre lógico de la vacante."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a cerrar."
+                }
+              ]
+            },
+            "description": "Ejecuta el cierre y baja lógica de una vacante laboral (**RF-07**, **RF-09**), actualizando su estado a `CERRADA` y publicando el evento `oferta.cerrada` en RabbitMQ para notificar a los servicios suscritos. Requiere autenticación **Bearer JWT** con rol `EMPRESA` o `ADMIN` (**RNF-04**)."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:31:30Z\",\n  \"status\": 404,\n  \"codigo\": \"OFFER_NOT_FOUND\",\n  \"mensaje\": \"No existe la oferta laboral OFE-2026-999 solicitada para cierre.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-999\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno del servidor",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA",
+                  "description": "Causa del cierre lógico de la vacante."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a cerrar."
+                }
+              ]
+            },
+            "description": "Ejecuta el cierre y baja lógica de una vacante laboral (**RF-07**, **RF-09**), actualizando su estado a `CERRADA` y publicando el evento `oferta.cerrada` en RabbitMQ para notificar a los servicios suscritos. Requiere autenticación **Bearer JWT** con rol `EMPRESA` o `ADMIN` (**RNF-04**)."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:32:00Z\",\n  \"status\": 500,\n  \"codigo\": \"INTERNAL_SERVER_ERROR\",\n  \"mensaje\": \"Ocurrió un fallo interno al cerrar la oferta laboral y registrar el evento de cierre.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "6. Registrar revisión administrativa (POST /api/v1/ofertas/{ofertaId}/revisiones)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas",
+            ":ofertaId",
+            "revisiones"
+          ],
+          "variable": [
+            {
+              "key": "ofertaId",
+              "value": "OFE-2026-101",
+              "description": "Identificador único de la oferta laboral a revisar."
+            }
+          ]
+        },
+        "description": "Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta pendiente de validación (**RF-09**). Cuando `decision` es `RECHAZADA`, el campo `motivoRechazo` es obligatorio. Genera un registro auditable con marca de tiempo UTC e identificador de correlación (**RNF-06**).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivoRechazo\": null,\n  \"observaciones\": \"Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.\",\n  \"correoRevisor\": \"vinculacion.software@uteq.edu.ec\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 Created - Dictamen administrativo registrado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a revisar."
+                }
+              ]
+            },
+            "description": "Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta pendiente de validación (**RF-09**). Cuando `decision` es `RECHAZADA`, el campo `motivoRechazo` es obligatorio. Genera un registro auditable con marca de tiempo UTC e identificador de correlación (**RNF-06**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivoRechazo\": null,\n  \"observaciones\": \"Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.\",\n  \"correoRevisor\": \"vinculacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/ofertas/OFE-2026-101/revisiones/REV-2026-041"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"revisionId\": \"REV-2026-041\",\n  \"ofertaId\": \"OFE-2026-101\",\n  \"decision\": \"APROBADA\",\n  \"estadoOfertaResultante\": \"APROBADA\",\n  \"motivoRechazo\": null,\n  \"observaciones\": \"Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.\",\n  \"revisorId\": \"ADM-UTEQ-004\",\n  \"correoRevisor\": \"vinculacion.software@uteq.edu.ec\",\n  \"fechaRevision\": \"2026-12-03T16:40:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Rechazo sin motivoRechazo obligatorio",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a revisar."
+                }
+              ]
+            },
+            "description": "Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta pendiente de validación (**RF-09**). Cuando `decision` es `RECHAZADA`, el campo `motivoRechazo` es obligatorio. Genera un registro auditable con marca de tiempo UTC e identificador de correlación (**RNF-06**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivoRechazo\": null,\n  \"observaciones\": \"Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.\",\n  \"correoRevisor\": \"vinculacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:33:10Z\",\n  \"status\": 400,\n  \"codigo\": \"VALIDATION_ERROR\",\n  \"mensaje\": \"El dictamen de revisión incumple las reglas de validación institucional.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101/revisiones\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": [\n    {\n      \"campo\": \"motivoRechazo\",\n      \"mensaje\": \"El campo motivoRechazo es obligatorio cuando la decisión es RECHAZADA.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Token Bearer JWT administrativo inválido",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a revisar."
+                }
+              ]
+            },
+            "description": "Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta pendiente de validación (**RF-09**). Cuando `decision` es `RECHAZADA`, el campo `motivoRechazo` es obligatorio. Genera un registro auditable con marca de tiempo UTC e identificador de correlación (**RNF-06**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivoRechazo\": null,\n  \"observaciones\": \"Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.\",\n  \"correoRevisor\": \"vinculacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:33:45Z\",\n  \"status\": 401,\n  \"codigo\": \"UNAUTHORIZED_TOKEN\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido con rol ADMIN para emitir dictámenes de validación.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101/revisiones\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "404 Not Found - Oferta no encontrada para revisión",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a revisar."
+                }
+              ]
+            },
+            "description": "Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta pendiente de validación (**RF-09**). Cuando `decision` es `RECHAZADA`, el campo `motivoRechazo` es obligatorio. Genera un registro auditable con marca de tiempo UTC e identificador de correlación (**RNF-06**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivoRechazo\": null,\n  \"observaciones\": \"Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.\",\n  \"correoRevisor\": \"vinculacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:34:20Z\",\n  \"status\": 404,\n  \"codigo\": \"OFFER_NOT_FOUND\",\n  \"mensaje\": \"No se encontró la oferta laboral OFE-2026-999 sobre la cual registrar la revisión.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-999/revisiones\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno del servidor",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "OFE-2026-101",
+                  "description": "Identificador único de la oferta laboral a revisar."
+                }
+              ]
+            },
+            "description": "Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta pendiente de validación (**RF-09**). Cuando `decision` es `RECHAZADA`, el campo `motivoRechazo` es obligatorio. Genera un registro auditable con marca de tiempo UTC e identificador de correlación (**RNF-06**).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivoRechazo\": null,\n  \"observaciones\": \"Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.\",\n  \"correoRevisor\": \"vinculacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-03T19:35:00Z\",\n  \"status\": 500,\n  \"codigo\": \"INTERNAL_SERVER_ERROR\",\n  \"mensaje\": \"Ocurrió un fallo interno al registrar la revisión administrativa en el servicio.\",\n  \"ruta\": \"/api/v1/ofertas/OFE-2026-101/revisiones\",\n  \"correlationId\": \"4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904\",\n  \"errores\": []\n}"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFTVAtUVVFLTAyNyIsImVtYWlsIjoic2VsZWNjaW9uQGNhY2FvdGVyYWNlbnRyby5lYyIsInJvbCI6IkVNUFJFU0EiLCJpYXQiOjE3OTYzNDAwMDAsImV4cCI6MTc5NjM0MzYwMH0.firma_ejemplo_rs256_bolsa_uteq",
+      "type": "string"
+    }
+  ]
+}
