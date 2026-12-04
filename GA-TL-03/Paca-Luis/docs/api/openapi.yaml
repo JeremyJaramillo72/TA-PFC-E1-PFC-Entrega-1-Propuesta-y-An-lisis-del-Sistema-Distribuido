@@ -28,7 +28,386 @@ tags:
   - name: Revisiones
     description: Dictámenes administrativos de aprobación o rechazo sobre ofertas pendientes (RF-09).
 
-paths: {}
+paths:
+  /api/v1/ofertas:
+    get:
+      tags:
+        - Ofertas
+      summary: Listar y filtrar ofertas laborales vigentes con paginación
+      description: |
+        Devuelve una página de ofertas laborales aprobadas y vigentes (**RF-03**, **RF-10**), permitiendo filtrar por carrera objetivo, modalidad, ciudad y procedencia (`INTERNA` o `EXTERNA`). La consulta es pública (`security: []`) y utiliza paginación explícita (`page`, `limit`) para sostener el objetivo de latencia `p95 <= 300 ms` (**RNF-01**).
+      operationId: listarOfertas
+      security: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Número de página solicitada (comienza en 1).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          example: 1
+        - name: limit
+          in: query
+          required: false
+          description: Cantidad máxima de ofertas por página (entre 1 y 50).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+            default: 10
+          example: 10
+        - name: carrera
+          in: query
+          required: false
+          description: Filtra vacantes por carrera de la UTEQ.
+          schema:
+            $ref: '#/components/schemas/CarreraUteq'
+          example: Ingeniería en Software
+        - name: modalidad
+          in: query
+          required: false
+          description: Filtra por modalidad de trabajo.
+          schema:
+            $ref: '#/components/schemas/ModalidadLaboral'
+          example: HIBRIDO
+        - name: ciudad
+          in: query
+          required: false
+          description: Ciudad o provincia donde se ubica la plaza laboral.
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 80
+          example: Quevedo
+        - name: procedencia
+          in: query
+          required: false
+          description: Filtra entre vacantes internas verificadas (`INTERNA`) y ofertas externas importadas (`EXTERNA`).
+          schema:
+            $ref: '#/components/schemas/ProcedenciaOferta'
+          example: INTERNA
+        - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Listado paginado de ofertas laborales obtenido correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaOfertasPaginada'
+              example:
+                items:
+                  - id: OFE-2026-101
+                    razonSocialEmpresa: Corporación Cacaotera del Centro Cía. Ltda.
+                    cargo: Desarrollador Full Stack Python y React Jr.
+                    carreraObjetivo: Ingeniería en Software
+                    modalidad: HIBRIDO
+                    ciudad: Quevedo, Los Ríos
+                    salarioMinimo: 900.00
+                    salarioMaximo: 1250.00
+                    moneda: USD
+                    procedencia: INTERNA
+                    fuenteExterna: null
+                    enlaceOriginal: null
+                    estado: APROBADA
+                    fechaCierrePostulacion: '2027-02-10'
+                    fechaCreacion: '2026-12-03T15:20:00Z'
+                  - id: OFE-2026-102
+                    razonSocialEmpresa: Industrias Lácteas Andinas S.A.
+                    cargo: Analista de Datos y ETL Jr.
+                    carreraObjetivo: Ingeniería en Software
+                    modalidad: REMOTO
+                    ciudad: Quito, Pichincha
+                    salarioMinimo: 1050.00
+                    salarioMaximo: 1400.00
+                    moneda: USD
+                    procedencia: EXTERNA
+                    fuenteExterna: Computrabajo
+                    enlaceOriginal: https://ec.computrabajo.com/ofertas-de-trabajo/oferta-analista-datos-uteq-88421
+                    estado: APROBADA
+                    fechaCierrePostulacion: '2027-02-18'
+                    fechaCreacion: '2026-12-03T16:05:00Z'
+                paginacion:
+                  page: 1
+                  limit: 10
+                  totalRegistros: 2
+                  totalPaginas: 1
+                  tieneSiguiente: false
+                  tieneAnterior: false
+        '400':
+          description: Parámetros de consulta o paginación fuera de rango o con tipo inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:20:10Z'
+                status: 400
+                codigo: INVALID_QUERY_PARAM
+                mensaje: Uno o más parámetros de consulta o paginación son inválidos.
+                ruta: /api/v1/ofertas
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores:
+                  - campo: limit
+                    mensaje: El parámetro limit debe ser un número entero entre 1 y 50.
+        '404':
+          description: No se encontraron ofertas para la página solicitada con los filtros aplicados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:21:05Z'
+                status: 404
+                codigo: PAGE_NOT_FOUND
+                mensaje: No existen ofertas vigentes en la página solicitada para los criterios de búsqueda.
+                ruta: /api/v1/ofertas
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '500':
+          description: Error interno no controlado al consultar el catálogo de ofertas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:22:00Z'
+                status: 500
+                codigo: INTERNAL_SERVER_ERROR
+                mensaje: Ocurrió un fallo interno al consultar el catálogo en el Servicio de Ofertas y Validación.
+                ruta: /api/v1/ofertas
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+
+    post:
+      tags:
+        - Ofertas
+      summary: Registrar una nueva oferta laboral por una empresa colaboradora
+      description: |
+        Registra una vacante laboral enviada por una empresa autenticada con token **Bearer JWT** y rol `EMPRESA` (**RF-07**, **RNF-04**). Toda vacante nueva se almacena en estado `PENDIENTE_VALIDACION` y no aparece en el catálogo público hasta superar la revisión institucional (**RF-09**).
+      operationId: crearOferta
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        description: Cuerpo JSON con los datos de la nueva vacante laboral.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaOfertaRequest'
+            example:
+              empresaId: EMP-QUE-027
+              razonSocialEmpresa: Corporación Cacaotera del Centro Cía. Ltda.
+              cargo: Desarrollador Full Stack Python y React Jr.
+              descripcion: Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.
+              requisitos:
+                - Título de tercer nivel en Ingeniería en Software o áreas afines
+                - Experiencia académica o laboral en Python 3.11+ y consultas SQL
+                - Manejo de Git y contenedores Docker
+              carreraObjetivo: Ingeniería en Software
+              modalidad: HIBRIDO
+              tipoContrato: TIEMPO_COMPLETO
+              ciudad: Quevedo, Los Ríos
+              salarioMinimo: 900.00
+              salarioMaximo: 1250.00
+              moneda: USD
+              plazasDisponibles: 2
+              fechaCierrePostulacion: '2027-02-10'
+              correoPostulacion: seleccion@cacaoteracentro.ec
+      responses:
+        '201':
+          description: Oferta laboral registrada correctamente en estado `PENDIENTE_VALIDACION`.
+          headers:
+            Location:
+              description: URI canónica de la nueva oferta creada.
+              schema:
+                type: string
+                example: /api/v1/ofertas/OFE-2026-101
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfertaDetalle'
+              example:
+                id: OFE-2026-101
+                empresaId: EMP-QUE-027
+                razonSocialEmpresa: Corporación Cacaotera del Centro Cía. Ltda.
+                cargo: Desarrollador Full Stack Python y React Jr.
+                descripcion: Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.
+                requisitos:
+                  - Título de tercer nivel en Ingeniería en Software o áreas afines
+                  - Experiencia académica o laboral en Python 3.11+ y consultas SQL
+                  - Manejo de Git y contenedores Docker
+                carreraObjetivo: Ingeniería en Software
+                modalidad: HIBRIDO
+                tipoContrato: TIEMPO_COMPLETO
+                ciudad: Quevedo, Los Ríos
+                salarioMinimo: 900.00
+                salarioMaximo: 1250.00
+                moneda: USD
+                plazasDisponibles: 2
+                procedencia: INTERNA
+                fuenteExterna: null
+                enlaceOriginal: null
+                estado: PENDIENTE_VALIDACION
+                motivoRechazo: null
+                fechaCierrePostulacion: '2027-02-10'
+                correoPostulacion: seleccion@cacaoteracentro.ec
+                fechaCreacion: '2026-12-03T15:20:00Z'
+                fechaActualizacion: '2026-12-03T15:20:00Z'
+        '400':
+          description: Cuerpo de solicitud con campos faltantes, tipos erróneos o reglas de dominio incumplidas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:23:15Z'
+                status: 400
+                codigo: VALIDATION_ERROR
+                mensaje: El cuerpo de la solicitud contiene campos inválidos.
+                ruta: /api/v1/ofertas
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores:
+                  - campo: fechaCierrePostulacion
+                    mensaje: La fecha de cierre debe respetar el formato YYYY-MM-DD y ser posterior a hoy.
+        '401':
+          description: Token Bearer JWT ausente, expirado o con firma inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:24:00Z'
+                status: 401
+                codigo: UNAUTHORIZED_TOKEN
+                mensaje: Se requiere un token Bearer JWT válido y vigente para registrar ofertas laborales.
+                ruta: /api/v1/ofertas
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '404':
+          description: La empresa colaboradora indicada en `empresaId` no existe en el registro institucional.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:24:40Z'
+                status: 404
+                codigo: COMPANY_NOT_FOUND
+                mensaje: No se encontró la empresa colaboradora EMP-QUE-999 en el registro UTEQ.
+                ruta: /api/v1/ofertas
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '500':
+          description: Error interno del servidor al persistir la nueva oferta laboral.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:25:10Z'
+                status: 500
+                codigo: INTERNAL_SERVER_ERROR
+                mensaje: Ocurrió un fallo interno al registrar la oferta en el Servicio de Ofertas y Validación.
+                ruta: /api/v1/ofertas
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+
+  /api/v1/ofertas/{ofertaId}:
+    get:
+      tags:
+        - Ofertas
+      summary: Consultar el detalle completo de una oferta laboral por su identificador
+      description: |
+        Recupera todos los atributos de una vacante laboral a partir de su identificador único `ofertaId` (**RF-03**, **RF-10**), incluyendo descripción extensa, lista de requisitos, banda salarial, correo de contacto y enlace externo cuando corresponda. Ruta pública sin token JWT.
+      operationId: obtenerOfertaPorId
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/OfertaIdParam'
+        - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Ficha completa de la oferta laboral recuperada con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfertaDetalle'
+              example:
+                id: OFE-2026-101
+                empresaId: EMP-QUE-027
+                razonSocialEmpresa: Corporación Cacaotera del Centro Cía. Ltda.
+                cargo: Desarrollador Full Stack Python y React Jr.
+                descripcion: Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.
+                requisitos:
+                  - Título de tercer nivel en Ingeniería en Software o áreas afines
+                  - Experiencia académica o laboral en Python 3.11+ y consultas SQL
+                  - Manejo de Git y contenedores Docker
+                carreraObjetivo: Ingeniería en Software
+                modalidad: HIBRIDO
+                tipoContrato: TIEMPO_COMPLETO
+                ciudad: Quevedo, Los Ríos
+                salarioMinimo: 900.00
+                salarioMaximo: 1250.00
+                moneda: USD
+                plazasDisponibles: 2
+                procedencia: INTERNA
+                fuenteExterna: null
+                enlaceOriginal: null
+                estado: APROBADA
+                motivoRechazo: null
+                fechaCierrePostulacion: '2027-02-10'
+                correoPostulacion: seleccion@cacaoteracentro.ec
+                fechaCreacion: '2026-12-03T15:20:00Z'
+                fechaActualizacion: '2026-12-03T16:40:00Z'
+        '400':
+          description: Formato inválido del identificador `ofertaId` en la ruta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:26:05Z'
+                status: 400
+                codigo: INVALID_PATH_PARAM
+                mensaje: El identificador de oferta proporcionado en la ruta no cumple el formato esperado.
+                ruta: /api/v1/ofertas/abc-123
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores:
+                  - campo: ofertaId
+                    mensaje: El identificador debe seguir el patrón OFE-AAAA-NNN (ejemplo OFE-2026-101).
+        '404':
+          description: No existe ninguna oferta laboral asociada al identificador proporcionado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:26:40Z'
+                status: 404
+                codigo: OFFER_NOT_FOUND
+                mensaje: No se encontró ninguna oferta laboral con el identificador OFE-2026-999.
+                ruta: /api/v1/ofertas/OFE-2026-999
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '500':
+          description: Error interno del servidor al recuperar la ficha de la oferta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:27:15Z'
+                status: 500
+                codigo: INTERNAL_SERVER_ERROR
+                mensaje: Ocurrió un fallo interno al consultar el detalle de la oferta solicitada.
+                ruta: /api/v1/ofertas/OFE-2026-101
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
 
 components:
   securitySchemes:
