@@ -1,0 +1,267 @@
+_format_version: "3.0"
+_transform: true
+
+# ==============================================================================
+# Kong Gateway OSS 3.x — Configuración declarativa (modo DB-less)
+# Proyecto: Bolsa de Empleos para Graduados UTEQ (TA-PFC-E2, ADR-006)
+# Nota: Los marcadores __*__ se resuelven en arranque desde variables de entorno
+#       y el volumen de solo lectura de la clave pública RSA (nunca secretos en Git).
+# ==============================================================================
+
+consumers:
+  - username: bolsa-uteq-issuer
+    custom_id: servicio-identidad
+    jwt_secrets:
+      - key: "__JWT_ISSUER__"
+        algorithm: RS256
+        rsa_public_key: |
+__JWT_PUBLIC_KEY_INDENTED__
+
+plugins:
+  # Trazabilidad transversal (RNF-06): genera X-Correlation-ID si falta y siempre lo devuelve
+  - name: correlation-id
+    config:
+      header_name: X-Correlation-ID
+      generator: uuid
+      echo_downstream: true
+
+  # CORS para SPA Web y Aplicación Móvil
+  - name: cors
+    config:
+      origins:
+        - "*"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      headers:
+        - Authorization
+        - Content-Type
+        - X-Correlation-ID
+        - Idempotency-Key
+      exposed_headers:
+        - X-Correlation-ID
+        - Location
+        - Retry-After
+      max_age: 3600
+
+  # Normaliza errores emitidos por Kong (401, 403, 429, 502, 503, 504) al esquema ErrorResponse
+  - name: bolsa-error-formatter
+    config:
+      retry_after_seconds: 30
+
+services:
+  # ----------------------------------------------------------------- Identidad
+  - name: servicio-identidad
+    url: http://servicio-identidad:8001
+    connect_timeout: 2000
+    read_timeout: 3000
+    write_timeout: 3000
+    retries: 0
+    routes:
+      - name: ruta-auth-login
+        paths:
+          - /api/v1/auth/login
+        methods:
+          - POST
+        strip_path: false
+        plugins:
+          # Límite estricto contra fuerza bruta: 10 inicios de sesión/min por IP
+          - name: rate-limiting
+            config:
+              minute: __RATE_LIMIT_LOGIN_PER_MIN__
+              limit_by: ip
+              policy: redis
+              redis_host: "__REDIS_GATEWAY_HOST__"
+              redis_port: __REDIS_GATEWAY_PORT__
+              redis_password: "__REDIS_GATEWAY_PASSWORD__"
+              redis_timeout: 1000
+              fault_tolerant: true
+              hide_client_headers: false
+              error_code: 429
+              error_message: "Demasiadas solicitudes; intente más tarde."
+
+      - name: ruta-auth-publicas
+        paths:
+          - /api/v1/auth/registro
+          - /api/v1/auth/refresh
+          - /.well-known/jwks.json
+        methods:
+          - POST
+          - GET
+        strip_path: false
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 30
+              limit_by: ip
+              policy: redis
+              redis_host: "__REDIS_GATEWAY_HOST__"
+              redis_port: __REDIS_GATEWAY_PORT__
+              redis_password: "__REDIS_GATEWAY_PASSWORD__"
+              redis_timeout: 1000
+              fault_tolerant: true
+              hide_client_headers: false
+              error_code: 429
+              error_message: "Demasiadas solicitudes; intente más tarde."
+
+  # ------------------------------------------------------------------ Perfiles
+  - name: servicio-perfiles
+    url: http://servicio-perfiles:8002
+    connect_timeout: 2000
+    read_timeout: 3000
+    write_timeout: 3000
+    retries: 0
+    routes:
+      - name: ruta-perfiles
+        paths:
+          - /api/v1/perfiles
+        methods:
+          - GET
+          - PUT
+          - DELETE
+        strip_path: false
+    plugins:
+      - name: jwt
+        config:
+          key_claim_name: iss
+          claims_to_verify:
+            - exp
+          header_names:
+            - authorization
+          run_on_preflight: false
+      - name: rate-limiting
+        config:
+          minute: __RATE_LIMIT_AUTH_PER_MIN__
+          limit_by: header
+          header_name: Authorization
+          policy: redis
+          redis_host: "__REDIS_GATEWAY_HOST__"
+          redis_port: __REDIS_GATEWAY_PORT__
+          redis_password: "__REDIS_GATEWAY_PASSWORD__"
+          redis_timeout: 1000
+          fault_tolerant: true
+          hide_client_headers: false
+          error_code: 429
+          error_message: "Demasiadas solicitudes; intente más tarde."
+
+  # ------------------------------------------------------------------- Ofertas
+  - name: servicio-ofertas
+    url: http://servicio-ofertas:8003
+    connect_timeout: 2000
+    read_timeout: 3000
+    write_timeout: 3000
+    retries: 0
+    routes:
+      - name: ruta-ofertas
+        paths:
+          - /api/v1/ofertas
+        methods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        strip_path: false
+    plugins:
+      - name: jwt
+        config:
+          key_claim_name: iss
+          claims_to_verify:
+            - exp
+          header_names:
+            - authorization
+          run_on_preflight: false
+      - name: rate-limiting
+        config:
+          minute: __RATE_LIMIT_AUTH_PER_MIN__
+          limit_by: header
+          header_name: Authorization
+          policy: redis
+          redis_host: "__REDIS_GATEWAY_HOST__"
+          redis_port: __REDIS_GATEWAY_PORT__
+          redis_password: "__REDIS_GATEWAY_PASSWORD__"
+          redis_timeout: 1000
+          fault_tolerant: true
+          hide_client_headers: false
+          error_code: 429
+          error_message: "Demasiadas solicitudes; intente más tarde."
+
+  # ------------------------------------------------------------- Postulaciones
+  - name: servicio-postulaciones
+    url: http://servicio-postulaciones:8004
+    connect_timeout: 2000
+    read_timeout: 5000
+    write_timeout: 3000
+    retries: 0
+    routes:
+      - name: ruta-postulaciones
+        paths:
+          - /api/v1/postulaciones
+        methods:
+          - GET
+          - POST
+          - PUT
+        strip_path: false
+    plugins:
+      - name: jwt
+        config:
+          key_claim_name: iss
+          claims_to_verify:
+            - exp
+          header_names:
+            - authorization
+          run_on_preflight: false
+      - name: rate-limiting
+        config:
+          minute: __RATE_LIMIT_AUTH_PER_MIN__
+          limit_by: header
+          header_name: Authorization
+          policy: redis
+          redis_host: "__REDIS_GATEWAY_HOST__"
+          redis_port: __REDIS_GATEWAY_PORT__
+          redis_password: "__REDIS_GATEWAY_PASSWORD__"
+          redis_timeout: 1000
+          fault_tolerant: true
+          hide_client_headers: false
+          error_code: 429
+          error_message: "Demasiadas solicitudes; intente más tarde."
+
+  # ------------------------------------------------------------------ Reportes
+  - name: servicio-reportes
+    url: http://servicio-reportes:8005
+    connect_timeout: 2000
+    read_timeout: 3000
+    write_timeout: 3000
+    retries: 0
+    routes:
+      - name: ruta-reportes
+        paths:
+          - /api/v1/reportes
+        methods:
+          - GET
+        strip_path: false
+    plugins:
+      - name: jwt
+        config:
+          key_claim_name: iss
+          claims_to_verify:
+            - exp
+          header_names:
+            - authorization
+          run_on_preflight: false
+      - name: rate-limiting
+        config:
+          minute: __RATE_LIMIT_AUTH_PER_MIN__
+          limit_by: header
+          header_name: Authorization
+          policy: redis
+          redis_host: "__REDIS_GATEWAY_HOST__"
+          redis_port: __REDIS_GATEWAY_PORT__
+          redis_password: "__REDIS_GATEWAY_PASSWORD__"
+          redis_timeout: 1000
+          fault_tolerant: true
+          hide_client_headers: false
+          error_code: 429
+          error_message: "Demasiadas solicitudes; intente más tarde."
