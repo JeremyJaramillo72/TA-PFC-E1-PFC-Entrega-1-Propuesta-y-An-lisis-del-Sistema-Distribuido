@@ -1,0 +1,437 @@
+{
+  "info": {
+    "_postman_id": "b72e4c19-8a3f-4d10-9c52-202612040001",
+    "name": "Bolsa de Empleos UTEQ — servicio-ofertas (GA-TL-03)",
+    "description": "Colección Postman v2.1 del microservicio principal servicio-ofertas (GA-TL-03, ISR-701), alineada 1:1 con GA-TL-03/Jaramillo-Jeremy/docs/api/openapi.yaml y las convenciones del PFC (UUID, contenido/pagina, ErrorResponse en español y Bearer JWT RS256). Usa las variables de entorno {{baseUrl}} y {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Listar ofertas laborales (GET /api/v1/ofertas)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20&texto=Backend&carrera=Ingeniería en Software&ubicacion=Quevedo&modalidad=HIBRIDO&origen=INTERNA&estado=APROBADA",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Número de página solicitada (inicia en 1)."
+            },
+            {
+              "key": "size",
+              "value": "20",
+              "description": "Cantidad de elementos por página (entre 1 y 100)."
+            },
+            {
+              "key": "texto",
+              "value": "Backend",
+              "description": "Búsqueda por palabra clave en el título o la descripción de la vacante."
+            },
+            {
+              "key": "carrera",
+              "value": "Ingeniería en Software",
+              "description": "Carrera UTEQ a la que está orientada la vacante."
+            },
+            {
+              "key": "ubicacion",
+              "value": "Quevedo",
+              "description": "Ciudad o provincia de ejecución laboral."
+            },
+            {
+              "key": "modalidad",
+              "value": "HIBRIDO",
+              "description": "Modalidad laboral (`PRESENCIAL`, `REMOTO` o `HIBRIDO`)."
+            },
+            {
+              "key": "origen",
+              "value": "INTERNA",
+              "description": "Procedencia de la oferta (`INTERNA` de empresa UTEQ o `EXTERNA` recolectada por scraping)."
+            },
+            {
+              "key": "estado",
+              "value": "APROBADA",
+              "description": "Estado del ciclo de vida de la oferta (no amplía los permisos de visibilidad del rol)."
+            }
+          ]
+        },
+        "description": "Devuelve una página de ofertas laborales según los filtros aplicados (**RF-03**, **RF-10**). El rol `GRADUADO` visualiza únicamente vacantes `APROBADA` y vigentes; `EMPRESA` ve además sus propias ofertas en cualquier estado y `ADMIN` consulta todo el catálogo. Objetivo de latencia `p95 <= 300 ms` (**RNF-01**)."
+      },
+      "response": [
+        {
+          "name": "200 OK - Página del catálogo de ofertas recuperada correctamente",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20&texto=Backend&carrera=Ingeniería en Software&ubicacion=Quevedo&modalidad=HIBRIDO&origen=INTERNA&estado=APROBADA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "texto",
+                  "value": "Backend"
+                },
+                {
+                  "key": "carrera",
+                  "value": "Ingeniería en Software"
+                },
+                {
+                  "key": "ubicacion",
+                  "value": "Quevedo"
+                },
+                {
+                  "key": "modalidad",
+                  "value": "HIBRIDO"
+                },
+                {
+                  "key": "origen",
+                  "value": "INTERNA"
+                },
+                {
+                  "key": "estado",
+                  "value": "APROBADA"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"contenido\": [\n    {\n      \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n      \"empresaId\": \"b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06\",\n      \"titulo\": \"Desarrollador Backend Python Junior\",\n      \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n      \"carrera\": \"Ingeniería en Software\",\n      \"requisitos\": [\n        \"Título de Ingeniería en Software o Sistemas\",\n        \"Manejo de Python 3.10+ y SQL\",\n        \"Conocimientos básicos de Docker y Git\"\n      ],\n      \"ubicacion\": \"Quevedo, Los Ríos\",\n      \"modalidad\": \"HIBRIDO\",\n      \"salarioReferencial\": 950,\n      \"vacantes\": 2,\n      \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n      \"origen\": \"INTERNA\",\n      \"estado\": \"APROBADA\",\n      \"fechaCierre\": \"2027-01-15\",\n      \"fuente\": null,\n      \"enlaceOriginal\": null,\n      \"creadaEn\": \"2026-12-03T15:20:00Z\",\n      \"actualizadaEn\": \"2026-12-03T16:00:00Z\"\n    },\n    {\n      \"id\": \"8a4b2c1d-5e6f-4a7b-9c8d-0e1f2a3b4c09\",\n      \"empresaId\": null,\n      \"titulo\": \"Ingeniero de Automatización de Pruebas QA\",\n      \"descripcion\": \"Automatización de pruebas de contrato API REST e integración continua en equipos distribuidos.\",\n      \"carrera\": \"Ingeniería en Software\",\n      \"requisitos\": [\n        \"Experiencia en pruebas automatizadas REST\",\n        \"Conocimiento de Postman y Pytest\"\n      ],\n      \"ubicacion\": \"Guayaquil, Guayas\",\n      \"modalidad\": \"REMOTO\",\n      \"salarioReferencial\": 1200,\n      \"vacantes\": 1,\n      \"correoContacto\": \"seleccion@bancopacifico.ec\",\n      \"origen\": \"EXTERNA\",\n      \"estado\": \"APROBADA\",\n      \"fechaCierre\": \"2027-01-25\",\n      \"fuente\": \"Multitrabajo\",\n      \"enlaceOriginal\": \"https://www.multitrabajo.com.ec/empleos/ingeniero-qa-uteq-114029.html\",\n      \"creadaEn\": \"2026-12-03T15:40:00Z\",\n      \"actualizadaEn\": \"2026-12-03T15:40:00Z\"\n    }\n  ],\n  \"pagina\": {\n    \"page\": 1,\n    \"size\": 20,\n    \"totalElementos\": 2,\n    \"totalPaginas\": 1\n  }\n}"
+        },
+        {
+          "name": "400 Bad Request - Parámetros de paginación o filtro inválidos",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:15:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Los parámetros de consulta enviados no cumplen el esquema.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"page\",\n      \"mensaje\": \"El parámetro page debe ser un entero mayor o igual a 1.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Falta el token Bearer JWT, expiró o su firma RS256 no es válida",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:15:20Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT vigente para consultar el catálogo de ofertas.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "404 Not Found - La página solicitada supera el total de páginas disponibles para los filtros indicados",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=99&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "99"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:15:40Z\",\n  \"status\": 404,\n  \"codigo\": \"PAGINA_NO_ENCONTRADA\",\n  \"mensaje\": \"La página solicitada no existe para los criterios de búsqueda indicados.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno no controlado en `servicio-ofertas`",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:16:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al consultar el catálogo de ofertas laborales.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiMGQ0ZTZmOC0yYTNjLTRlNWYtOWE3Yi0xYzJkM2U0ZjVhMDYiLCJyb2xlIjoiRU1QUkVTQSJ9.firma-ejemplo-jwt-uteq",
+      "type": "string"
+    }
+  ]
+}
