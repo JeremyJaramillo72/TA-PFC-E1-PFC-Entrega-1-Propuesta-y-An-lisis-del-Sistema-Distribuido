@@ -1,0 +1,50 @@
+# ==============================================================================
+# .dockerignore — Exclusiones del contexto de construcción Docker (TA-PFC-E2)
+# Reduce el tamaño del contexto enviado al daemon e impide incluir secretos.
+# ==============================================================================
+
+# Control de versiones e IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Secretos, claves privadas y entorno local (criterio piso: nunca en imágenes)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+pgdata/
+
+# Cachés y entornos virtuales locales de Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Documentación, informes, evidencias, talleres y pruebas (fuera de imágenes)
+docs/
+evidencias/
+GA-TL-03/
+tests/
+gateway/
+BITACORA.md
+README.md
+docker-compose.yml
+**/Dockerfile
+
