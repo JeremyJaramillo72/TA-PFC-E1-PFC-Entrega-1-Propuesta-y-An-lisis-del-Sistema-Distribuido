@@ -59,3 +59,611 @@ components:
         type: string
         format: uuid
       example: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+
+  schemas:
+    CarreraUteq:
+      type: string
+      description: Carrera de grado de la UTEQ a la que se dirige la vacante laboral.
+      enum:
+        - Ingeniería en Software
+        - Ingeniería en Sistemas
+        - Ingeniería Telemática
+        - Ingeniería Industrial
+        - Administración de Empresas
+        - Ingeniería Agroindustrial
+
+    ModalidadLaboral:
+      type: string
+      description: Modalidad de desempeño del puesto ofertado.
+      enum:
+        - PRESENCIAL
+        - REMOTO
+        - HIBRIDO
+
+    TipoContrato:
+      type: string
+      description: Régimen de jornada o vinculación laboral.
+      enum:
+        - TIEMPO_COMPLETO
+        - MEDIO_TIEMPO
+        - PASANTIA
+
+    ProcedenciaOferta:
+      type: string
+      description: Origen del registro de la oferta (`INTERNA` publicada por empresa aliada o `EXTERNA` recolectada de portales públicos).
+      enum:
+        - INTERNA
+        - EXTERNA
+
+    EstadoOferta:
+      type: string
+      description: Estado actual dentro del flujo de validación y vigencia de la vacante.
+      enum:
+        - PENDIENTE_VALIDACION
+        - APROBADA
+        - RECHAZADA
+        - CERRADA
+
+    DecisionRevision:
+      type: string
+      description: Dictamen emitido por un administrador UTEQ durante la revisión de una oferta (RF-09).
+      enum:
+        - APROBADA
+        - RECHAZADA
+
+    MotivoCierre:
+      type: string
+      description: Causa registrada al ejecutar la baja lógica o cierre de una vacante.
+      enum:
+        - PLAZA_CUBIERTA
+        - RETIRADA_EMPRESA
+        - BAJA_ADMINISTRATIVA
+
+    NuevaOfertaRequest:
+      type: object
+      description: Datos requeridos para registrar una nueva vacante laboral en estado inicial `PENDIENTE_VALIDACION`.
+      required:
+        - empresaId
+        - razonSocialEmpresa
+        - cargo
+        - descripcion
+        - requisitos
+        - carreraObjetivo
+        - modalidad
+        - tipoContrato
+        - ciudad
+        - plazasDisponibles
+        - fechaCierrePostulacion
+        - correoPostulacion
+      properties:
+        empresaId:
+          type: string
+          pattern: '^EMP-[A-Z]{3}-[0-9]{3,5}$'
+          description: Código institucional asignado a la empresa colaboradora.
+          example: EMP-QUE-027
+        razonSocialEmpresa:
+          type: string
+          minLength: 3
+          maxLength: 120
+          example: Corporación Cacaotera del Centro Cía. Ltda.
+        cargo:
+          type: string
+          minLength: 5
+          maxLength: 140
+          example: Desarrollador Full Stack Python y React Jr.
+        descripcion:
+          type: string
+          minLength: 20
+          maxLength: 2000
+          example: Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.
+        requisitos:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items:
+            type: string
+            minLength: 3
+            maxLength: 200
+          example:
+            - Título de tercer nivel en Ingeniería en Software o áreas afines
+            - Experiencia académica o laboral en Python 3.11+ y consultas SQL
+            - Manejo de Git y contenedores Docker
+        carreraObjetivo:
+          $ref: '#/components/schemas/CarreraUteq'
+        modalidad:
+          $ref: '#/components/schemas/ModalidadLaboral'
+        tipoContrato:
+          $ref: '#/components/schemas/TipoContrato'
+        ciudad:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Quevedo, Los Ríos
+        salarioMinimo:
+          type: number
+          format: double
+          minimum: 0
+          example: 900.00
+        salarioMaximo:
+          type: number
+          format: double
+          minimum: 0
+          example: 1250.00
+        moneda:
+          type: string
+          enum:
+            - USD
+          default: USD
+          example: USD
+        plazasDisponibles:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 50
+          example: 2
+        fechaCierrePostulacion:
+          type: string
+          format: date
+          description: Fecha límite para recibir postulaciones en formato ISO-8601 (`YYYY-MM-DD`).
+          example: '2027-02-10'
+        correoPostulacion:
+          type: string
+          format: email
+          description: Correo corporativo habilitado para consultas y seguimiento de talento humano.
+          example: seleccion@cacaoteracentro.ec
+
+    ActualizarOfertaRequest:
+      type: object
+      description: Representación completa de los campos editables de una vacante laboral existente.
+      required:
+        - cargo
+        - descripcion
+        - requisitos
+        - carreraObjetivo
+        - modalidad
+        - tipoContrato
+        - ciudad
+        - plazasDisponibles
+        - fechaCierrePostulacion
+        - correoPostulacion
+      properties:
+        cargo:
+          type: string
+          minLength: 5
+          maxLength: 140
+          example: Desarrollador Full Stack Python y React Semi-Sr.
+        descripcion:
+          type: string
+          minLength: 20
+          maxLength: 2000
+          example: Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.
+        requisitos:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items:
+            type: string
+            minLength: 3
+            maxLength: 200
+          example:
+            - Título de tercer nivel en Ingeniería en Software o Sistemas
+            - Dominio de Python 3.11+, FastAPI, PostgreSQL y React
+            - Conocimiento práctico de Docker y colas de mensajería
+        carreraObjetivo:
+          $ref: '#/components/schemas/CarreraUteq'
+        modalidad:
+          $ref: '#/components/schemas/ModalidadLaboral'
+        tipoContrato:
+          $ref: '#/components/schemas/TipoContrato'
+        ciudad:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Quevedo, Los Ríos
+        salarioMinimo:
+          type: number
+          format: double
+          minimum: 0
+          example: 1050.00
+        salarioMaximo:
+          type: number
+          format: double
+          minimum: 0
+          example: 1450.00
+        moneda:
+          type: string
+          enum:
+            - USD
+          default: USD
+          example: USD
+        plazasDisponibles:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 50
+          example: 3
+        fechaCierrePostulacion:
+          type: string
+          format: date
+          example: '2027-02-28'
+        correoPostulacion:
+          type: string
+          format: email
+          example: seleccion@cacaoteracentro.ec
+
+    OfertaResumen:
+      type: object
+      description: Vista resumida de una oferta incluida en los resultados paginados del catálogo público.
+      required:
+        - id
+        - razonSocialEmpresa
+        - cargo
+        - carreraObjetivo
+        - modalidad
+        - ciudad
+        - procedencia
+        - estado
+        - fechaCierrePostulacion
+        - fechaCreacion
+      properties:
+        id:
+          type: string
+          example: OFE-2026-101
+        razonSocialEmpresa:
+          type: string
+          example: Corporación Cacaotera del Centro Cía. Ltda.
+        cargo:
+          type: string
+          example: Desarrollador Full Stack Python y React Jr.
+        carreraObjetivo:
+          $ref: '#/components/schemas/CarreraUteq'
+        modalidad:
+          $ref: '#/components/schemas/ModalidadLaboral'
+        ciudad:
+          type: string
+          example: Quevedo, Los Ríos
+        salarioMinimo:
+          type: number
+          format: double
+          nullable: true
+          example: 900.00
+        salarioMaximo:
+          type: number
+          format: double
+          nullable: true
+          example: 1250.00
+        moneda:
+          type: string
+          example: USD
+        procedencia:
+          $ref: '#/components/schemas/ProcedenciaOferta'
+        fuenteExterna:
+          type: string
+          nullable: true
+          description: Nombre del portal de origen cuando `procedencia` es `EXTERNA` (RF-10).
+          example: null
+        enlaceOriginal:
+          type: string
+          format: uri
+          nullable: true
+          description: Enlace directo hacia la vacante en el portal externo (RF-10).
+          example: null
+        estado:
+          $ref: '#/components/schemas/EstadoOferta'
+        fechaCierrePostulacion:
+          type: string
+          format: date
+          example: '2027-02-10'
+        fechaCreacion:
+          type: string
+          format: date-time
+          example: '2026-12-03T15:20:00Z'
+
+    OfertaDetalle:
+      type: object
+      description: Ficha completa de una oferta laboral con requisitos, condiciones y metadatos de trazabilidad.
+      required:
+        - id
+        - razonSocialEmpresa
+        - cargo
+        - descripcion
+        - requisitos
+        - carreraObjetivo
+        - modalidad
+        - tipoContrato
+        - ciudad
+        - plazasDisponibles
+        - procedencia
+        - estado
+        - fechaCierrePostulacion
+        - correoPostulacion
+        - fechaCreacion
+        - fechaActualizacion
+      properties:
+        id:
+          type: string
+          example: OFE-2026-101
+        empresaId:
+          type: string
+          nullable: true
+          example: EMP-QUE-027
+        razonSocialEmpresa:
+          type: string
+          example: Corporación Cacaotera del Centro Cía. Ltda.
+        cargo:
+          type: string
+          example: Desarrollador Full Stack Python y React Jr.
+        descripcion:
+          type: string
+          example: Diseño y mantenimiento de módulos web y APIs REST con Python, FastAPI, React y PostgreSQL para control de acopio y exportación agrícola en Quevedo.
+        requisitos:
+          type: array
+          items:
+            type: string
+          example:
+            - Título de tercer nivel en Ingeniería en Software o áreas afines
+            - Experiencia académica o laboral en Python 3.11+ y consultas SQL
+            - Manejo de Git y contenedores Docker
+        carreraObjetivo:
+          $ref: '#/components/schemas/CarreraUteq'
+        modalidad:
+          $ref: '#/components/schemas/ModalidadLaboral'
+        tipoContrato:
+          $ref: '#/components/schemas/TipoContrato'
+        ciudad:
+          type: string
+          example: Quevedo, Los Ríos
+        salarioMinimo:
+          type: number
+          format: double
+          nullable: true
+          example: 900.00
+        salarioMaximo:
+          type: number
+          format: double
+          nullable: true
+          example: 1250.00
+        moneda:
+          type: string
+          example: USD
+        plazasDisponibles:
+          type: integer
+          format: int32
+          example: 2
+        procedencia:
+          $ref: '#/components/schemas/ProcedenciaOferta'
+        fuenteExterna:
+          type: string
+          nullable: true
+          example: null
+        enlaceOriginal:
+          type: string
+          format: uri
+          nullable: true
+          example: null
+        estado:
+          $ref: '#/components/schemas/EstadoOferta'
+        motivoRechazo:
+          type: string
+          nullable: true
+          example: null
+        fechaCierrePostulacion:
+          type: string
+          format: date
+          example: '2027-02-10'
+        correoPostulacion:
+          type: string
+          format: email
+          example: seleccion@cacaoteracentro.ec
+        fechaCreacion:
+          type: string
+          format: date-time
+          example: '2026-12-03T15:20:00Z'
+        fechaActualizacion:
+          type: string
+          format: date-time
+          example: '2026-12-03T15:20:00Z'
+
+    MetadatosPaginacion:
+      type: object
+      description: Metadatos estándar de paginación para colecciones del API.
+      required:
+        - page
+        - limit
+        - totalRegistros
+        - totalPaginas
+        - tieneSiguiente
+        - tieneAnterior
+      properties:
+        page:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 1
+        limit:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 50
+          example: 10
+        totalRegistros:
+          type: integer
+          format: int32
+          minimum: 0
+          example: 2
+        totalPaginas:
+          type: integer
+          format: int32
+          minimum: 0
+          example: 1
+        tieneSiguiente:
+          type: boolean
+          example: false
+        tieneAnterior:
+          type: boolean
+          example: false
+
+    ListaOfertasPaginada:
+      type: object
+      description: Respuesta paginada del catálogo de ofertas laborales.
+      required:
+        - items
+        - paginacion
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfertaResumen'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    NuevaRevisionRequest:
+      type: object
+      description: Solicitud para registrar el dictamen institucional de validación sobre una oferta pendiente.
+      required:
+        - decision
+        - correoRevisor
+      properties:
+        decision:
+          $ref: '#/components/schemas/DecisionRevision'
+        motivoRechazo:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Explicación obligatoria cuando `decision` toma el valor `RECHAZADA`.
+          example: null
+        observaciones:
+          type: string
+          nullable: true
+          maxLength: 500
+          example: Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.
+        correoRevisor:
+          type: string
+          format: email
+          description: Correo institucional del administrador responsable de la validación.
+          example: vinculacion.software@uteq.edu.ec
+
+    RevisionDetalle:
+      type: object
+      description: Registro auditable de una revisión administrativa emitida sobre una oferta laboral.
+      required:
+        - revisionId
+        - ofertaId
+        - decision
+        - estadoOfertaResultante
+        - revisorId
+        - correoRevisor
+        - fechaRevision
+      properties:
+        revisionId:
+          type: string
+          example: REV-2026-041
+        ofertaId:
+          type: string
+          example: OFE-2026-101
+        decision:
+          $ref: '#/components/schemas/DecisionRevision'
+        estadoOfertaResultante:
+          $ref: '#/components/schemas/EstadoOferta'
+        motivoRechazo:
+          type: string
+          nullable: true
+          example: null
+        observaciones:
+          type: string
+          nullable: true
+          example: Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.
+        revisorId:
+          type: string
+          example: ADM-UTEQ-004
+        correoRevisor:
+          type: string
+          format: email
+          example: vinculacion.software@uteq.edu.ec
+        fechaRevision:
+          type: string
+          format: date-time
+          example: '2026-12-03T16:40:00Z'
+
+    CierreOfertaResponse:
+      type: object
+      description: Confirmación del cierre y baja lógica de una vacante laboral.
+      required:
+        - ofertaId
+        - estado
+        - motivoCierre
+        - fechaCierre
+        - mensaje
+      properties:
+        ofertaId:
+          type: string
+          example: OFE-2026-101
+        estado:
+          $ref: '#/components/schemas/EstadoOferta'
+        motivoCierre:
+          $ref: '#/components/schemas/MotivoCierre'
+        fechaCierre:
+          type: string
+          format: date-time
+          example: '2026-12-03T19:15:00Z'
+        mensaje:
+          type: string
+          example: La oferta OFE-2026-101 pasó a estado CERRADA y se encoló el evento oferta.cerrada en RabbitMQ.
+
+    DetalleError:
+      type: object
+      description: Detalle puntual de un campo o parámetro que incumple las reglas de validación.
+      required:
+        - campo
+        - mensaje
+      properties:
+        campo:
+          type: string
+          example: fechaCierrePostulacion
+        mensaje:
+          type: string
+          example: La fecha de cierre debe respetar el formato YYYY-MM-DD y ser posterior a hoy.
+
+    ErrorResponse:
+      type: object
+      description: Formato único y estándar para todas las respuestas de error HTTP (400, 401, 404 y 500) del microservicio.
+      required:
+        - timestamp
+        - status
+        - codigo
+        - mensaje
+        - ruta
+        - correlationId
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Fecha y hora UTC exacta en la que se produjo el error (RNF-06).
+          example: '2026-12-03T19:20:10Z'
+        status:
+          type: integer
+          format: int32
+          description: Código de estado HTTP correspondiente al error.
+          example: 400
+        codigo:
+          type: string
+          description: Identificador interno estable del tipo de fallo.
+          example: VALIDATION_ERROR
+        mensaje:
+          type: string
+          description: Explicación legible del error orientada al cliente consumidor.
+          example: La solicitud contiene parámetros o atributos inválidos.
+        ruta:
+          type: string
+          description: Ruta del endpoint donde ocurrió el error.
+          example: /api/v1/ofertas
+        correlationId:
+          type: string
+          format: uuid
+          description: Identificador de correlación propagado desde la cabecera X-Correlation-ID.
+          example: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+        errores:
+          type: array
+          description: Lista opcional de validaciones fallidas por campo en respuestas 400.
+          items:
+            $ref: '#/components/schemas/DetalleError'
