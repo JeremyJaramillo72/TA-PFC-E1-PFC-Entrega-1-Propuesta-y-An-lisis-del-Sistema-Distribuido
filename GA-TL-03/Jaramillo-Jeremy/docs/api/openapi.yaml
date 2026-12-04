@@ -226,6 +226,274 @@ paths:
                 path: /api/v1/ofertas
                 correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
                 detalles: []
+    post:
+      tags:
+      - Ofertas
+      operationId: crearOferta
+      summary: Publicar una nueva vacante laboral
+      description: |
+        Permite a una empresa colaboradora autenticada (`rol = EMPRESA`) publicar una nueva oferta laboral (**RF-07**). La vacante se crea obligatoriamente en estado `PENDIENTE_VALIDACION` y permanece oculta para graduados hasta recibir aprobación administrativa (**RF-09**).
+      x-roles:
+      - EMPRESA
+      requestBody:
+        required: true
+        description: Datos estructurados de la nueva oferta laboral a registrar.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfertaRequest'
+            example:
+              titulo: Desarrollador Backend Python Junior
+              descripcion: Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.
+              carrera: Ingeniería en Software
+              requisitos:
+              - Título de Ingeniería en Software o Sistemas
+              - Manejo de Python 3.10+ y SQL
+              - Conocimientos básicos de Docker y Git
+              ubicacion: Quevedo, Los Ríos
+              modalidad: HIBRIDO
+              salarioReferencial: 950
+              vacantes: 2
+              correoContacto: talento.humano@agroindustrialitoral.ec
+              fechaCierre: '2027-01-15'
+      responses:
+        '201':
+          description: Oferta laboral registrada en estado `PENDIENTE_VALIDACION`.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Oferta'
+              example:
+                id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                empresaId: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+                titulo: Desarrollador Backend Python Junior
+                descripcion: Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.
+                carrera: Ingeniería en Software
+                requisitos:
+                - Título de Ingeniería en Software o Sistemas
+                - Manejo de Python 3.10+ y SQL
+                - Conocimientos básicos de Docker y Git
+                ubicacion: Quevedo, Los Ríos
+                modalidad: HIBRIDO
+                salarioReferencial: 950
+                vacantes: 2
+                correoContacto: talento.humano@agroindustrialitoral.ec
+                origen: INTERNA
+                estado: PENDIENTE_VALIDACION
+                fechaCierre: '2027-01-15'
+                fuente: null
+                enlaceOriginal: null
+                creadaEn: '2026-12-03T15:20:00Z'
+                actualizadaEn: '2026-12-03T15:20:00Z'
+        '400':
+          description: Cuerpo de la solicitud mal formado o que incumple reglas de validación.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:16:20Z'
+                status: 400
+                codigo: SOLICITUD_INVALIDA
+                mensaje: La solicitud contiene campos inválidos o incompletos.
+                path: /api/v1/ofertas
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles:
+                - campo: fechaCierre
+                  mensaje: La fecha de cierre debe usar formato YYYY-MM-DD y ser posterior a la fecha actual.
+        '401':
+          description: Falta el token Bearer JWT, expiró o su firma RS256 no es válida.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:16:35Z'
+                status: 401
+                codigo: NO_AUTENTICADO
+                mensaje: Se requiere un token Bearer JWT vigente para publicar una oferta laboral.
+                path: /api/v1/ofertas
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '403':
+          description: El token autenticado no posee el rol `EMPRESA`.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:16:50Z'
+                status: 403
+                codigo: ACCESO_DENEGADO
+                mensaje: Solo las cuentas con rol EMPRESA pueden publicar vacantes laborales.
+                path: /api/v1/ofertas
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '404':
+          description: La empresa asociada al sujeto del token no se encuentra registrada o activa en `bd_ofertas`.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:17:05Z'
+                status: 404
+                codigo: EMPRESA_NO_ENCONTRADA
+                mensaje: No se encontró el perfil de empresa colaboradora asociado a la cuenta autenticada.
+                path: /api/v1/ofertas
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '500':
+          description: Error interno no controlado al persistir la oferta laboral.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:17:20Z'
+                status: 500
+                codigo: ERROR_INTERNO
+                mensaje: Ocurrió un error interno al registrar la nueva oferta laboral.
+                path: /api/v1/ofertas
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+  /api/v1/ofertas/{ofertaId}:
+    parameters:
+    - $ref: '#/components/parameters/CorrelationId'
+    - $ref: '#/components/parameters/OfertaId'
+    get:
+      tags:
+      - Ofertas
+      operationId: obtenerOferta
+      summary: Consultar el detalle de una vacante por su identificador UUID
+      description: |
+        Recupera la ficha completa de una oferta laboral identificada por `ofertaId` (**RF-03**, **RF-10**), incluyendo requisitos, salario referencial, correo de contacto y enlace original cuando proviene de un portal externo. Si la oferta no existe o el rol autenticado no tiene visibilidad sobre su estado, devuelve `404`.
+      x-roles:
+      - GRADUADO
+      - EMPRESA
+      - ADMIN
+      responses:
+        '200':
+          description: Detalle de la oferta laboral encontrado correctamente.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Oferta'
+              example:
+                id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                empresaId: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+                titulo: Desarrollador Backend Python Junior
+                descripcion: Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.
+                carrera: Ingeniería en Software
+                requisitos:
+                - Título de Ingeniería en Software o Sistemas
+                - Manejo de Python 3.10+ y SQL
+                - Conocimientos básicos de Docker y Git
+                ubicacion: Quevedo, Los Ríos
+                modalidad: HIBRIDO
+                salarioReferencial: 950
+                vacantes: 2
+                correoContacto: talento.humano@agroindustrialitoral.ec
+                origen: INTERNA
+                estado: APROBADA
+                fechaCierre: '2027-01-15'
+                fuente: null
+                enlaceOriginal: null
+                creadaEn: '2026-12-03T15:20:00Z'
+                actualizadaEn: '2026-12-03T16:00:00Z'
+        '400':
+          description: El parámetro de ruta `ofertaId` no es un UUID válido.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:17:40Z'
+                status: 400
+                codigo: SOLICITUD_INVALIDA
+                mensaje: El identificador ofertaId en la ruta no cumple el formato UUID v4.
+                path: /api/v1/ofertas/id-no-valido
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles:
+                - campo: ofertaId
+                  mensaje: Debe corresponder a un identificador UUID válido.
+        '401':
+          description: Falta el token Bearer JWT, expiró o su firma RS256 no es válida.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:17:55Z'
+                status: 401
+                codigo: NO_AUTENTICADO
+                mensaje: Se requiere un token Bearer JWT vigente para consultar el detalle de la oferta.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '404':
+          description: La oferta laboral no existe o no es visible para el rol autenticado.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:18:10Z'
+                status: 404
+                codigo: RECURSO_NO_ENCONTRADO
+                mensaje: No se encontró la oferta laboral solicitada.
+                path: /api/v1/ofertas/00000000-0000-4000-8000-000000000999
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '500':
+          description: Error interno no controlado al consultar la vacante.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:18:25Z'
+                status: 500
+                codigo: ERROR_INTERNO
+                mensaje: Ocurrió un error interno al recuperar el detalle de la oferta laboral.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
 components:
   securitySchemes:
     BearerAuth:
@@ -267,6 +535,15 @@ components:
         type: string
         format: uuid
       example: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+    OfertaId:
+      name: ofertaId
+      in: path
+      required: true
+      description: Identificador único UUID de la oferta laboral.
+      schema:
+        type: string
+        format: uuid
+      example: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
   headers:
     CorrelationId:
       description: Identificador UUID de correlación devuelto en toda respuesta (`RNF-06`).
@@ -274,6 +551,11 @@ components:
         type: string
         format: uuid
       example: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+    Location:
+      description: Ruta relativa del recurso recién creado.
+      schema:
+        type: string
+      example: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
   schemas:
     Modalidad:
       type: string
@@ -326,6 +608,78 @@ components:
           format: int32
           minimum: 0
           example: 1
+    OfertaRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - titulo
+      - descripcion
+      - carrera
+      - requisitos
+      - ubicacion
+      - modalidad
+      - vacantes
+      - correoContacto
+      - fechaCierre
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 120
+          example: Desarrollador Backend Python Junior
+        descripcion:
+          type: string
+          minLength: 10
+          maxLength: 4000
+          example: Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.
+        carrera:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Ingeniería en Software
+        requisitos:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: string
+            minLength: 1
+            maxLength: 200
+          example:
+          - Título de Ingeniería en Software o Sistemas
+          - Manejo de Python 3.10+ y SQL
+          - Conocimientos básicos de Docker y Git
+        ubicacion:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Quevedo, Los Ríos
+        modalidad:
+          $ref: '#/components/schemas/Modalidad'
+        salarioReferencial:
+          type: number
+          format: double
+          minimum: 0
+          nullable: true
+          description: Remuneración mensual referencial en dólares estadounidenses (USD).
+          example: 950
+        vacantes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          description: Número de plazas disponibles para la convocatoria.
+          example: 2
+        correoContacto:
+          type: string
+          format: email
+          description: Correo corporativo del responsable de talento humano de la empresa.
+          example: talento.humano@agroindustrialitoral.ec
+        fechaCierre:
+          type: string
+          format: date
+          description: Fecha límite de recepción de postulaciones en formato ISO-8601 (`YYYY-MM-DD`); debe ser posterior a la fecha actual.
+          example: '2027-01-15'
     Oferta:
       type: object
       additionalProperties: false
