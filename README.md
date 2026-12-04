@@ -2,6 +2,19 @@
 
 Proyecto Fin de Curso — Entrega 1 (`TA-PFC-E1`), asignatura **Aplicaciones Distribuidas (`ISR-701`)**, Universidad Técnica Estatal de Quevedo (UTEQ), SPA 2026-2027.
 
+## Entregables del Taller `GA-TL-03` — Diseño y Documentación del API REST con OpenAPI 3
+
+Conforme a la indicación docente para la modalidad individual en el SGA dentro del repositorio del PFC, cada integrante del equipo **EJPZ** mantiene su entrega completa en su propia carpeta bajo `GA-TL-03/` (respetando internamente `docs/api/` y `docs/`):
+
+| Integrante | Usuario GitHub | Carpeta asignada | Contenido principal |
+| :--- | :--- | :--- | :--- |
+| Luis Jeremy Jaramillo Acosta | `@JeremyJaramillo72` | [`GA-TL-03/Jaramillo-Jeremy/`](GA-TL-03/Jaramillo-Jeremy/) | `docs/api/openapi.yaml`, colección y entorno Postman, captura Swagger Editor e `informe.pdf` |
+| Kenny Isaías España Vera | `@kespanav` | [`GA-TL-03/Espana-Kenny/`](GA-TL-03/Espana-Kenny/) | Entrega individual de `GA-TL-03` (`docs/api/`, evidencia Swagger Editor e informe) |
+| Heiner Ariel Zambrano Ronquillo | `@Heiner-ZZZ` | [`GA-TL-03/Zambrano-Heiner/`](GA-TL-03/Zambrano-Heiner/) | Entrega individual de `GA-TL-03` (`docs/api/`, evidencia Swagger Editor e informe) |
+| Luis Alberto Paca Pilataza | `@Luis-paca` | [`GA-TL-03/Paca-Luis/`](GA-TL-03/Paca-Luis/) | Entrega individual de `GA-TL-03` (`docs/api/`, evidencia Swagger Editor e informe) |
+
+---
+
 ## Descripción del proyecto
 Plataforma distribuida basada en microservicios para gestionar la inserción laboral de los graduados de la UTEQ, integrando validación administrativa de vacantes publicadas por empresas colaboradoras, importación periódica de ofertas externas mediante *web scraping* y alertas personalizadas.
 
