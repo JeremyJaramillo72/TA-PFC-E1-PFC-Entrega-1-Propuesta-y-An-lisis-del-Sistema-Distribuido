@@ -15,6 +15,9 @@ info:
     name: Luis Alberto Paca Pilataza
     email: 161657721+Luis-paca@users.noreply.github.com
     url: https://github.com/Luis-paca/GA-TL-03-SUM-Taller-de-dise-o-y-documentaci-n-del-API-REST-con-OpenAPI-3
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
 
 servers:
   - url: https://api.bolsaempleo.uteq.edu.ec
@@ -406,6 +409,333 @@ paths:
                 codigo: INTERNAL_SERVER_ERROR
                 mensaje: Ocurrió un fallo interno al consultar el detalle de la oferta solicitada.
                 ruta: /api/v1/ofertas/OFE-2026-101
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+
+    put:
+      tags:
+        - Ofertas
+      summary: Actualizar los datos de una oferta laboral por su identificador
+      description: |
+        Reemplaza integralmente los campos editables de una oferta laboral identificada por `ofertaId` (**RF-07**), tales como requisitos, banda salarial, plazas disponibles y fecha de cierre. Requiere autenticación **Bearer JWT** con rol `EMPRESA` propietario del registro (**RNF-04**).
+      operationId: actualizarOfertaPorId
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OfertaIdParam'
+        - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        description: Representación completa y actualizada de la oferta laboral.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarOfertaRequest'
+            example:
+              cargo: Desarrollador Full Stack Python y React Semi-Sr.
+              descripcion: Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.
+              requisitos:
+                - Título de tercer nivel en Ingeniería en Software o Sistemas
+                - Dominio de Python 3.11+, FastAPI, PostgreSQL y React
+                - Conocimiento práctico de Docker y colas de mensajería
+              carreraObjetivo: Ingeniería en Software
+              modalidad: HIBRIDO
+              tipoContrato: TIEMPO_COMPLETO
+              ciudad: Quevedo, Los Ríos
+              salarioMinimo: 1050.00
+              salarioMaximo: 1450.00
+              moneda: USD
+              plazasDisponibles: 3
+              fechaCierrePostulacion: '2027-02-28'
+              correoPostulacion: seleccion@cacaoteracentro.ec
+      responses:
+        '200':
+          description: Oferta laboral actualizada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfertaDetalle'
+              example:
+                id: OFE-2026-101
+                empresaId: EMP-QUE-027
+                razonSocialEmpresa: Corporación Cacaotera del Centro Cía. Ltda.
+                cargo: Desarrollador Full Stack Python y React Semi-Sr.
+                descripcion: Desarrollo de microservicios en FastAPI, integración asíncrona con RabbitMQ e interfaces administrativas en React para trazabilidad de exportación en Quevedo.
+                requisitos:
+                  - Título de tercer nivel en Ingeniería en Software o Sistemas
+                  - Dominio de Python 3.11+, FastAPI, PostgreSQL y React
+                  - Conocimiento práctico de Docker y colas de mensajería
+                carreraObjetivo: Ingeniería en Software
+                modalidad: HIBRIDO
+                tipoContrato: TIEMPO_COMPLETO
+                ciudad: Quevedo, Los Ríos
+                salarioMinimo: 1050.00
+                salarioMaximo: 1450.00
+                moneda: USD
+                plazasDisponibles: 3
+                procedencia: INTERNA
+                fuenteExterna: null
+                enlaceOriginal: null
+                estado: APROBADA
+                motivoRechazo: null
+                fechaCierrePostulacion: '2027-02-28'
+                correoPostulacion: seleccion@cacaoteracentro.ec
+                fechaCreacion: '2026-12-03T15:20:00Z'
+                fechaActualizacion: '2026-12-03T18:10:00Z'
+        '400':
+          description: Datos de actualización inconsistentes o con formato inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:28:05Z'
+                status: 400
+                codigo: VALIDATION_ERROR
+                mensaje: Los datos enviados para actualizar la oferta incumplen reglas de validación.
+                ruta: /api/v1/ofertas/OFE-2026-101
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores:
+                  - campo: salarioMaximo
+                    mensaje: El salario máximo debe ser mayor o igual al salario mínimo indicado.
+        '401':
+          description: Token Bearer JWT faltante, expirado o sin firma válida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:28:40Z'
+                status: 401
+                codigo: UNAUTHORIZED_TOKEN
+                mensaje: Se requiere un token Bearer JWT válido de la empresa propietaria para actualizar esta oferta.
+                ruta: /api/v1/ofertas/OFE-2026-101
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '404':
+          description: No existe la oferta laboral especificada para actualización.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:29:10Z'
+                status: 404
+                codigo: OFFER_NOT_FOUND
+                mensaje: No se encontró la oferta laboral OFE-2026-999 para actualizar.
+                ruta: /api/v1/ofertas/OFE-2026-999
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '500':
+          description: Error interno del servidor al persistir la actualización de la oferta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:29:45Z'
+                status: 500
+                codigo: INTERNAL_SERVER_ERROR
+                mensaje: Ocurrió un fallo interno al actualizar la oferta laboral en el servicio.
+                ruta: /api/v1/ofertas/OFE-2026-101
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+
+    delete:
+      tags:
+        - Ofertas
+      summary: Cerrar y dar de baja lógica una oferta laboral por su identificador
+      description: |
+        Ejecuta el cierre y baja lógica de una vacante laboral (**RF-07**, **RF-09**), actualizando su estado a `CERRADA` y publicando el evento `oferta.cerrada` en RabbitMQ para notificar a los servicios suscritos. Requiere autenticación **Bearer JWT** con rol `EMPRESA` o `ADMIN` (**RNF-04**).
+      operationId: cerrarOfertaPorId
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OfertaIdParam'
+        - name: motivoCierre
+          in: query
+          required: false
+          description: Motivo del cierre o retiro de la vacante laboral (por defecto `PLAZA_CUBIERTA`).
+          schema:
+            $ref: '#/components/schemas/MotivoCierre'
+          example: PLAZA_CUBIERTA
+        - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Oferta laboral cerrada y dada de baja lógica correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CierreOfertaResponse'
+              example:
+                ofertaId: OFE-2026-101
+                estado: CERRADA
+                motivoCierre: PLAZA_CUBIERTA
+                fechaCierre: '2026-12-03T19:15:00Z'
+                mensaje: La oferta OFE-2026-101 pasó a estado CERRADA y se encoló el evento oferta.cerrada en RabbitMQ.
+        '400':
+          description: Valor inválido en el parámetro `motivoCierre` o formato incorrecto de `ofertaId`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:30:20Z'
+                status: 400
+                codigo: INVALID_QUERY_PARAM
+                mensaje: El motivo de cierre especificado no pertenece al catálogo permitido.
+                ruta: /api/v1/ofertas/OFE-2026-101
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores:
+                  - campo: motivoCierre
+                    mensaje: El parámetro motivoCierre debe ser PLAZA_CUBIERTA, RETIRADA_EMPRESA o BAJA_ADMINISTRATIVA.
+        '401':
+          description: Token Bearer JWT ausente, expirado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:30:55Z'
+                status: 401
+                codigo: UNAUTHORIZED_TOKEN
+                mensaje: Se requiere un token Bearer JWT válido con rol EMPRESA o ADMIN para cerrar una oferta.
+                ruta: /api/v1/ofertas/OFE-2026-101
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '404':
+          description: No se encontró la oferta laboral indicada para el cierre.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:31:30Z'
+                status: 404
+                codigo: OFFER_NOT_FOUND
+                mensaje: No existe la oferta laboral OFE-2026-999 solicitada para cierre.
+                ruta: /api/v1/ofertas/OFE-2026-999
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '500':
+          description: Error interno al ejecutar el cierre lógico o publicar el evento en mensajería.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:32:00Z'
+                status: 500
+                codigo: INTERNAL_SERVER_ERROR
+                mensaje: Ocurrió un fallo interno al cerrar la oferta laboral y registrar el evento de cierre.
+                ruta: /api/v1/ofertas/OFE-2026-101
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+
+  /api/v1/ofertas/{ofertaId}/revisiones:
+    post:
+      tags:
+        - Revisiones
+      summary: Registrar un dictamen administrativo de aprobación o rechazo sobre una oferta
+      description: |
+        Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta pendiente de validación (**RF-09**). Cuando `decision` es `RECHAZADA`, el campo `motivoRechazo` es obligatorio. Genera un registro auditable con marca de tiempo UTC e identificador de correlación (**RNF-06**).
+      operationId: registrarRevisionOferta
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OfertaIdParam'
+        - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        description: Dictamen de validación institucional sobre la vacante laboral.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaRevisionRequest'
+            example:
+              decision: APROBADA
+              motivoRechazo: null
+              observaciones: Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.
+              correoRevisor: vinculacion.software@uteq.edu.ec
+      responses:
+        '201':
+          description: Dictamen de revisión administrativa creado y estado de la oferta actualizado.
+          headers:
+            Location:
+              description: URI canónica del registro de revisión creado.
+              schema:
+                type: string
+                example: /api/v1/ofertas/OFE-2026-101/revisiones/REV-2026-041
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevisionDetalle'
+              example:
+                revisionId: REV-2026-041
+                ofertaId: OFE-2026-101
+                decision: APROBADA
+                estadoOfertaResultante: APROBADA
+                motivoRechazo: null
+                observaciones: Empresa validada en registro de convenios UTEQ; requisitos consistentes con el perfil de egreso.
+                revisorId: ADM-UTEQ-004
+                correoRevisor: vinculacion.software@uteq.edu.ec
+                fechaRevision: '2026-12-03T16:40:00Z'
+        '400':
+          description: Dictamen inválido, por ejemplo rechazo sin justificación en `motivoRechazo`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:33:10Z'
+                status: 400
+                codigo: VALIDATION_ERROR
+                mensaje: El dictamen de revisión incumple las reglas de validación institucional.
+                ruta: /api/v1/ofertas/OFE-2026-101/revisiones
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores:
+                  - campo: motivoRechazo
+                    mensaje: El campo motivoRechazo es obligatorio cuando la decisión es RECHAZADA.
+        '401':
+          description: Token Bearer JWT ausente, expirado o sin credenciales administrativas válidas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:33:45Z'
+                status: 401
+                codigo: UNAUTHORIZED_TOKEN
+                mensaje: Se requiere un token Bearer JWT válido con rol ADMIN para emitir dictámenes de validación.
+                ruta: /api/v1/ofertas/OFE-2026-101/revisiones
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '404':
+          description: No existe la oferta laboral sobre la que se intenta registrar la revisión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:34:20Z'
+                status: 404
+                codigo: OFFER_NOT_FOUND
+                mensaje: No se encontró la oferta laboral OFE-2026-999 sobre la cual registrar la revisión.
+                ruta: /api/v1/ofertas/OFE-2026-999/revisiones
+                correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
+                errores: []
+        '500':
+          description: Error interno al guardar el dictamen administrativo de revisión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-03T19:35:00Z'
+                status: 500
+                codigo: INTERNAL_SERVER_ERROR
+                mensaje: Ocurrió un fallo interno al registrar la revisión administrativa en el servicio.
+                ruta: /api/v1/ofertas/OFE-2026-101/revisiones
                 correlationId: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
                 errores: []
 
