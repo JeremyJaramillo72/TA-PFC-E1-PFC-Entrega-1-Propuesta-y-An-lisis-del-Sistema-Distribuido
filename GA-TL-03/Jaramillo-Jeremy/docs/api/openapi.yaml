@@ -494,6 +494,281 @@ paths:
                 path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
                 correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
                 detalles: []
+    put:
+      tags:
+      - Ofertas
+      operationId: actualizarOferta
+      summary: Actualizar una vacante propia por su identificador UUID
+      description: |
+        Permite a la empresa propietaria (`rol = EMPRESA`) reemplazar los datos editables de su oferta (**RF-07**). Tras modificarse, la oferta regresa al estado `PENDIENTE_VALIDACION` para garantizar control institucional (**RF-09**).
+      x-roles:
+      - EMPRESA
+      requestBody:
+        required: true
+        description: Representación completa actualizada de la vacante laboral.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfertaRequest'
+            example:
+              titulo: Desarrollador Backend Python Semi-Senior
+              descripcion: Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.
+              carrera: Ingeniería en Software
+              requisitos:
+              - Título de Ingeniería en Software o Sistemas
+              - Experiencia práctica en Python 3.10+, gRPC y PostgreSQL
+              - Manejo de Docker Compose y pruebas automatizadas
+              ubicacion: Quevedo, Los Ríos
+              modalidad: HIBRIDO
+              salarioReferencial: 1150
+              vacantes: 3
+              correoContacto: talento.humano@agroindustrialitoral.ec
+              fechaCierre: '2027-01-31'
+      responses:
+        '200':
+          description: Oferta laboral actualizada correctamente y devuelta a `PENDIENTE_VALIDACION`.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Oferta'
+              example:
+                id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                empresaId: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+                titulo: Desarrollador Backend Python Semi-Senior
+                descripcion: Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.
+                carrera: Ingeniería en Software
+                requisitos:
+                - Título de Ingeniería en Software o Sistemas
+                - Experiencia práctica en Python 3.10+, gRPC y PostgreSQL
+                - Manejo de Docker Compose y pruebas automatizadas
+                ubicacion: Quevedo, Los Ríos
+                modalidad: HIBRIDO
+                salarioReferencial: 1150
+                vacantes: 3
+                correoContacto: talento.humano@agroindustrialitoral.ec
+                origen: INTERNA
+                estado: PENDIENTE_VALIDACION
+                fechaCierre: '2027-01-31'
+                fuente: null
+                enlaceOriginal: null
+                creadaEn: '2026-12-03T15:20:00Z'
+                actualizadaEn: '2026-12-04T09:45:00Z'
+        '400':
+          description: Datos de actualización inválidos o que incumplen las reglas del esquema.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:18:45Z'
+                status: 400
+                codigo: SOLICITUD_INVALIDA
+                mensaje: Los datos enviados para actualizar la vacante contienen errores de validación.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles:
+                - campo: correoContacto
+                  mensaje: Debe proporcionar una dirección de correo electrónico válida.
+        '401':
+          description: Falta el token Bearer JWT, expiró o su firma RS256 no es válida.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:19:00Z'
+                status: 401
+                codigo: NO_AUTENTICADO
+                mensaje: Se requiere un token Bearer JWT vigente para actualizar la oferta laboral.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '403':
+          description: El usuario autenticado no es la empresa propietaria de la oferta.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:19:15Z'
+                status: 403
+                codigo: ACCESO_DENEGADO
+                mensaje: Solo la empresa propietaria puede modificar esta vacante laboral.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '404':
+          description: No existe una oferta laboral con el `ofertaId` indicado.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:19:30Z'
+                status: 404
+                codigo: RECURSO_NO_ENCONTRADO
+                mensaje: No se encontró la oferta laboral indicada para actualización.
+                path: /api/v1/ofertas/00000000-0000-4000-8000-000000000999
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '500':
+          description: Error interno no controlado al actualizar la oferta laboral.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:19:45Z'
+                status: 500
+                codigo: ERROR_INTERNO
+                mensaje: Ocurrió un error interno al guardar los cambios de la oferta laboral.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+    delete:
+      tags:
+      - Ofertas
+      operationId: cerrarOferta
+      summary: Cerrar una vacante mediante borrado lógico por identificador
+      description: |
+        Ejecuta el cierre y borrado lógico de una oferta laboral (**RF-07**, **RF-09**), cambiando su estado a `CERRADA` y publicando el evento `oferta.cerrada` en RabbitMQ (tabla *outbox*, `ADR-004`) para que `servicio-postulaciones` cierre postulaciones abiertas. Requiere rol `EMPRESA` propietaria o `ADMIN`.
+      x-roles:
+      - EMPRESA
+      - ADMIN
+      parameters:
+      - name: motivoCierre
+        in: query
+        required: false
+        description: Motivo del cierre lógico de la vacante.
+        schema:
+          type: string
+          enum:
+          - PLAZA_CUBIERTA
+          - RETIRADA_POR_EMPRESA
+          - BAJA_ADMINISTRATIVA
+          default: PLAZA_CUBIERTA
+        example: PLAZA_CUBIERTA
+      responses:
+        '200':
+          description: Oferta laboral cerrada lógicamente y evento `oferta.cerrada` encolado en RabbitMQ.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CierreOfertaResponse'
+              example:
+                ofertaId: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                estado: CERRADA
+                motivoCierre: PLAZA_CUBIERTA
+                cerradaEn: '2026-12-04T10:00:00Z'
+                mensaje: La oferta laboral pasó a estado CERRADA y se publicó el evento oferta.cerrada en RabbitMQ.
+        '400':
+          description: Identificador `ofertaId` o parámetro `motivoCierre` inválido.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:20:05Z'
+                status: 400
+                codigo: SOLICITUD_INVALIDA
+                mensaje: El valor enviado en motivoCierre no pertenece a los valores permitidos.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles:
+                - campo: motivoCierre
+                  mensaje: Debe ser PLAZA_CUBIERTA, RETIRADA_POR_EMPRESA o BAJA_ADMINISTRATIVA.
+        '401':
+          description: Falta el token Bearer JWT, expiró o su firma RS256 no es válida.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:20:20Z'
+                status: 401
+                codigo: NO_AUTENTICADO
+                mensaje: Se requiere un token Bearer JWT vigente para cerrar la oferta laboral.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '403':
+          description: El usuario autenticado no tiene rol `ADMIN` ni es la empresa propietaria.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:20:35Z'
+                status: 403
+                codigo: ACCESO_DENEGADO
+                mensaje: No tiene permiso para cerrar esta oferta laboral.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '404':
+          description: No existe una oferta laboral con el identificador proporcionado.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:20:50Z'
+                status: 404
+                codigo: RECURSO_NO_ENCONTRADO
+                mensaje: No se encontró la oferta laboral indicada para el cierre lógico.
+                path: /api/v1/ofertas/00000000-0000-4000-8000-000000000999
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '500':
+          description: Error interno no controlado al cerrar la vacante.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:21:05Z'
+                status: 500
+                codigo: ERROR_INTERNO
+                mensaje: Ocurrió un error interno al ejecutar el cierre lógico de la oferta laboral.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
 components:
   securitySchemes:
     BearerAuth:
@@ -789,6 +1064,36 @@ components:
             $ref: '#/components/schemas/Oferta'
         pagina:
           $ref: '#/components/schemas/Pagina'
+    CierreOfertaResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - ofertaId
+      - estado
+      - motivoCierre
+      - cerradaEn
+      - mensaje
+      properties:
+        ofertaId:
+          type: string
+          format: uuid
+          example: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+        estado:
+          $ref: '#/components/schemas/EstadoOferta'
+        motivoCierre:
+          type: string
+          enum:
+          - PLAZA_CUBIERTA
+          - RETIRADA_POR_EMPRESA
+          - BAJA_ADMINISTRATIVA
+          example: PLAZA_CUBIERTA
+        cerradaEn:
+          type: string
+          format: date-time
+          example: '2026-12-04T10:00:00Z'
+        mensaje:
+          type: string
+          example: La oferta laboral pasó a estado CERRADA y se publicó el evento oferta.cerrada en RabbitMQ.
     ErrorDetalle:
       type: object
       additionalProperties: false
