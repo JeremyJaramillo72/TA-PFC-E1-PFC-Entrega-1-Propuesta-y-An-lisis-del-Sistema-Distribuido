@@ -1,0 +1,118 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[top=1.35cm,bottom=1.35cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=1.35em,itemsep=2pt,topsep=2pt,parsep=0pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+% --- CABECERA ---
+\begin{center}
+    {\large \textbf{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}}\\[0.05cm]
+    {\small Facultad de Ciencias de la Computación --- Carrera de Ingeniería en Software --- Aplicaciones Distribuidas (\texttt{ISR-701}, SPA 2026--2027)}\\[0.14cm]
+    \rule{\linewidth}{0.45mm}\\[0.10cm]
+    {\Large \textbf{GA-TL-03 --- Diseño y Documentación del API REST con OpenAPI 3}}\\[0.06cm]
+    {\normalsize Microservicio Principal: \textbf{Servicio de Ofertas y Validación} (\textit{Bolsa de Empleos para Graduados UTEQ})}\\[0.06cm]
+    \rule{\linewidth}{0.45mm}
+\end{center}
+
+\vspace{-0.12cm}
+
+% --- 1. JUSTIFICACIÓN DE DECISIONES DE DISEÑO ---
+\section*{1. Justificación de las decisiones de diseño del API REST}
+
+A partir del diagrama de componentes definido en \texttt{FORM-TL-02}, se especificó en \path{docs/api/openapi.yaml} (\texttt{OpenAPI 3.0.3}) la interfaz REST/JSON del \textbf{Servicio de Ofertas y Validación}, expuesta detrás de \textbf{Kong API Gateway}. Este servicio concentra el proceso central de la plataforma: registro de vacantes por empresas colaboradoras, revisión institucional por la UTEQ y consulta pública para graduados.
+
+\begin{itemize}
+    \item \textbf{Nombres de recursos, versionado y paginación:} todas las rutas emplean el prefijo \texttt{/api/v1} y únicamente sustantivos en plural (\texttt{/api/v1/ofertas}, \texttt{/api/v1/ofertas/\{ofertaId\}} y \texttt{/api/v1/\allowbreak ofertas/\allowbreak\{ofertaId\}/\allowbreak revisiones}), descartando rutas basadas en verbos como \texttt{/crearOferta} o \texttt{/aprobarOferta}. Se optó por versionado en URI frente a negociación mediante cabeceras \texttt{Accept} porque simplifica las reglas de enrutamiento en Kong y hace visible la versión en registros y pruebas. Para el dictamen administrativo (\texttt{RF-09}) se eligió el subrecurso \texttt{/revisiones} en lugar de un \texttt{PATCH} de estado directo para conservar trazabilidad auditable de cada evaluación con su revisor y fecha UTC (\texttt{RNF-06}). El listado principal exige paginación mediante \texttt{page} y \texttt{limit} (con tope máximo de 50 registros) y filtros por \texttt{carrera}, \texttt{modalidad}, \texttt{ciudad} y \texttt{procedencia}, evitando respuestas masivas para cumplir la latencia $p95 \le 300\text{ ms}$ (\texttt{RNF-01}).
+    \item \textbf{Verbos HTTP, autenticación Bearer JWT y códigos de estado:} las operaciones respetan la semántica estándar de HTTP: \texttt{GET} para lecturas públicas sin efectos secundarios (\texttt{security: []}), \texttt{POST} para creación de ofertas y dictámenes, \texttt{PUT} para reemplazo completo de una vacante por \texttt{ofertaId} y \texttt{DELETE} para su baja lógica a estado \texttt{CERRADA}. En \texttt{DELETE} se prefirió responder \texttt{200 OK} con \texttt{CierreOfertaResponse} frente a \texttt{204 No Content} para entregar al cliente el motivo de cierre, la marca temporal UTC y la confirmación de encolado del evento \texttt{oferta.cerrada} en RabbitMQ. La seguridad \texttt{BearerAuth} (\texttt{JWT RS256}, \texttt{RNF-04}) se aplica únicamente a las cuatro rutas de escritura, devolviendo \texttt{401} si falta o expira el token. Las creaciones responden \texttt{201 Created} con cabecera \texttt{Location}; los errores de validación o reglas de negocio (como omitir \texttt{motivoRechazo} al rechazar o enviar \texttt{salarioMaximo} menor que \texttt{salarioMinimo}) devuelven \texttt{400}; los recursos o páginas inexistentes retornan \texttt{404}; y los fallos no controlados retornan \texttt{500}.
+    \item \textbf{Formato único de mensajes de error:} los códigos \texttt{400}, \texttt{401}, \texttt{404} y \texttt{500} de los seis \textit{endpoints} comparten el mismo esquema \texttt{ErrorResponse}, compuesto por los atributos obligatorios \texttt{timestamp} (\texttt{date-time} UTC), \texttt{status} (\texttt{int32}), \texttt{codigo}, \texttt{mensaje}, \texttt{ruta} y \texttt{correlationId} (\texttt{uuid} propagado mediante \texttt{X-Correlation-ID}), junto con el arreglo opcional \texttt{errores} (\texttt{campo}, \texttt{mensaje}) para precisar fallos por atributo. Aunque el esquema es único, cada \textit{endpoint} documenta ejemplos de error ajustados a su propia ruta y parámetros, y esos mismos cuerpos coinciden exactamente con los de la colección de Postman.
+\end{itemize}
+
+% --- 2. TRAZABILIDAD ENDPOINTS vs REQUISITOS ---
+\section*{2. Relación entre endpoints del contrato y requisitos del PFC}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}L{1.15cm} L{5.55cm} c L{2.18cm} X@{}}
+\toprule
+\textbf{Método} & \textbf{Ruta (\texttt{/api/v1/...})} & \textbf{JWT} & \textbf{Estados HTTP} & \textbf{Requisito del PFC atendido} \\
+\midrule
+\texttt{GET} & \texttt{/api/v1/ofertas} & No & \texttt{200, 400, 404, 500} & \textbf{RF-03} (búsqueda y filtrado paginado con \texttt{page}/\texttt{limit}) y \textbf{RF-10} (ofertas externas con fuente y enlace original); \textbf{RNF-01} ($p95 \le 300\text{ ms}$). \\
+\texttt{POST} & \texttt{/api/v1/ofertas} & Sí & \texttt{201, 400, 401, 404, 500} & \textbf{RF-07} (registro de vacantes por empresas en estado \texttt{PENDIENTE\_\allowbreak VALIDACION}); \textbf{RNF-04} (JWT con rol \texttt{EMPRESA}). \\
+\texttt{GET} & \texttt{/api/v1/ofertas/\{ofertaId\}} & No & \texttt{200, 400, 404, 500} & \textbf{RF-03} y \textbf{RF-10} (consulta detallada de requisitos, banda salarial, contacto y origen de una vacante por su ID). \\
+\texttt{PUT} & \texttt{/api/v1/ofertas/\{ofertaId\}} & Sí & \texttt{200, 400, 401, 404, 500} & \textbf{RF-07} (actualización integral de cargo, requisitos, plazas y fecha límite por la empresa propietaria); \textbf{RNF-04}. \\
+\texttt{DELETE} & \texttt{/api/v1/ofertas/\{ofertaId\}} & Sí & \texttt{200, 400, 401, 404, 500} & \textbf{RF-07} y \textbf{RF-09} (cierre y baja lógica a \texttt{CERRADA} con \texttt{motivoCierre} y evento \texttt{oferta.cerrada} en RabbitMQ). \\
+\texttt{POST} & \texttt{/api/v1/ofertas/\{ofertaId\}/revisiones} & Sí & \texttt{201, 400, 401, 404, 500} & \textbf{RF-09} (dictamen administrativo de aprobación o rechazo con \texttt{motivoRechazo} obligatorio); \textbf{RNF-06} (auditoría UTC). \\
+\bottomrule
+\end{tabularx}
+}
+
+\clearpage
+
+% --- 3. TABLA DE APORTES ---
+\section*{3. Tabla de aportes verificables en el repositorio GitHub}
+
+Este repositorio registra la entrega individual de la actividad \texttt{GA-TL-03} (referenciada como \texttt{FORM-TL-03} en el encuadre), basada en el microservicio principal del PFC \textit{Bolsa de Empleos para Graduados UTEQ}. Todos los entregables se construyeron mediante \textit{commits} progresivos y verificables en la rama \texttt{main}:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{@{}L{3.45cm} L{2.25cm} X L{3.35cm}@{}}
+\toprule
+\textbf{Integrante (GitHub)} & \textbf{Rol en el PFC} & \textbf{Aporte técnico realizado en \texttt{GA-TL-03}} & \textbf{Archivos / Commits} \\
+\midrule
+Luis Alberto Paca Pilataza\newline (\texttt{@Luis-paca}) & Responsable de Documentación\newline (Entrega individual \texttt{GA-TL-03}) &
+\textbf{1. Base y seguridad:} configuración de \texttt{.gitignore}, \texttt{README.md} inicial y cabecera \texttt{OpenAPI 3.0.3} con \texttt{BearerAuth} JWT y parámetros comunes.\newline
+\textbf{2. Esquemas de datos:} definición de enumeraciones, modelos de oferta, paginación, revisiones, cierre y formato único \texttt{ErrorResponse}.\newline
+\textbf{3. Contrato completo (6 endpoints):} especificación progresiva de \texttt{GET/POST /ofertas}, \texttt{GET/PUT/DELETE /ofertas/\{ofertaId\}} y \texttt{POST /revisiones} con ejemplos de error contextualizados y validación con 0 errores.\newline
+\textbf{4. Colección y entorno Postman:} creación de la colección v2.1 con 28 respuestas idénticas al contrato y variables \texttt{\{\{baseUrl\}\}} y \texttt{\{\{token\}\}}.\newline
+\textbf{5. Documentación \LaTeX\ y evidencia:} redacción y compilación reproducible de este informe, hoja única del SGA y captura fechada de validación en \textit{Swagger Editor}. &
+\texttt{.gitignore}, \texttt{README.md}\newline
+(\texttt{7c1f557})\newline
+\texttt{docs/api/openapi.yaml}\newline
+(\texttt{085b6de}, \texttt{3cd279a},\newline
+\texttt{e7cc2f5})\newline
+\texttt{docs/api/*.json}\newline
+(\texttt{c199cf6})\newline
+\texttt{docs/main.tex},\newline
+\texttt{docs/main.pdf},\newline
+\texttt{docs/hoja\_sga.tex},\newline
+\texttt{docs/evidencias/} \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{0.25cm}
+
+% --- 4. DECLARACIÓN DE USO DE INTELIGENCIA ARTIFICIAL ---
+\section*{4. Declaración de uso de inteligencia artificial}
+
+En cumplimiento de la sección~6.1 del Encuadre Académico de la asignatura \texttt{ISR-701}, se deja constancia del empleo puntual de una herramienta de inteligencia artificial como apoyo editorial y de depuración técnica:
+
+\begin{itemize}
+    \item \textbf{Herramienta y versión:} Google Gemini~4 (diciembre de 2026).
+    \item \textbf{Alcance del apoyo:} revisión ortográfica, gramatical y de signos de puntuación del documento; corrección de errores de sintaxis e indentación; y ajuste de la estructura y maquetación en \LaTeX\ (anchos de columnas y saltos de línea en tablas) para obtener una compilación limpia en dos páginas.
+    \item \textbf{Verificación y control humano:} todas las decisiones de arquitectura, definición de recursos REST, esquemas de datos, códigos de estado y reglas de negocio del \textit{Servicio de Ofertas y Validación} fueron establecidas y revisadas por el estudiante conforme a \texttt{FORM-TL-02}. El contrato se validó sin errores en \textit{Swagger Editor} (\url{https://editor.swagger.io}) con captura fechada del sistema, la colección y variables de Postman fueron comprobadas frente al contrato, el informe se compiló localmente con \texttt{pdflatex} (MiKTeX) y cada avance quedó registrado mediante \textit{commits} manuales y progresivos en GitHub.
+\end{itemize}
+
+\vfill
+\begin{center}
+    \rule{0.72\linewidth}{0.3mm}\\[0.08cm]
+    {\footnotesize Quevedo, Los Ríos, Ecuador --- 4 de diciembre de 2026 --- \url{https://github.com/Luis-paca/GA-TL-03-SUM-Taller-de-dise-o-y-documentaci-n-del-API-REST-con-OpenAPI-3}}
+\end{center}
+
+\end{document}
