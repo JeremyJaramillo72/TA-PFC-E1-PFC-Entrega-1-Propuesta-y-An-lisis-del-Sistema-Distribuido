@@ -30,6 +30,8 @@ servers:
 tags:
 - name: Ofertas
   description: Catálogo paginado, publicación, actualización y cierre lógico de vacantes (`RF-03`, `RF-07`, `RF-10`).
+- name: Revisiones
+  description: Dictámenes administrativos de aprobación o rechazo emitidos por la coordinación UTEQ (`RF-09`).
 security:
 - BearerAuth: []
 paths:
@@ -769,6 +771,140 @@ paths:
                 path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
                 correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
                 detalles: []
+  /api/v1/ofertas/{ofertaId}/revisiones:
+    parameters:
+    - $ref: '#/components/parameters/CorrelationId'
+    - $ref: '#/components/parameters/OfertaId'
+    post:
+      tags:
+      - Revisiones
+      operationId: revisarOferta
+      summary: Registrar dictamen administrativo de aprobación o rechazo
+      description: |
+        Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta en estado `PENDIENTE_VALIDACION` (**RF-09**). Cuando la decisión es `RECHAZADA`, el campo `motivo` es obligatorio. Genera registro auditable con actor, marca temporal UTC e ID de correlación (**RNF-06**) y publica `oferta.aprobada` u `oferta.rechazada` en RabbitMQ.
+      x-roles:
+      - ADMIN
+      requestBody:
+        required: true
+        description: Dictamen de aprobación o rechazo motivado emitido por la coordinación UTEQ.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+            example:
+              decision: APROBADA
+              motivo: null
+              revisorCorreo: coordinacion.software@uteq.edu.ec
+      responses:
+        '201':
+          description: Dictamen administrativo registrado y estado de la oferta actualizado.
+          headers:
+            Location:
+              description: Ruta del registro de revisión creado.
+              schema:
+                type: string
+              example: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones/5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a08
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+              example:
+                id: 5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a08
+                ofertaId: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                decision: APROBADA
+                motivo: null
+                revisadaPor: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09
+                revisorCorreo: coordinacion.software@uteq.edu.ec
+                revisadaEn: '2026-12-03T16:00:00Z'
+        '400':
+          description: Dictamen inválido (por ejemplo, rechazo sin `motivo` o correo institucional con formato incorrecto).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:21:25Z'
+                status: 400
+                codigo: SOLICITUD_INVALIDA
+                mensaje: El dictamen de validación incumple las reglas del esquema.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles:
+                - campo: motivo
+                  mensaje: El campo motivo es obligatorio cuando la decisión es RECHAZADA.
+        '401':
+          description: Falta el token Bearer JWT, expiró o su firma RS256 no es válida.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:21:40Z'
+                status: 401
+                codigo: NO_AUTENTICADO
+                mensaje: Se requiere un token Bearer JWT vigente para registrar revisiones administrativas.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '403':
+          description: El usuario autenticado no posee el rol `ADMIN`.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:21:55Z'
+                status: 403
+                codigo: ACCESO_DENEGADO
+                mensaje: Solo los usuarios con rol ADMIN pueden aprobar o rechazar ofertas laborales.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '404':
+          description: No existe la oferta laboral sobre la cual se intenta registrar el dictamen.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:22:10Z'
+                status: 404
+                codigo: RECURSO_NO_ENCONTRADO
+                mensaje: No se encontró la oferta laboral sobre la cual se solicitó registrar la revisión.
+                path: /api/v1/ofertas/00000000-0000-4000-8000-000000000999/revisiones
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
+        '500':
+          description: Error interno no controlado al registrar la revisión administrativa.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-12-04T10:22:25Z'
+                status: 500
+                codigo: ERROR_INTERNO
+                mensaje: Ocurrió un error interno al guardar el dictamen administrativo de la oferta.
+                path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones
+                correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+                detalles: []
 components:
   securitySchemes:
     BearerAuth:
@@ -1094,6 +1230,74 @@ components:
         mensaje:
           type: string
           example: La oferta laboral pasó a estado CERRADA y se publicó el evento oferta.cerrada en RabbitMQ.
+    RevisionRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - decision
+      - revisorCorreo
+      properties:
+        decision:
+          type: string
+          enum:
+          - APROBADA
+          - RECHAZADA
+          description: Dictamen administrativo emitido sobre una oferta pendiente (`RF-09`).
+          example: APROBADA
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 500
+          nullable: true
+          description: Justificación obligatoria cuando `decision` es `RECHAZADA` (`RF-09`).
+          example: La empresa no adjuntó su RUC vigente ni correo corporativo verificable.
+        revisorCorreo:
+          type: string
+          format: email
+          description: Correo institucional del administrador UTEQ responsable de la revisión.
+          example: coordinacion.software@uteq.edu.ec
+    Revision:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - ofertaId
+      - decision
+      - motivo
+      - revisadaPor
+      - revisorCorreo
+      - revisadaEn
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a08
+        ofertaId:
+          type: string
+          format: uuid
+          example: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+        decision:
+          type: string
+          enum:
+          - APROBADA
+          - RECHAZADA
+          example: APROBADA
+        motivo:
+          type: string
+          nullable: true
+          example: La empresa no adjuntó su RUC vigente ni correo corporativo verificable.
+        revisadaPor:
+          type: string
+          format: uuid
+          example: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09
+        revisorCorreo:
+          type: string
+          format: email
+          example: coordinacion.software@uteq.edu.ec
+        revisadaEn:
+          type: string
+          format: date-time
+          example: '2026-12-03T16:00:00Z'
     ErrorDetalle:
       type: object
       additionalProperties: false
