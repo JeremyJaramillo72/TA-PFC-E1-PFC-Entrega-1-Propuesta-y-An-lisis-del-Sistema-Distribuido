@@ -1,0 +1,61 @@
+openapi: 3.0.3
+info:
+  title: API del Servicio de Ofertas y Validación — Bolsa de Empleos UTEQ
+  version: 1.0.0
+  description: |
+    Contrato OpenAPI 3.0.3 del microservicio central **Servicio de Ofertas y Validación** del Proyecto Fin de Curso **Bolsa de Empleos para Graduados UTEQ** (asignatura Aplicaciones Distribuidas `ISR-701`, SPA 2026-2027).
+
+    El servicio atiende las operaciones principales de publicación, revisión institucional, actualización, cierre y consulta del catálogo de vacantes laborales, expuestas al exterior a través de **Kong API Gateway** bajo `/api/v1`:
+    - **Catálogo y búsqueda filtrada (`RF-03`, `RF-10`):** consulta paginada de vacantes internas aprobadas y ofertas recolectadas de portales externos con su enlace de origen.
+    - **Gestión de vacantes por empresas (`RF-07`):** registro inicial en estado `PENDIENTE_VALIDACION`, edición por identificador y baja lógica al cubrir la plaza.
+    - **Validación institucional (`RF-09`):** registro auditable de aprobaciones o rechazos motivados por parte de un administrador de la UTEQ.
+
+    Las rutas de modificación exigen un token **Bearer JWT** emitido por el servicio de identidad (`RNF-04`). Todos los errores del API responden con el esquema uniforme `ErrorResponse` y propagan el encabezado `X-Correlation-ID` (`RNF-06`).
+  contact:
+    name: Luis Alberto Paca Pilataza
+    email: 161657721+Luis-paca@users.noreply.github.com
+    url: https://github.com/Luis-paca/GA-TL-03-SUM-Taller-de-dise-o-y-documentaci-n-del-API-REST-con-OpenAPI-3
+
+servers:
+  - url: https://api.bolsaempleo.uteq.edu.ec
+    description: Entorno institucional detrás de Kong API Gateway (HTTPS / TLS 1.3)
+  - url: http://localhost:8000
+    description: Entorno local en contenedores Docker para desarrollo y pruebas (PE-U2)
+
+tags:
+  - name: Ofertas
+    description: Consulta paginada y gestión del ciclo de vida de las ofertas laborales (RF-03, RF-07, RF-10).
+  - name: Revisiones
+    description: Dictámenes administrativos de aprobación o rechazo sobre ofertas pendientes (RF-09).
+
+paths: {}
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Token JWT firmado con algoritmo RS256 emitido por el servicio de autenticación y verificado en Kong API Gateway (`RNF-04`). Incluye los claims `sub`, `email` y `rol` (`GRADUADO`, `EMPRESA`, `ADMIN`).
+
+  parameters:
+    OfertaIdParam:
+      name: ofertaId
+      in: path
+      required: true
+      description: Identificador único de la oferta laboral en formato `OFE-AAAA-NNN`.
+      schema:
+        type: string
+        pattern: '^OFE-[0-9]{4}-[0-9]{3,5}$'
+      example: OFE-2026-101
+
+    CorrelationIdHeader:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Identificador UUID para trazabilidad distribuida entre la pasarela y el microservicio (`RNF-06`).
+      schema:
+        type: string
+        format: uuid
+      example: 4f8a2b10-9c3d-4e7a-8b12-6d5f3e2a1904
