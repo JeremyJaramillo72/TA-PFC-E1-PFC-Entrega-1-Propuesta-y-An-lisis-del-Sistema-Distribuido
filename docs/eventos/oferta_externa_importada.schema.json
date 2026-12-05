@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uteq.edu.ec/bolsa-empleos/eventos/oferta_externa_importada.schema.json",
+  "title": "Evento oferta.externa.importada",
+  "description": "Publicado por servicio-ingesta tras extraer y deduplicar por SHA-256 una vacante desde un portal laboral externo (RF-10).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "version", "occurredAt", "correlationId", "producer", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "const": "oferta.externa.importada" },
+    "version": { "type": "string", "const": "1.0" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "producer": { "type": "string", "const": "servicio-ingesta" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hashUrl",
+        "fuente",
+        "enlaceOriginal",
+        "titulo",
+        "descripcion",
+        "carrera",
+        "requisitos",
+        "ubicacion",
+        "modalidad",
+        "fechaCierre",
+        "extraidaEn"
+      ],
+      "properties": {
+        "hashUrl": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "fuente": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "enlaceOriginal": { "type": "string", "format": "uri" },
+        "titulo": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "descripcion": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "carrera": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "requisitos": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "ubicacion": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "modalidad": { "type": "string", "enum": ["PRESENCIAL", "REMOTO", "HIBRIDO"] },
+        "fechaCierre": { "type": "string", "format": "date" },
+        "extraidaEn": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c05",
+      "eventType": "oferta.externa.importada",
+      "version": "1.0",
+      "occurredAt": "2026-12-04T06:00:12Z",
+      "correlationId": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c15",
+      "producer": "servicio-ingesta",
+      "payload": {
+        "hashUrl": "9b74c9897bac770ffc029102a200c5de183f79b0d06c423920b9f6e50134f1a2",
+        "fuente": "CompuTrabajo",
+        "enlaceOriginal": "https://ec.computrabajo.com/ofertas-de-trabajo/oferta-demo-quevedo-2026",
+        "titulo": "Analista de Datos Junior",
+        "descripcion": "Modelado de consultas SQL y tableros operativos para sector agroindustrial.",
+        "carrera": "Ingeniería en Software",
+        "requisitos": ["SQL", "Python", "Power BI"],
+        "ubicacion": "Quevedo",
+        "modalidad": "REMOTO",
+        "fechaCierre": "2027-01-30",
+        "extraidaEn": "2026-12-04T06:00:10Z"
+      }
+    }
+  ]
+}

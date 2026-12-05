@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uteq.edu.ec/bolsa-empleos/eventos/oferta_cerrada.schema.json",
+  "title": "Evento oferta.cerrada",
+  "description": "Publicado por servicio-ofertas al cerrar una vacante; dispara la saga coreografiada de cierre en servicio-postulaciones (RF-07, ADR-004).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "version", "occurredAt", "correlationId", "producer", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "const": "oferta.cerrada" },
+    "version": { "type": "string", "const": "1.0" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "producer": { "type": "string", "const": "servicio-ofertas" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ofertaId", "empresaId", "cerradaPor", "rolActor", "motivo", "cerradaEn"],
+      "properties": {
+        "ofertaId": { "type": "string", "format": "uuid" },
+        "empresaId": { "type": ["string", "null"], "format": "uuid" },
+        "cerradaPor": { "type": "string", "format": "uuid" },
+        "rolActor": { "type": "string", "enum": ["EMPRESA", "ADMIN", "SISTEMA"] },
+        "motivo": {
+          "type": "string",
+          "enum": ["PLAZA_CUBIERTA", "VENCIDA", "BAJA_ADMINISTRATIVA", "CIERRE_MANUAL"]
+        },
+        "cerradaEn": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c02",
+      "eventType": "oferta.cerrada",
+      "version": "1.0",
+      "occurredAt": "2026-12-03T18:10:00Z",
+      "correlationId": "2e3d4c5b-6a7f-4e8d-9c0b-1a2b3c4d5e12",
+      "producer": "servicio-ofertas",
+      "payload": {
+        "ofertaId": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+        "empresaId": "b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06",
+        "cerradaPor": "b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06",
+        "rolActor": "EMPRESA",
+        "motivo": "PLAZA_CUBIERTA",
+        "cerradaEn": "2026-12-03T18:10:00Z"
+      }
+    }
+  ]
+}
