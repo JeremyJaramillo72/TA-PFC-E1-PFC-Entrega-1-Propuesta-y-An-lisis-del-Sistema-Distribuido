@@ -527,3 +527,154 @@ components:
         - APROBADA
         - RECHAZADA
 
+    OfertaRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - titulo
+        - descripcion
+        - carrera
+        - requisitos
+        - ubicacion
+        - modalidad
+        - salarioReferencial
+        - vacantesDisponibles
+        - correoContacto
+        - fechaCierre
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 150
+        descripcion:
+          type: string
+          minLength: 20
+          maxLength: 4000
+        carrera:
+          type: string
+          minLength: 3
+          maxLength: 100
+        requisitos:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        ubicacion:
+          type: string
+          minLength: 2
+          maxLength: 100
+        modalidad:
+          $ref: '#/components/schemas/Modalidad'
+        salarioReferencial:
+          type: number
+          format: double
+          minimum: 460
+          maximum: 50000
+          description: Salario mensual referencial en dólares estadounidenses (USD).
+        vacantesDisponibles:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+        correoContacto:
+          type: string
+          format: email
+          maxLength: 150
+          description: Correo institucional o corporativo de contacto para seguimiento de la vacante.
+        fechaCierre:
+          type: string
+          format: date
+          description: Fecha límite de vigencia de la convocatoria (debe ser posterior a la fecha actual).
+
+    Oferta:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - empresaId
+        - titulo
+        - descripcion
+        - carrera
+        - requisitos
+        - ubicacion
+        - modalidad
+        - salarioReferencial
+        - vacantesDisponibles
+        - correoContacto
+        - origen
+        - estado
+        - fechaCierre
+        - fuente
+        - enlaceOriginal
+        - creadaEn
+        - actualizadaEn
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        descripcion:
+          type: string
+        carrera:
+          type: string
+        requisitos:
+          type: array
+          items:
+            type: string
+        ubicacion:
+          type: string
+        modalidad:
+          $ref: '#/components/schemas/Modalidad'
+        salarioReferencial:
+          type: number
+          format: double
+        vacantesDisponibles:
+          type: integer
+          format: int32
+        correoContacto:
+          type: string
+          format: email
+        origen:
+          $ref: '#/components/schemas/OrigenOferta'
+        estado:
+          $ref: '#/components/schemas/EstadoOferta'
+        fechaCierre:
+          type: string
+          format: date
+        fuente:
+          type: string
+          nullable: true
+          description: Nombre del portal externo si el origen es EXTERNA.
+        enlaceOriginal:
+          type: string
+          format: uri
+          nullable: true
+          description: URL original de la vacante cuando proviene de ingesta externa.
+        creadaEn:
+          type: string
+          format: date-time
+        actualizadaEn:
+          type: string
+          format: date-time
+
+    PaginaOfertas:
+      type: object
+      additionalProperties: false
+      required:
+        - contenido
+        - pagina
+      properties:
+        contenido:
+          type: array
+          items:
+            $ref: '#/components/schemas/Oferta'
+        pagina:
+          $ref: '#/components/schemas/Pagina'
+
