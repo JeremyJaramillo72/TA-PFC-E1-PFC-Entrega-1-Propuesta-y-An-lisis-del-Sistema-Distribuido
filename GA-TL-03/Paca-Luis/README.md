@@ -32,7 +32,9 @@ Endpoints documentados:
 │   │   ├── bolsa_uteq_ofertas.postman_collection.json   # Colección Postman v2.1 (6 endpoints, 28 respuestas)
 │   │   └── bolsa_uteq_local.postman_environment.json    # Entorno Postman con variables baseUrl y token
 │   ├── evidencias/
-│   │   └── validacion_swagger_editor.png                # Captura de Swagger Editor sin errores con fecha y hora del sistema
+│   │   ├── validacion_swagger_editor.png                # Validación sin errores en Swagger Editor (cabecera y Authorize, con fecha/hora)
+│   │   ├── validacion_swagger_editor_endpoints.png      # Vista completa de los 6 endpoints REST y candados JWT (con fecha/hora)
+│   │   └── validacion_swagger_editor_schemas.png        # Vista de esquemas de datos y formato único ErrorResponse (con fecha/hora)
 │   ├── main.tex                                         # Fuente LaTeX del documento justificativo (2 páginas)
 │   ├── main.pdf                                         # PDF compilado del documento justificativo
 │   ├── hoja_sga.tex                                     # Fuente LaTeX de la hoja única de entrega (1 página)
