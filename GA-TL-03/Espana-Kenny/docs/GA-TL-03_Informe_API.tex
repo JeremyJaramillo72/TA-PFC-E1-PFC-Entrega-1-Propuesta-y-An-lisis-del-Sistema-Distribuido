@@ -1,0 +1,113 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{float}
+
+\setlist{nosep, leftmargin=*}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+    {\large\textbf{Taller GA-TL-03: Diseño y documentación del API REST con OpenAPI 3}}\\[0.1cm]
+    Contrato de \texttt{servicio-postulaciones} --- Bolsa de Empleos para Graduados UTEQ
+\end{center}
+
+\section*{1. Datos generales}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+    \textbf{Asignatura:} & Aplicaciones Distribuidas (ISR-701), Séptimo Nivel, Paralelo ``A'', SPA 2026--2027 \\
+    \textbf{Docente:} & Ing. Gleiston Cicerón Guerrero Ulloa, PhD \\
+    \textbf{Estudiante:} & España Vera Kenny Isaías (\texttt{@kespanav}) \\
+    \textbf{Fecha:} & 4 de diciembre de 2026 \\
+    \textbf{Repositorio:} & \url{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido} \\
+    \textbf{Carpeta:} & \path{GA-TL-03/Espana-Kenny/docs/api/} \\
+\end{tabularx}
+
+\section*{2. Microservicio documentado}
+\texttt{servicio-postulaciones} atiende el proceso central del negocio: el graduado se postula a una
+vacante interna y la empresa revisa a sus postulantes. Es dueño de \texttt{bd\_postulaciones} y, antes
+de registrar una postulación, consulta por gRPC a \texttt{servicio-perfiles} (elegibilidad) y a
+\texttt{servicio-ofertas} (vacante disponible), según ADR-003 y ADR-004.
+
+\section*{3. Justificación de las decisiones de diseño}
+\begin{itemize}
+    \item \textbf{Recursos:} sustantivo plural \texttt{/postulaciones}, sin verbos. El historial es un
+    subrecurso (\path{/postulaciones/{postulacionId}/historial}) porque solo existe dentro de una postulación.
+    \item \textbf{Verbos HTTP:} \texttt{GET} lee, \texttt{POST} crea y \texttt{PATCH} cambia solo el estado.
+    Se usa \texttt{PATCH} y no \texttt{PUT} porque la empresa modifica un campo, no reemplaza la postulación completa.
+    \item \textbf{Versionado:} el servidor es \texttt{http://localhost:8000/api/v1} (Kong). Un cambio
+    incompatible se publicará como \texttt{/api/v2} sin romper a los clientes actuales.
+    \item \textbf{Paginación:} el listado recibe \texttt{page}, \texttt{size} (máximo 100) y \texttt{sort}, y
+    responde \texttt{contenido} más el objeto \texttt{pagina} con \texttt{totalElementos} (\texttt{int64}).
+    \item \textbf{Códigos de estado:} \texttt{201} al crear (con cabecera \texttt{Location}); \texttt{200} en
+    lecturas, en el cambio de estado y en el reintento de un \texttt{POST} con la misma
+    \texttt{Idempotency-Key}, que devuelve la postulación ya creada sin duplicarla (RNF-05);
+    \texttt{400} por datos inválidos; \texttt{401} sin token; \texttt{403} por rol, por graduado no elegible
+    o por oferta de otra empresa; \texttt{404} si el recurso no existe o la página está fuera de rango;
+    \texttt{409} por postulación duplicada o transición de estado no permitida; \texttt{500} ante un error
+    inesperado y \texttt{503} si perfiles u ofertas no responden en 2~s.
+    \item \textbf{Formato único de errores:} todas las respuestas de error usan \texttt{ErrorResponse}
+    (\texttt{timestamp}, \texttt{status}, \texttt{codigo}, \texttt{mensaje}, \texttt{path},
+    \texttt{correlationId}, \texttt{detalles}). El \texttt{codigo} permite que el cliente reaccione sin leer
+    el texto y el \texttt{correlationId} permite rastrear la solicitud en los registros (RNF-06).
+    \item \textbf{Seguridad:} esquema \texttt{bearerAuth} (JWT RS256) aplicado a todo el contrato. El
+    \texttt{graduadoId} se toma del token y no del cuerpo, para que nadie postule a nombre de otro.
+    \item \textbf{Validación:} \texttt{@redocly/cli lint} detectó un \texttt{nullable} sin \texttt{type} en
+    \texttt{estadoAnterior} y la falta de licencia, y Swagger Editor advirtió que un \texttt{null} dentro de un
+    \texttt{enum} no cumple el tipo. Se resolvió dejando \texttt{estadoAnterior} como opcional (no aparece en el
+    primer registro del historial); el contrato final valida sin errores ni advertencias.
+\end{itemize}
+
+\section*{4. Trazabilidad endpoint -- requisito funcional}
+\begin{table}[H]
+\centering
+\caption{Endpoints de \texttt{servicio-postulaciones} y requisitos funcionales.}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+    \toprule
+    \textbf{Método} & \textbf{Ruta (\texttt{/api/v1})} & \textbf{Propósito} & \textbf{RF} \\
+    \midrule
+    \texttt{GET} & \texttt{/postulaciones} & Listar postulaciones propias o de ofertas propias & RF-06, RF-08 \\
+    \texttt{POST} & \texttt{/postulaciones} & Postular a una vacante interna & RF-05 \\
+    \texttt{GET} & \path{/postulaciones/{postulacionId}} & Consultar una postulación & RF-06, RF-08 \\
+    \texttt{PATCH} & \path{/postulaciones/{postulacionId}} & Cambiar el estado de selección & RF-08 \\
+    \texttt{GET} & \path{/postulaciones/{postulacionId}/historial} & Ver las transiciones con fecha UTC & RF-06 \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{5. Contribución individual}
+En esta actividad se validó el diseño del contrato. Las respuestas almacenadas en Postman son ejemplos
+documentados y no resultados de ejecución contra un servicio implementado.
+
+\textbf{Responsable:} España Vera Kenny Isaías.
+
+\begin{table}[H]
+\centering
+\caption{Contribuciones individuales e historial de commits.}
+\begin{tabularx}{\textwidth}{@{}X l@{}}
+    \toprule
+    \textbf{Contribución} & \textbf{Commits} \\
+    \midrule
+    Inicialización y estructura del taller & \textit{pendiente} \\
+    Definición de info, seguridad y formato de errores & \textit{pendiente} \\
+    Esquemas de datos y paginación & \textit{pendiente} \\
+    Diseño y validación del contrato OpenAPI & \textit{pendiente} \\
+    Configuración y exportación de Postman & \textit{pendiente} \\
+    Documentación del repositorio & \textit{pendiente} \\
+    Informe y trazabilidad de requisitos & \textit{pendiente} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
