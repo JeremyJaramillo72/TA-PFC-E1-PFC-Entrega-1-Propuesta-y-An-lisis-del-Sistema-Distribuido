@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uteq.edu.ec/bolsa-empleos/eventos/postulacion_registrada.schema.json",
+  "title": "Evento postulacion.registrada",
+  "description": "Publicado por servicio-postulaciones tras confirmar el registro idempotente; habilita el acceso al CV en servicio-perfiles y dispara alertas y auditoría (RF-05, RF-08, ADR-003).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "version", "occurredAt", "correlationId", "producer", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "const": "postulacion.registrada" },
+    "version": { "type": "string", "const": "1.0" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "producer": { "type": "string", "const": "servicio-postulaciones" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "postulacionId",
+        "graduadoId",
+        "ofertaId",
+        "empresaId",
+        "estado",
+        "carrera",
+        "registradaEn"
+      ],
+      "properties": {
+        "postulacionId": { "type": "string", "format": "uuid" },
+        "graduadoId": { "type": "string", "format": "uuid" },
+        "ofertaId": { "type": "string", "format": "uuid" },
+        "empresaId": { "type": "string", "format": "uuid" },
+        "estado": { "type": "string", "const": "ENVIADA" },
+        "carrera": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "registradaEn": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c03",
+      "eventType": "postulacion.registrada",
+      "version": "1.0",
+      "occurredAt": "2026-12-02T16:30:00Z",
+      "correlationId": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11",
+      "producer": "servicio-postulaciones",
+      "payload": {
+        "postulacionId": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+        "graduadoId": "7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01",
+        "ofertaId": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+        "empresaId": "b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06",
+        "estado": "ENVIADA",
+        "carrera": "Ingeniería en Software",
+        "registradaEn": "2026-12-02T16:30:00Z"
+      }
+    }
+  ]
+}

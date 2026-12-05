@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uteq.edu.ec/bolsa-empleos/eventos/postulacion_estado_cambiado.schema.json",
+  "title": "Evento postulacion.estado_cambiado",
+  "description": "Publicado por servicio-postulaciones cuando una empresa actualiza el estado o la saga de oferta.cerrada cierra solicitudes abiertas (RF-06, RF-08, ADR-004).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "version", "occurredAt", "correlationId", "producer", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "const": "postulacion.estado_cambiado" },
+    "version": { "type": "string", "const": "1.0" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "producer": { "type": "string", "const": "servicio-postulaciones" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "postulacionId",
+        "graduadoId",
+        "ofertaId",
+        "estadoAnterior",
+        "estadoNuevo",
+        "actorId",
+        "origenCambio",
+        "cambiadoEn"
+      ],
+      "properties": {
+        "postulacionId": { "type": "string", "format": "uuid" },
+        "graduadoId": { "type": "string", "format": "uuid" },
+        "ofertaId": { "type": "string", "format": "uuid" },
+        "estadoAnterior": {
+          "type": "string",
+          "enum": ["ENVIADA", "EN_REVISION", "SELECCIONADA", "CERRADA"]
+        },
+        "estadoNuevo": {
+          "type": "string",
+          "enum": ["EN_REVISION", "SELECCIONADA", "CERRADA"]
+        },
+        "actorId": { "type": "string", "format": "uuid" },
+        "origenCambio": {
+          "type": "string",
+          "enum": ["EMPRESA", "SAGA_OFERTA_CERRADA"]
+        },
+        "cambiadoEn": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c04",
+      "eventType": "postulacion.estado_cambiado",
+      "version": "1.0",
+      "occurredAt": "2026-12-03T14:00:00Z",
+      "correlationId": "4f5e6d7c-8b9a-4c0d-8e1f-2a3b4c5d6e14",
+      "producer": "servicio-postulaciones",
+      "payload": {
+        "postulacionId": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+        "graduadoId": "7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01",
+        "ofertaId": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+        "estadoAnterior": "ENVIADA",
+        "estadoNuevo": "EN_REVISION",
+        "actorId": "b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06",
+        "origenCambio": "EMPRESA",
+        "cambiadoEn": "2026-12-03T14:00:00Z"
+      }
+    }
+  ]
+}

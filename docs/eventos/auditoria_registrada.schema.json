@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uteq.edu.ec/bolsa-empleos/eventos/auditoria_registrada.schema.json",
+  "title": "Evento auditoria.registrada",
+  "description": "Publicado por los servicios núcleo ante acciones críticas para alimentar la bitácora append-only de servicio-reportes (RF-09, RNF-06).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "version", "occurredAt", "correlationId", "producer", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "const": "auditoria.registrada" },
+    "version": { "type": "string", "const": "1.0" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "producer": {
+      "type": "string",
+      "const": "servicio-ofertas",
+      "description": "Servicio núcleo emisor del hecho auditado (servicio-ofertas en el flujo RF-09 de dictamen administrativo)."
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actorId", "rolActor", "operacion", "recurso", "resultado", "ocurridoEn"],
+      "properties": {
+        "actorId": { "type": "string", "format": "uuid" },
+        "rolActor": { "type": "string", "enum": ["GRADUADO", "EMPRESA", "ADMIN", "SISTEMA"] },
+        "operacion": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "recurso": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "resultado": { "type": "string", "enum": ["EXITO", "DENEGADO", "ERROR"] },
+        "ocurridoEn": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c06",
+      "eventType": "auditoria.registrada",
+      "version": "1.0",
+      "occurredAt": "2026-12-02T16:00:00Z",
+      "correlationId": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11",
+      "producer": "servicio-ofertas",
+      "payload": {
+        "actorId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09",
+        "rolActor": "ADMIN",
+        "operacion": "oferta.aprobada",
+        "recurso": "/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+        "resultado": "EXITO",
+        "ocurridoEn": "2026-12-02T16:00:00Z"
+      }
+    }
+  ]
+}
