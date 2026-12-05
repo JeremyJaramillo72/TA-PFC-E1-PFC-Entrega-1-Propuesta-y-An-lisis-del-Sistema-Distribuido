@@ -1,0 +1,27 @@
+# IDE y editor
+.idea/
+.vscode/
+*.iml
+
+# Archivos temporales de LaTeX (se conserva solo .tex y .pdf compilado)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
