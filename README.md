@@ -173,6 +173,83 @@ claves propias. Variables principales:
 > El par de claves RSA para firmar los JWT lo genera `servicio-identidad` al arrancar, dentro de un volumen
 > de Docker. Kong y los demás servicios solo montan la clave **pública** en modo lectura.
 
+### 2. Construir y levantar los contenedores
+Desde la raíz del repositorio:
+```bash
+docker compose up -d --build
+```
+La primera vez descarga las imágenes base y construye los servicios (varios minutos según la conexión).
+Se levantan 13 contenedores:
+
+| Capa | Contenedores |
+| :--- | :--- |
+| Borde | `bolsa-kong-gateway`, `bolsa-redis-gateway` |
+| Mensajería | `bolsa-rabbitmq` |
+| Microservicios | `bolsa-servicio-identidad`, `bolsa-servicio-perfiles`, `bolsa-servicio-ofertas` |
+| Datos (PostgreSQL 16) | `bolsa-bd-identidad`, `bolsa-bd-perfiles`, `bolsa-bd-ofertas`, `bolsa-bd-postulaciones`, `bolsa-bd-ingesta`, `bolsa-bd-notificaciones`, `bolsa-bd-reportes` |
+
+Los servicios que aún están en desarrollo (`postulaciones`, `ingesta`, `notificaciones` y `reportes`)
+pertenecen al perfil `completo` y se agregan con `docker compose --profile completo up -d --build`.
+
+### 3. Verificar que todo esté saludable
+```bash
+docker compose ps
+```
+Todos los contenedores deben mostrar `Up ... (healthy)`. Kong espera a que `servicio-identidad` publique la
+clave pública, así que es el último en quedar listo. Para revisar un servicio en particular:
+```bash
+docker compose logs -f servicio-ofertas
+```
+
+### 4. Probar los endpoints a través del API Gateway
+El script [`scripts/probar_gateway.ps1`](scripts/probar_gateway.ps1) muestra `whoami`, `hostname` y la fecha
+del equipo antes de cada llamada, para que la salida sirva como evidencia. Lee la cuenta de demostración
+desde `.env` y no imprime la contraseña ni el token completo.
+
+**a) Llamada con token JWT válido.** Inicia sesión en `POST /api/v1/auth/login` y usa el `accessToken`
+recibido para consultar `GET /api/v1/ofertas`:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\probar_gateway.ps1 -Caso ConToken
+```
+Resultado esperado: `HTTP 200` con la página de ofertas (`contenido` y `pagina`) y la cabecera
+`X-Correlation-ID`.
+
+**b) Llamada sin token.** Consulta el mismo recurso sin la cabecera `Authorization`:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\probar_gateway.ps1 -Caso SinToken
+```
+Resultado esperado: `HTTP 401` con el cuerpo `ErrorResponse` (`codigo: NO_AUTENTICADO`). La petición la
+rechaza Kong y no llega al microservicio.
+
+Las mismas pruebas con `curl` (Bash o Git Bash):
+```bash
+# Sin token: 401 Unauthorized
+curl -i http://localhost:8000/api/v1/ofertas
+
+# Con token: 200 OK
+TOKEN=$(curl -s -X POST http://localhost:8000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"correo":"graduado.demo@uteq.edu.ec","contrasena":"<DEMO_GRAD_INITIAL_SECRET de su .env>"}' \
+  | python -c "import json,sys; print(json.load(sys.stdin)['accessToken'])")
+curl -i http://localhost:8000/api/v1/ofertas -H "Authorization: Bearer $TOKEN"
+```
+
+### 5. Detener el entorno
+```bash
+docker compose down        # detiene y elimina los contenedores; conserva los datos
+docker compose down -v     # además borra los volúmenes (bases de datos y claves RSA)
+```
+
+### Solución de problemas
+| Síntoma | Causa probable y solución |
+| :--- | :--- |
+| `Defina ... en .env` al ejecutar `docker compose` | No existe `.env`: copiar `.env.example` como `.env` |
+| `bind: address already in use` en el puerto `8000` | Otro programa usa el puerto: cambiar `KONG_HTTP_PORT` en `.env` |
+| `dependency failed to start: container bolsa-rabbitmq is unhealthy` | RabbitMQ tardó más que su chequeo de salud (equipos con poca RAM): esperar a que quede `healthy` y repetir `docker compose up -d` |
+| Kong queda en `starting` o se reinicia | `servicio-identidad` aún no generó la clave pública: revisar `docker compose logs servicio-identidad` |
+| `401` aun enviando un token | El token venció (15 min) o se generó antes de recrear el volumen de claves: volver a iniciar sesión |
+| `429 LIMITE_EXCEDIDO` en el login | Se superaron 10 intentos por minuto: esperar el tiempo indicado en `Retry-After` |
+
 ## Compilación del informe técnico (LaTeX)
 - **Compilador y procesador bibliográfico:** `pdflatex` (TeX Live 2023+ o MiKTeX) y `biber` (para `biblatex` con estilo `ieee`).
 - **Archivo principal:** `docs/main.tex` (usa `docs/referencias.bib`, las figuras en `docs/figuras/` y las capturas en `evidencias/`).
