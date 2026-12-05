@@ -420,6 +420,446 @@
           "body": "{\n  \"timestamp\": \"2026-12-04T10:16:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al consultar el catálogo de ofertas laborales.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
         }
       ]
+    },
+    {
+      "name": "2. Publicar nueva oferta laboral (POST /api/v1/ofertas)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas"
+          ]
+        },
+        "description": "Permite a una empresa colaboradora autenticada (`rol = EMPRESA`) publicar una nueva oferta laboral (**RF-07**). La vacante se crea obligatoriamente en estado `PENDIENTE_VALIDACION` y permanece oculta para graduados hasta recibir aprobación administrativa (**RF-09**).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 Created - Oferta laboral registrada en estado `PENDIENTE_VALIDACION`",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"empresaId\": \"b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06\",\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"origen\": \"INTERNA\",\n  \"estado\": \"PENDIENTE_VALIDACION\",\n  \"fechaCierre\": \"2027-01-15\",\n  \"fuente\": null,\n  \"enlaceOriginal\": null,\n  \"creadaEn\": \"2026-12-03T15:20:00Z\",\n  \"actualizadaEn\": \"2026-12-03T15:20:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Cuerpo de la solicitud mal formado o que incumple reglas de validación",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2020-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:16:20Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene campos inválidos o incompletos.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"fechaCierre\",\n      \"mensaje\": \"La fecha de cierre debe usar formato YYYY-MM-DD y ser posterior a la fecha actual.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Falta el token Bearer JWT, expiró o su firma RS256 no es válida",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:16:35Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT vigente para publicar una oferta laboral.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "403 Forbidden - El token autenticado no posee el rol `EMPRESA`",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:16:50Z\",\n  \"status\": 403,\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"Solo las cuentas con rol EMPRESA pueden publicar vacantes laborales.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "404 Not Found - La empresa asociada al sujeto del token no se encuentra registrada o activa en `bd_ofertas`",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:17:05Z\",\n  \"status\": 404,\n  \"codigo\": \"EMPRESA_NO_ENCONTRADA\",\n  \"mensaje\": \"No se encontró el perfil de empresa colaboradora asociado a la cuenta autenticada.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno no controlado al persistir la oferta laboral",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:17:20Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al registrar la nueva oferta laboral.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        }
+      ]
     }
   ],
   "variable": [
