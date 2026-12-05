@@ -1682,6 +1682,941 @@
           "body": "{\n  \"timestamp\": \"2026-12-04T10:19:45Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al guardar los cambios de la oferta laboral.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
         }
       ]
+    },
+    {
+      "name": "5. Cerrar oferta laboral por UUID (DELETE /api/v1/ofertas/{ofertaId})",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas",
+            ":ofertaId"
+          ],
+          "query": [
+            {
+              "key": "motivoCierre",
+              "value": "PLAZA_CUBIERTA",
+              "description": "Motivo del cierre lógico de la vacante."
+            }
+          ],
+          "variable": [
+            {
+              "key": "ofertaId",
+              "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+              "description": "Identificador único UUID de la oferta laboral."
+            }
+          ]
+        },
+        "description": "Ejecuta el cierre y borrado lógico de una oferta laboral (**RF-07**, **RF-09**), cambiando su estado a `CERRADA` y publicando el evento `oferta.cerrada` en RabbitMQ (tabla *outbox*, `ADR-004`) para que `servicio-postulaciones` cierre postulaciones abiertas. Requiere rol `EMPRESA` propietaria o `ADMIN`."
+      },
+      "response": [
+        {
+          "name": "200 OK - Oferta laboral cerrada lógicamente y evento `oferta.cerrada` encolado en RabbitMQ",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"estado\": \"CERRADA\",\n  \"motivoCierre\": \"PLAZA_CUBIERTA\",\n  \"cerradaEn\": \"2026-12-04T10:00:00Z\",\n  \"mensaje\": \"La oferta laboral pasó a estado CERRADA y se publicó el evento oferta.cerrada en RabbitMQ.\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Identificador `ofertaId` o parámetro `motivoCierre` inválido",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=MOTIVO_NO_VALIDO",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "MOTIVO_NO_VALIDO"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:20:05Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"El valor enviado en motivoCierre no pertenece a los valores permitidos.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"motivoCierre\",\n      \"mensaje\": \"Debe ser PLAZA_CUBIERTA, RETIRADA_POR_EMPRESA o BAJA_ADMINISTRATIVA.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Falta el token Bearer JWT, expiró o su firma RS256 no es válida",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:20:20Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT vigente para cerrar la oferta laboral.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "403 Forbidden - El usuario autenticado no tiene rol `ADMIN` ni es la empresa propietaria",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:20:35Z\",\n  \"status\": 403,\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para cerrar esta oferta laboral.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "404 Not Found - No existe una oferta laboral con el identificador proporcionado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "00000000-0000-4000-8000-000000000999"
+                }
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:20:50Z\",\n  \"status\": 404,\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró la oferta laboral indicada para el cierre lógico.\",\n  \"path\": \"/api/v1/ofertas/00000000-0000-4000-8000-000000000999\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno no controlado al cerrar la vacante",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId?motivoCierre=PLAZA_CUBIERTA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "query": [
+                {
+                  "key": "motivoCierre",
+                  "value": "PLAZA_CUBIERTA"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:21:05Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al ejecutar el cierre lógico de la oferta laboral.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "6. Registrar revisión administrativa (POST /api/v1/ofertas/{ofertaId}/revisiones)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas",
+            ":ofertaId",
+            "revisiones"
+          ],
+          "variable": [
+            {
+              "key": "ofertaId",
+              "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+              "description": "Identificador único UUID de la oferta laboral."
+            }
+          ]
+        },
+        "description": "Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta en estado `PENDIENTE_VALIDACION` (**RF-09**). Cuando la decisión es `RECHAZADA`, el campo `motivo` es obligatorio. Genera registro auditable con actor, marca temporal UTC e ID de correlación (**RNF-06**) y publica `oferta.aprobada` u `oferta.rechazada` en RabbitMQ.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 Created - Dictamen administrativo registrado y estado de la oferta actualizado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones/5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a08"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a08\",\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisadaPor\": \"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09\",\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\",\n  \"revisadaEn\": \"2026-12-03T16:00:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Dictamen inválido (por ejemplo, rechazo sin `motivo` o correo institucional con formato incorrecto)",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:21:25Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"El dictamen de validación incumple las reglas del esquema.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"motivo\",\n      \"mensaje\": \"El campo motivo es obligatorio cuando la decisión es RECHAZADA.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Falta el token Bearer JWT, expiró o su firma RS256 no es válida",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:21:40Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT vigente para registrar revisiones administrativas.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "403 Forbidden - El usuario autenticado no posee el rol `ADMIN`",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:21:55Z\",\n  \"status\": 403,\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"Solo los usuarios con rol ADMIN pueden aprobar o rechazar ofertas laborales.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "404 Not Found - No existe la oferta laboral sobre la cual se intenta registrar el dictamen",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "00000000-0000-4000-8000-000000000999"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:22:10Z\",\n  \"status\": 404,\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró la oferta laboral sobre la cual se solicitó registrar la revisión.\",\n  \"path\": \"/api/v1/ofertas/00000000-0000-4000-8000-000000000999/revisiones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno no controlado al registrar la revisión administrativa",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:22:25Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al guardar el dictamen administrativo de la oferta.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05/revisiones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        }
+      ]
     }
   ],
   "variable": [
