@@ -1,0 +1,98 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
+\addbibresource{referencias/referencias.bib}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.15}
+
+\titlespacing*{\section}{0pt}{1.2ex}{0.6ex}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{center}
+    \textbf{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}\\
+    Facultad de Ciencias de la Computación \quad|\quad Carrera de Ingeniería en Software\\
+    Aplicaciones Distribuidas (\texttt{ISR-701}) \quad|\quad Docente: Ing. Gleiston Cicerón Guerrero Ulloa, PhD\\[0.15cm]
+    {\large\textbf{GA-TL-03 — Diseño y documentación del API REST con OpenAPI 3}}\\[0.10cm]
+    \textbf{Estudiante:} Heiner Ariel Zambrano Ronquillo (\texttt{@Heiner-ZZZ}) \quad|\quad \textbf{Nivel:} 7.\textsuperscript{o} ``A'' \quad|\quad 4 de diciembre de 2026
+\end{center}
+
+\section{Descripción del contrato}
+
+El presente taller documenta el contrato REST del microservicio principal \texttt{servicio-ofertas} del Proyecto Fin de Curso (PFC) \textbf{Bolsa de Empleos para Graduados UTEQ}. Conforme a la descomposición de siete microservicios (\texttt{ADR-003}) derivada del diagrama de componentes C4 Nivel 3 (\texttt{FORM-TL-02}), este servicio gobierna el proceso central del negocio: publicación de vacantes por empresas colaboradoras, consulta paginada del catálogo laboral, actualización y cierre lógico de convocatorias, y dictamen administrativo por la coordinación UTEQ.
+
+El contrato se especificó en \path{docs/api/openapi.yaml} bajo OpenAPI~3.0.3 \cite{openapi2020}, alineado con Kong API Gateway (\path{http://localhost:8000}, \texttt{ADR-006}) y la integración asíncrona mediante patrón \textit{Outbox} hacia RabbitMQ~3.13 (\texttt{ADR-004}).
+
+\section{Justificación de las decisiones de diseño}
+
+\textbf{Nombres de recursos y versionado:} Se emplearon únicamente sustantivos en plural y sin verbos (\texttt{/ofertas} y \texttt{/ofertas/\{ofertaId\}/revisiones}) bajo el prefijo \texttt{/api/v1}, identificando explícitamente la primera versión pública del API y manteniendo las revisiones como subrecurso dependiente de la vacante.
+
+\textbf{Verbos HTTP y códigos de estado:} En coherencia con la tabla de rutas declarada en Kong Gateway y la semántica HTTP de RFC~9110 \cite{fielding2022}, \texttt{GET} atiende consultas idempotentes (\texttt{200}), \texttt{POST} registra nuevas ofertas y dictámenes (\texttt{201} con cabecera \texttt{Location}), \texttt{PUT} reemplaza integralmente una vacante existente retornándola a \texttt{PENDIENTE\_VALIDACION} (\texttt{200}), y \texttt{DELETE} ejecuta un borrado lógico idempotente hacia \texttt{CERRADA} (\texttt{204} sin cuerpo), disparando el evento \texttt{oferta.cerrada}. Se incorporan \texttt{400} (validación de esquemas), \texttt{401} (token ausente o vencido), \texttt{403} (rol o propiedad insuficiente), \texttt{404} (recurso inexistente o no visible), \texttt{409} (conflicto de estado, p.~ej., modificar una oferta cerrada o revisar una ya dictaminada) y \texttt{500} (fallo interno inesperado) \cite{laranjeiro2021rest}.
+
+\textbf{Formato único de errores, seguridad y paginación:} Todas las respuestas de error comparten el esquema estricto \texttt{ErrorResponse} (\texttt{timestamp}, \texttt{status}, \texttt{codigo}, \texttt{mensaje}, \texttt{path}, \texttt{correlationId} y \texttt{detalles}), propagando siempre la cabecera \texttt{X-Correlation-ID} para observabilidad distribuida (\texttt{RNF-06}) \cite{monteiro2023observability}. La seguridad global exige \texttt{BearerAuth} (\texttt{JWT RS256} de 15~min según RFC~7519 \cite{jones2015}), complementada con control RBAC (\texttt{x-roles}: \texttt{GRADUADO}, \texttt{EMPRESA}, \texttt{ADMIN}) \cite{haindl2024security}. El listado \texttt{GET /api/v1/ofertas} implementa paginación (\texttt{page} desde 1, \texttt{size} 1--100, respuesta \texttt{contenido} + \texttt{pagina}) y filtros por carrera, ubicación, modalidad, origen, estado y salario mínimo.
+
+\section{Trazabilidad entre endpoints y requisitos funcionales del PFC}
+
+\begin{table}[H]
+\centering
+\caption{Correspondencia entre los endpoints de \texttt{servicio-ofertas} y los requisitos del PFC.}
+\label{tab:trazabilidad-rf}
+\small
+\begin{tabularx}{\textwidth}{@{}l l Y l l@{}}
+\toprule
+\textbf{Método} & \textbf{Ruta} & \textbf{Operación (\texttt{operationId})} & \textbf{Roles} & \textbf{RF} \\
+\midrule
+\texttt{GET}    & \texttt{/api/v1/ofertas}                         & Consultar catálogo paginado (\texttt{listarOfertas})       & Todos          & RF-03, RF-10 \\
+\texttt{POST}   & \texttt{/api/v1/ofertas}                         & Publicar nueva vacante (\texttt{crearOferta})              & \texttt{EMPRESA} & RF-07 \\
+\texttt{GET}    & \texttt{/api/v1/ofertas/\{ofertaId\}}            & Consultar detalle por ID (\texttt{obtenerOferta})          & Todos          & RF-03 \\
+\texttt{PUT}    & \texttt{/api/v1/ofertas/\{ofertaId\}}            & Actualizar vacante propia (\texttt{actualizarOferta})      & \texttt{EMPRESA} & RF-07 \\
+\texttt{DELETE} & \texttt{/api/v1/ofertas/\{ofertaId\}}            & Cerrar vacante / baja lógica (\texttt{cerrarOferta})       & \texttt{EMPRESA}, \texttt{ADMIN} & RF-07, RF-09 \\
+\texttt{POST}   & \texttt{/api/v1/ofertas/\{ofertaId\}/revisiones} & Aprobar o rechazar vacante (\texttt{revisarOferta})        & \texttt{ADMIN}   & RF-09 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Validación del contrato, reglas de estilo y colección de Postman}
+
+El contrato \path{docs/api/openapi.yaml} incluye esquemas con tipos, campos obligatorios y formatos explícitos de fecha (\texttt{date}, \texttt{date-time}), correo (\texttt{email}), número (\texttt{double}, \texttt{int32}), \texttt{uuid} y \texttt{uri}, superando la validación estructural OpenAPI~3.0.3 en Swagger Editor (captura fechada en \path{evidencias/}) y las reglas de estilo definidas en \path{docs/api/redocly.yaml}. La colección \path{docs/api/bolsa_ofertas.postman_collection.json} y el entorno \path{docs/api/bolsa_ofertas.postman_environment.json} (\texttt{Bolsa-UTEQ-Local}) agrupan los 6 endpoints con \texttt{\{\{baseUrl\}\}}, \texttt{\{\{token\}\}}, aserciones automatizadas \texttt{pm.test} (código HTTP, \texttt{X-Correlation-ID}, latencia $\le 300$\,ms y \texttt{ErrorResponse}) y 40 ejemplos de respuesta sincronizados al 100\,\% con el contrato; adicionalmente, el auditor \path{scripts/validar_taller_ga_tl_03.py} verifica de forma reproducible los 43 ejemplos OpenAPI y la paridad exacta con Postman.
+
+\section{Tabla de aportes}
+
+\begin{table}[H]
+\centering
+\caption{Aporte individual desarrollado en el taller GA-TL-03 (carpeta \texttt{GA-TL-03/Zambrano-Heiner/}).}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.1cm} Y@{}}
+\toprule
+\textbf{Integrante} & \textbf{Aportes realizados} \\
+\midrule
+Heiner Ariel Zambrano Ronquillo (\texttt{@Heiner-ZZZ}) & Análisis de los requisitos funcionales del PFC (\texttt{RF-03}, \texttt{RF-07}, \texttt{RF-09}, \texttt{RF-10}) y decisiones \texttt{ADR-003}/\texttt{ADR-004}/\texttt{ADR-006}; diseño del contrato OpenAPI~3.0.3 (\path{openapi.yaml}) y configuración \path{redocly.yaml}; colección Postman con 40 ejemplos y aserciones \texttt{pm.test}; auditor automatizado \path{validar_taller_ga_tl_03.py}; redacción del informe técnico y hoja SGA en \LaTeX. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Declaración de uso de inteligencia artificial}
+
+En cumplimiento del Encuadre Académico de \texttt{ISR-701}, se declara el uso de un asistente de inteligencia artificial generativa (diciembre de 2026) como apoyo para la estructuración inicial del contrato OpenAPI~3.0.3, la generación de scripts \texttt{pm.test} en Postman, el auditor QA en Python y la maquetación en \LaTeX. Todo el material fue revisado, validado y verificado por el estudiante mediante Swagger Editor, Postman, \path{validar_taller_ga_tl_03.py} (\texttt{43/43} ejemplos OpenAPI y \texttt{40/40} ejemplos Postman conformes) y compilación local con \texttt{pdflatex} + \texttt{biber}.
+
+\printbibliography[title={Referencias}]
+
+\end{document}
