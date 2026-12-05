@@ -91,6 +91,100 @@ paths:
                   $ref: '#/components/examples/ErrorPaginaFueraDeRango'
         '500':
           $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Postulaciones]
+      operationId: crearPostulacion
+      summary: Postular a una oferta
+      description: |
+        Solo para el rol **GRADUADO** (RF-05). El `graduadoId` se toma del token, no del cuerpo.
+
+        Antes de guardar se consulta por gRPC `PerfilService.VerificarElegibilidad` y
+        `OfertaService.VerificarVacante` (plazo de 2 s).
+
+        - **201:** postulación creada en estado `ENVIADA`.
+        - **200:** reintento con la misma `Idempotency-Key` y el mismo cuerpo; se devuelve la postulación ya creada sin duplicarla (RNF-05).
+        - **409:** el graduado ya postuló a esa oferta con otra clave, o la oferta no está disponible.
+        - **503:** servicio-perfiles o servicio-ofertas no respondió a tiempo.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostulacionCrear'
+            examples:
+              postulacionCrear:
+                $ref: '#/components/examples/PostulacionCrear'
+      responses:
+        '200':
+          description: Reintento idempotente; se devuelve la postulación existente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              examples:
+                postulacionEnviada:
+                  $ref: '#/components/examples/PostulacionEnviada'
+        '201':
+          description: Postulación creada
+          headers:
+            Location:
+              description: Ruta de la postulación creada
+              schema:
+                type: string
+              example: /api/v1/postulaciones/c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              examples:
+                postulacionEnviada:
+                  $ref: '#/components/examples/PostulacionEnviada'
+        '400':
+          description: Cuerpo o cabeceras inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                cuerpoInvalido:
+                  $ref: '#/components/examples/ErrorCuerpoPostulacion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: El rol no es GRADUADO o el graduado no está habilitado en el padrón
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                noElegible:
+                  $ref: '#/components/examples/ErrorNoElegible'
+        '404':
+          description: La oferta no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                ofertaInexistente:
+                  $ref: '#/components/examples/ErrorOfertaInexistente'
+        '409':
+          description: Postulación duplicada u oferta no disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                duplicada:
+                  $ref: '#/components/examples/ErrorPostulacionDuplicada'
+                ofertaNoDisponible:
+                  $ref: '#/components/examples/ErrorOfertaNoDisponible'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /postulaciones/{postulacionId}:
     parameters:
@@ -173,6 +267,15 @@ components:
         type: string
         format: uuid
       example: c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID generado por el cliente; se repite igual en cada reintento
+      schema:
+        type: string
+        format: uuid
+      example: 6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12
 
   schemas:
     ErrorResponse:
@@ -429,6 +532,22 @@ components:
           examples:
             errorInterno:
               $ref: '#/components/examples/ErrorInterno'
+    ServiceUnavailable:
+      description: Un servicio del que depende la operación no respondió a tiempo
+      headers:
+        Retry-After:
+          description: Segundos que el cliente debe esperar antes de reintentar
+          schema:
+            type: integer
+            format: int32
+          example: 30
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            dependenciaCaida:
+              $ref: '#/components/examples/ErrorServicioNoDisponible'
 
   examples:
     ErrorIdMalFormado:
@@ -543,3 +662,95 @@ components:
         aspiracionSalarial: 875.5
         creadaEn: '2026-12-04T15:30:00Z'
         actualizadaEn: '2026-12-05T14:00:00Z'
+    PostulacionCrear:
+      summary: Postulación con carta y aspiración salarial
+      value:
+        ofertaId: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+        cartaPresentacion: Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.
+        aspiracionSalarial: 875.5
+    PostulacionEnviada:
+      summary: Postulación recién creada
+      value:
+        id: c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
+        oferta:
+          id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+          titulo: Desarrollador Backend Junior
+          empresa: Agroindustrial del Litoral S.A.
+          ciudad: Quevedo
+          fechaCierre: '2027-01-15'
+        graduado:
+          id: 7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01
+          nombreCompleto: Andrea Torres Mendoza
+          correo: graduado.demo@uteq.edu.ec
+          carrera: INGENIERIA_SOFTWARE
+        estado: ENVIADA
+        cartaPresentacion: Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.
+        aspiracionSalarial: 875.5
+        creadaEn: '2026-12-04T15:30:00Z'
+        actualizadaEn: '2026-12-04T15:30:00Z'
+    ErrorCuerpoPostulacion:
+      summary: Falta ofertaId y la carta es muy corta
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 400
+        codigo: SOLICITUD_INVALIDA
+        mensaje: La solicitud contiene datos inválidos.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles:
+          - campo: ofertaId
+            mensaje: El campo es obligatorio.
+          - campo: cartaPresentacion
+            mensaje: Debe tener entre 20 y 2000 caracteres.
+    ErrorNoElegible:
+      summary: Graduado no habilitado en el padrón
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 403
+        codigo: GRADUADO_NO_ELEGIBLE
+        mensaje: El graduado no está habilitado para postular.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles: []
+    ErrorOfertaInexistente:
+      summary: Oferta inexistente
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 404
+        codigo: OFERTA_NO_ENCONTRADA
+        mensaje: No existe una oferta con el identificador indicado.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles:
+          - campo: ofertaId
+            mensaje: No encontrado.
+    ErrorPostulacionDuplicada:
+      summary: El graduado ya postuló a esta oferta
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 409
+        codigo: POSTULACION_DUPLICADA
+        mensaje: Ya existe una postulación del graduado a esta oferta.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles: []
+    ErrorOfertaNoDisponible:
+      summary: La oferta está cerrada o venció
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 409
+        codigo: OFERTA_NO_DISPONIBLE
+        mensaje: La oferta ya no recibe postulaciones.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles: []
+    ErrorServicioNoDisponible:
+      summary: servicio-perfiles no respondió en 2 s
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 503
+        codigo: SERVICIO_NO_DISPONIBLE
+        mensaje: No se pudo verificar la postulación en este momento. Intente en unos segundos.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles: []
