@@ -409,6 +409,43 @@
               "cookie": [],
               "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (GET /api/v1/ofertas)', function () {",
+                  "    pm.expect([200, 400, 401, 403, 404, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Listado paginado incluye contenido y pagina', function () {",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.have.property('contenido').that.is.an('array');",
+                  "        pm.expect(data).to.have.property('pagina').that.is.an('object');",
+                  "        pm.expect(data.pagina).to.have.all.keys('page', 'size', 'totalElementos', 'totalPaginas');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
           ]
         },
         {
@@ -779,6 +816,43 @@
               "cookie": [],
               "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (POST /api/v1/ofertas)', function () {",
+                  "    pm.expect([201, 400, 401, 403, 404, 409, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('Creación retorna cabecera Location y estado PENDIENTE_VALIDACION', function () {",
+                  "        pm.response.to.have.header('Location');",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.have.property('id');",
+                  "        pm.expect(data.estado).to.eql('PENDIENTE_VALIDACION');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1092,6 +1166,41 @@
               ],
               "cookie": [],
               "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (GET /api/v1/ofertas/:ofertaId)', function () {",
+                  "    pm.expect([200, 400, 401, 403, 404, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Detalle incluye id, titulo y estado válidos', function () {",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.include.all.keys('id', 'titulo', 'estado', 'modalidad', 'origen');",
+                  "    });",
+                  "}"
+                ]
+              }
             }
           ]
         },
@@ -1502,6 +1611,42 @@
               "cookie": [],
               "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (PUT /api/v1/ofertas/:ofertaId)', function () {",
+                  "    pm.expect([200, 400, 401, 403, 404, 409, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Actualización retorna oferta en PENDIENTE_VALIDACION', function () {",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.have.property('id');",
+                  "        pm.expect(data.estado).to.eql('PENDIENTE_VALIDACION');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1810,6 +1955,40 @@
               ],
               "cookie": [],
               "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (DELETE /api/v1/ofertas/:ofertaId)', function () {",
+                  "    pm.expect([204, 400, 401, 403, 404, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 204) {",
+                  "    pm.test('Cierre lógico retorna 204 sin cuerpo', function () {",
+                  "        pm.expect(pm.response.text()).to.eql('');",
+                  "    });",
+                  "}"
+                ]
+              }
             }
           ]
         }
@@ -2313,6 +2492,42 @@
               ],
               "cookie": [],
               "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (POST /api/v1/ofertas/:ofertaId/revisiones)', function () {",
+                  "    pm.expect([201, 400, 401, 403, 404, 409, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('Dictamen retorna decision y estado resultante', function () {",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.include.all.keys('ofertaId', 'decision', 'revisadaPor', 'revisadaEn');",
+                  "        pm.expect(['APROBADA', 'RECHAZADA']).to.include(data.decision);",
+                  "    });",
+                  "}"
+                ]
+              }
             }
           ]
         }
