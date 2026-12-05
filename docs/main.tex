@@ -1219,6 +1219,68 @@ Validación de entradas inválidas & RF-02 / RNF-05 & Rechazo controlado con \te
 
 Cabe precisar que estas pruebas evalúan la línea base del transporte \texttt{gRPC} contra el padrón en memoria definido para E1; la suite ya soporta la variable de entorno \texttt{GRPC\_TARGET} para reutilizarse en E2 y E3 contra los contenedores Docker y las bases de datos \texttt{PostgreSQL} reales.
 
+\section{Prueba de concepto funcional y evidencias de ejecución (Entrega 2)}
+
+Con el objetivo de demostrar que el diseño de microservicios, API Gateway, seguridad JWT y contenerización de la Entrega~2 es ejecutable de principio a fin, el equipo levantó la pila declarada en \path{docker-compose.yml} y verificó llamadas reales a través de Kong API Gateway contra los microservicios respaldados por sus bases de datos \texttt{PostgreSQL} aisladas y el bróker \texttt{RabbitMQ 3.13}.
+
+\subsection{Sesiones de diseño y bosquejo manual de la arquitectura E2}
+
+Antes de codificar \path{gateway/kong.yml} y los manifiestos de contenedores, el equipo consolidó en papel la partición definitiva en siete microservicios, las rutas externas \path{/api/v1/*}, los puertos internos (\texttt{:8001}--\texttt{:8005} HTTP y \texttt{:50051}/\texttt{:50052} gRPC), el control de tasa en Redis y el bus de eventos \texttt{bolsa.eventos} con cola muerta \texttt{DLQ}. La Figura~\ref{fig:e2-bosquejo-mano} muestra el bosquejo a mano fechado el 5 de diciembre de 2026 correspondiente a esta definición arquitectónica.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{../evidencias/e2_sesion_diseno_01.jpeg}
+    \caption{Bosquejo a mano de la descomposición en siete microservicios, rutas de Kong API Gateway (\texttt{:8000}), caché Redis (\texttt{:6379}), canales internos gRPC y bus RabbitMQ (\texttt{bolsa.eventos} + DLQ), fechado el 5 de diciembre de 2026 (Grupo EJPZ).}
+    \label{fig:e2-bosquejo-mano}
+\end{figure}
+
+% Pendiente (#40): incorporar segunda fotografía de sesión de trabajo del equipo (e2_sesion_diseno_02) al cierre de evidencias.
+
+\subsection{Despliegue saludable con \texttt{docker compose up}}
+
+Al ejecutar \texttt{docker compose up -d --build} en el equipo \texttt{Jeremy} (usuario \texttt{jeremy\textbackslash jeremy jaramillo}) el 5 de diciembre de 2026 a las \texttt{15:19:05}, los \textbf{13 contenedores} del arranque por defecto alcanzaron el estado \texttt{healthy} (Figura~\ref{fig:e2-docker-healthy}): la pasarela \texttt{bolsa-kong-gateway} expuesta en \texttt{:8000}, el almacén de contadores \texttt{bolsa-redis-gateway}, el bróker \texttt{bolsa-rabbitmq} (\texttt{:5672} y \texttt{:15672}), las siete bases de datos \texttt{PostgreSQL 16} aisladas en redes \texttt{internal: true} y tres microservicios operativos (\texttt{servicio-identidad:8001}, \texttt{servicio-perfiles:8002/50051} y \texttt{servicio-ofertas:8003/50052}), superando el requisito mínimo de dos microservicios con su base de datos, API Gateway y bróker.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{../evidencias/captura_docker_healthy.png}
+    \caption{Ejecución de \texttt{docker compose up} y \texttt{docker compose ps} mostrando los 13 contenedores en estado \texttt{healthy} (\texttt{Equipo=Jeremy}, usuario \texttt{jeremy\textbackslash jeremy jaramillo}, 5 de diciembre de 2026 a las 15:19:05).}
+    \label{fig:e2-docker-healthy}
+\end{figure}
+
+\subsection{Llamadas a través del API Gateway con token JWT y sin token}
+
+Sobre la pila desplegada se ejecutó el script verificable \path{scripts/probar_gateway.ps1} el 5 de diciembre de 2026 en el equipo \texttt{DESKTOP-BH5OFV8} (usuario \texttt{desktop-bh5ofv8\textbackslash usuario}), comprobando tanto el flujo autenticado como el rechazo perimetral en Kong (junto con la validación sin errores de \path{api/openapi.yaml} ya documentada en la Figura~\ref{fig:validacion-openapi}):
+
+\begin{itemize}
+    \item \textbf{Llamada exitosa con token JWT \texttt{RS256} (Figura~\ref{fig:e2-gateway-con-token}, \texttt{15:43:30}):} el cliente obtiene un \textit{access token} válido de 15~minutos mediante \path{POST /api/v1/auth/login} (\texttt{HTTP 200}) y consulta \path{GET /api/v1/ofertas?page=1&size=5} adjuntando \texttt{Authorization: Bearer <accessToken>}. Kong valida la firma localmente, propaga \texttt{X-Correlation-ID} (\path{54ed3314-f9d0-42a8-825c-e25eb1ab7ce6}) y retorna \texttt{HTTP 200} con la estructura paginada \texttt{PaginaOfertas} (\texttt{contenido} + \texttt{pagina}) desde \path{bd_ofertas}.
+    \item \textbf{Llamada rechazada sin token (Figura~\ref{fig:e2-gateway-sin-token}, \texttt{15:43:42}):} al invocar \path{GET /api/v1/ofertas?page=1&size=5} sin cabecera \texttt{Authorization}, Kong corta la petición en el borde devolviendo \texttt{HTTP 401} y el cuerpo normalizado por \path{bolsa-error-formatter} conforme a \texttt{ErrorResponse} (\texttt{codigo: NO\_AUTENTICADO}, \texttt{path: /api/v1/ofertas}, marca UTC y \texttt{correlationId} coincidente con la cabecera \texttt{X-Correlation-ID}).
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../evidencias/captura_gateway_con_token.png}
+    \caption{Llamada autenticada exitosa vía Kong (\texttt{POST /api/v1/auth/login} seguido de \texttt{GET /api/v1/ofertas?page=1\&size=5} con JWT \texttt{RS256}, \texttt{HTTP 200} y \texttt{X-Correlation-ID}), ejecutada el 5 de diciembre de 2026 a las 15:43:30 en \texttt{DESKTOP-BH5OFV8}.}
+    \label{fig:e2-gateway-con-token}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../evidencias/captura_gateway_sin_token.png}
+    \caption{Rechazo perimetral en Kong sin cabecera \texttt{Authorization} (\texttt{HTTP 401}, \texttt{codigo: NO\_AUTENTICADO} normalizado a \texttt{ErrorResponse} por \texttt{bolsa-error-formatter}), ejecutada el 5 de diciembre de 2026 a las 15:43:42 en \texttt{DESKTOP-BH5OFV8}.}
+    \label{fig:e2-gateway-sin-token}
+\end{figure}
+
+\subsection{Verificación automatizada de integración extremo a extremo (E2E)}
+
+De forma complementaria, la suite \path{tests/test_integracion_stack_e2_qa.py} se ejecutó en vivo contra Kong y los contenedores Docker el 5 de diciembre de 2026 a las \texttt{16:19:25} en el equipo \texttt{HP} (usuario \texttt{hp\textbackslash heiner}, Figura~\ref{fig:e2-pruebas-e2e}), aprobando el ciclo completo RBAC sobre ofertas (\texttt{403 GRADUADO} $\to$ \texttt{201 EMPRESA} $\to$ \texttt{201 ADMIN} $\to$ \texttt{200} listado $\to$ \texttt{204} cierre), la exposición de JWKS sin clave privada con rotación única de \textit{refresh token}, la preservación extremo a extremo de \texttt{X-Correlation-ID}, el retorno \texttt{HTTP 400} con \texttt{ErrorResponse} ante cargas inválidas y el rechazo de tokens ausentes o alterados.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../evidencias/captura_pruebas_e2e_kong.png}
+    \caption{Ejecución de la suite E2E en vivo \texttt{tests/test\_integracion\_stack\_e2\_qa.py} contra Kong API Gateway y Docker Compose (\texttt{Equipo=HP}, usuario \texttt{hp\textbackslash heiner}, 5 de diciembre de 2026 a las 16:19:25).}
+    \label{fig:e2-pruebas-e2e}
+\end{figure}
+
 \section{Tabla de aportes individuales}
 
 La Tabla~\ref{tab:aportes} consolida la participación verificable de cada integrante en el repositorio público durante la Entrega~1 (\texttt{TA-PFC-E1}), con enlaces directos a los \textit{commits} e \textit{issues} registrados en GitHub.
