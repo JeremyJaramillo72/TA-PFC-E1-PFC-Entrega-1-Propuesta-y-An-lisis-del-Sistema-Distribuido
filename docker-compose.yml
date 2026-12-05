@@ -1,0 +1,520 @@
+# ==============================================================================
+# Bolsa de Empleos para Graduados UTEQ — Orquestación Docker Compose (TA-PFC-E2)
+# Referencias: ADR-003 (7 microservicios / DB per service), ADR-004 (gRPC+AMQP),
+#              ADR-005 (multi-stage, redes aisladas, healthchecks), ADR-006 (Kong)
+#
+# Uso local (copiar .env.example a .env antes de levantar; nunca versionar .env):
+#   docker compose up -d --build
+#   docker compose --profile completo up -d --build
+# ==============================================================================
+
+name: bolsa-uteq
+
+x-postgres-base: &postgres-base
+  image: postgres:16-alpine
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  command:
+    - postgres
+    - -c
+    - shared_buffers=32MB
+    - -c
+    - max_connections=30
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+    interval: 10s
+    timeout: 4s
+    retries: 6
+    start_period: 10s
+
+services:
+  # ============================================================================
+  # CAPA DE BORDE: Kong Gateway OSS 3.7 (DB-less) + Redis exclusivo de límites
+  # ============================================================================
+  redis-gateway:
+    image: redis:7-alpine
+    container_name: bolsa-redis-gateway
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      REDIS_GATEWAY_PASSWORD: ${REDIS_GATEWAY_PASSWORD:?Defina REDIS_GATEWAY_PASSWORD en .env}
+      REDISCLI_AUTH: ${REDIS_GATEWAY_PASSWORD:?Defina REDIS_GATEWAY_PASSWORD en .env}
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru --requirepass "$$REDIS_GATEWAY_PASSWORD"
+    networks:
+      - net_edge
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  kong-gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: bolsa-kong-gateway
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      JWT_ISSUER: ${JWT_ISSUER:?Defina JWT_ISSUER en .env}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/var/run/bolsa-secrets/jwt_public.pem}
+      REDIS_GATEWAY_HOST: ${REDIS_GATEWAY_HOST:-redis-gateway}
+      REDIS_GATEWAY_PORT: ${REDIS_GATEWAY_PORT:-6379}
+      REDIS_GATEWAY_PASSWORD: ${REDIS_GATEWAY_PASSWORD:?Defina REDIS_GATEWAY_PASSWORD en .env}
+      RATE_LIMIT_AUTH_PER_MIN: ${RATE_LIMIT_AUTH_PER_MIN:-100}
+      RATE_LIMIT_LOGIN_PER_MIN: ${RATE_LIMIT_LOGIN_PER_MIN:-10}
+    ports:
+      - "${KONG_HTTP_PORT:-8000}:8000"
+    volumes:
+      - vol_jwt_keys:/var/run/bolsa-secrets:ro
+    networks:
+      - net_edge
+      - net_servicios
+    depends_on:
+      redis-gateway:
+        condition: service_healthy
+      servicio-identidad:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "kong health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  # ============================================================================
+  # MENSAJERÍA ASÍNCRONA: RabbitMQ 3.13 (exchange bolsa.eventos + colas DLQ)
+  # ============================================================================
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: bolsa-rabbitmq
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Defina RABBITMQ_DEFAULT_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Defina RABBITMQ_DEFAULT_PASS en .env}
+    ports:
+      - "${RABBITMQ_AMQP_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    volumes:
+      - vol_rabbitmq:/var/lib/rabbitmq
+    networks:
+      - net_servicios
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 8s
+      retries: 6
+      start_period: 25s
+
+  # ============================================================================
+  # BASES DE DATOS AISLADAS (7 instancias PostgreSQL 16 en redes internal: true)
+  # ============================================================================
+  bd-identidad:
+    <<: *postgres-base
+    container_name: bolsa-bd-identidad
+    environment:
+      POSTGRES_DB: ${IDENTIDAD_DB_NAME:?Defina IDENTIDAD_DB_NAME en .env}
+      POSTGRES_USER: ${IDENTIDAD_DB_USER:?Defina IDENTIDAD_DB_USER en .env}
+      POSTGRES_PASSWORD: ${IDENTIDAD_DB_PASSWORD:?Defina IDENTIDAD_DB_PASSWORD en .env}
+    volumes:
+      - vol_bd_identidad:/var/lib/postgresql/data
+    networks:
+      - net_db_identidad
+
+  bd-perfiles:
+    <<: *postgres-base
+    container_name: bolsa-bd-perfiles
+    environment:
+      POSTGRES_DB: ${PERFILES_DB_NAME:?Defina PERFILES_DB_NAME en .env}
+      POSTGRES_USER: ${PERFILES_DB_USER:?Defina PERFILES_DB_USER en .env}
+      POSTGRES_PASSWORD: ${PERFILES_DB_PASSWORD:?Defina PERFILES_DB_PASSWORD en .env}
+    volumes:
+      - vol_bd_perfiles:/var/lib/postgresql/data
+    networks:
+      - net_db_perfiles
+
+  bd-ofertas:
+    <<: *postgres-base
+    container_name: bolsa-bd-ofertas
+    environment:
+      POSTGRES_DB: ${OFERTAS_DB_NAME:?Defina OFERTAS_DB_NAME en .env}
+      POSTGRES_USER: ${OFERTAS_DB_USER:?Defina OFERTAS_DB_USER en .env}
+      POSTGRES_PASSWORD: ${OFERTAS_DB_PASSWORD:?Defina OFERTAS_DB_PASSWORD en .env}
+    volumes:
+      - vol_bd_ofertas:/var/lib/postgresql/data
+    networks:
+      - net_db_ofertas
+
+  bd-postulaciones:
+    <<: *postgres-base
+    container_name: bolsa-bd-postulaciones
+    environment:
+      POSTGRES_DB: ${POSTULACIONES_DB_NAME:?Defina POSTULACIONES_DB_NAME en .env}
+      POSTGRES_USER: ${POSTULACIONES_DB_USER:?Defina POSTULACIONES_DB_USER en .env}
+      POSTGRES_PASSWORD: ${POSTULACIONES_DB_PASSWORD:?Defina POSTULACIONES_DB_PASSWORD en .env}
+    volumes:
+      - vol_bd_postulaciones:/var/lib/postgresql/data
+    networks:
+      - net_db_postulaciones
+
+  bd-ingesta:
+    <<: *postgres-base
+    container_name: bolsa-bd-ingesta
+    environment:
+      POSTGRES_DB: ${INGESTA_DB_NAME:?Defina INGESTA_DB_NAME en .env}
+      POSTGRES_USER: ${INGESTA_DB_USER:?Defina INGESTA_DB_USER en .env}
+      POSTGRES_PASSWORD: ${INGESTA_DB_PASSWORD:?Defina INGESTA_DB_PASSWORD en .env}
+    volumes:
+      - vol_bd_ingesta:/var/lib/postgresql/data
+    networks:
+      - net_db_ingesta
+
+  bd-notificaciones:
+    <<: *postgres-base
+    container_name: bolsa-bd-notificaciones
+    environment:
+      POSTGRES_DB: ${NOTIFICACIONES_DB_NAME:?Defina NOTIFICACIONES_DB_NAME en .env}
+      POSTGRES_USER: ${NOTIFICACIONES_DB_USER:?Defina NOTIFICACIONES_DB_USER en .env}
+      POSTGRES_PASSWORD: ${NOTIFICACIONES_DB_PASSWORD:?Defina NOTIFICACIONES_DB_PASSWORD en .env}
+    volumes:
+      - vol_bd_notificaciones:/var/lib/postgresql/data
+    networks:
+      - net_db_notificaciones
+
+  bd-reportes:
+    <<: *postgres-base
+    container_name: bolsa-bd-reportes
+    environment:
+      POSTGRES_DB: ${REPORTES_DB_NAME:?Defina REPORTES_DB_NAME en .env}
+      POSTGRES_USER: ${REPORTES_DB_USER:?Defina REPORTES_DB_USER en .env}
+      POSTGRES_PASSWORD: ${REPORTES_DB_PASSWORD:?Defina REPORTES_DB_PASSWORD en .env}
+    volumes:
+      - vol_bd_reportes:/var/lib/postgresql/data
+    networks:
+      - net_db_reportes
+
+  # ============================================================================
+  # MICROSERVICIOS (7 servicios aislados: cada uno solo ve su propia BD)
+  # ============================================================================
+  servicio-identidad:
+    build:
+      context: .
+      dockerfile: src/servicio_identidad/Dockerfile
+    container_name: bolsa-servicio-identidad
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORRELATION_HEADER: ${CORRELATION_HEADER:-X-Correlation-ID}
+      IDENTIDAD_DB_HOST: bd-identidad
+      IDENTIDAD_DB_PORT: 5432
+      IDENTIDAD_DB_NAME: ${IDENTIDAD_DB_NAME:?Defina IDENTIDAD_DB_NAME en .env}
+      IDENTIDAD_DB_USER: ${IDENTIDAD_DB_USER:?Defina IDENTIDAD_DB_USER en .env}
+      IDENTIDAD_DB_PASSWORD: ${IDENTIDAD_DB_PASSWORD:?Defina IDENTIDAD_DB_PASSWORD en .env}
+      JWT_ISSUER: ${JWT_ISSUER:?Defina JWT_ISSUER en .env}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?Defina JWT_AUDIENCE en .env}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-RS256}
+      JWT_KEY_ID: ${JWT_KEY_ID:?Defina JWT_KEY_ID en .env}
+      JWT_ACCESS_TTL_MIN: ${JWT_ACCESS_TTL_MIN:-15}
+      JWT_REFRESH_TTL_DAYS: ${JWT_REFRESH_TTL_DAYS:-7}
+      JWT_PRIVATE_KEY_PATH: /var/run/bolsa-private/jwt_private.pem
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/var/run/bolsa-secrets/jwt_public.pem}
+      DEMO_EMP_EMAIL: ${DEMO_EMP_EMAIL:-}
+      DEMO_EMP_INITIAL_SECRET: ${DEMO_EMP_INITIAL_SECRET:-}
+      DEMO_GRAD_EMAIL: ${DEMO_GRAD_EMAIL:-}
+      DEMO_GRAD_INITIAL_SECRET: ${DEMO_GRAD_INITIAL_SECRET:-}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-}
+      DEMO_ADMIN_INITIAL_SECRET: ${DEMO_ADMIN_INITIAL_SECRET:-}
+    volumes:
+      - vol_jwt_private:/var/run/bolsa-private
+      - vol_jwt_keys:/var/run/bolsa-secrets
+    networks:
+      - net_servicios
+      - net_db_identidad
+    depends_on:
+      bd-identidad:
+        condition: service_healthy
+
+  servicio-perfiles:
+    build:
+      context: .
+      dockerfile: src/servicio_perfiles/Dockerfile
+    container_name: bolsa-servicio-perfiles
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORRELATION_HEADER: ${CORRELATION_HEADER:-X-Correlation-ID}
+      PERFILES_DB_HOST: bd-perfiles
+      PERFILES_DB_PORT: 5432
+      PERFILES_DB_NAME: ${PERFILES_DB_NAME:?Defina PERFILES_DB_NAME en .env}
+      PERFILES_DB_USER: ${PERFILES_DB_USER:?Defina PERFILES_DB_USER en .env}
+      PERFILES_DB_PASSWORD: ${PERFILES_DB_PASSWORD:?Defina PERFILES_DB_PASSWORD en .env}
+      JWT_ISSUER: ${JWT_ISSUER:?Defina JWT_ISSUER en .env}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?Defina JWT_AUDIENCE en .env}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/var/run/bolsa-secrets/jwt_public.pem}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT:-5672}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Defina RABBITMQ_DEFAULT_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Defina RABBITMQ_DEFAULT_PASS en .env}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-bolsa.eventos}
+    volumes:
+      - vol_jwt_keys:/var/run/bolsa-secrets:ro
+    networks:
+      - net_servicios
+      - net_db_perfiles
+    depends_on:
+      bd-perfiles:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  # Activar en arranque por defecto al integrar src/servicio_ofertas/app.py (#33)
+  servicio-ofertas:
+    profiles: ["completo"]
+    build:
+      context: .
+      dockerfile: src/servicio_ofertas/Dockerfile
+    container_name: bolsa-servicio-ofertas
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORRELATION_HEADER: ${CORRELATION_HEADER:-X-Correlation-ID}
+      OFERTAS_DB_HOST: bd-ofertas
+      OFERTAS_DB_PORT: 5432
+      OFERTAS_DB_NAME: ${OFERTAS_DB_NAME:?Defina OFERTAS_DB_NAME en .env}
+      OFERTAS_DB_USER: ${OFERTAS_DB_USER:?Defina OFERTAS_DB_USER en .env}
+      OFERTAS_DB_PASSWORD: ${OFERTAS_DB_PASSWORD:?Defina OFERTAS_DB_PASSWORD en .env}
+      JWT_ISSUER: ${JWT_ISSUER:?Defina JWT_ISSUER en .env}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?Defina JWT_AUDIENCE en .env}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/var/run/bolsa-secrets/jwt_public.pem}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT:-5672}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Defina RABBITMQ_DEFAULT_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Defina RABBITMQ_DEFAULT_PASS en .env}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-bolsa.eventos}
+    volumes:
+      - vol_jwt_keys:/var/run/bolsa-secrets:ro
+    networks:
+      - net_servicios
+      - net_db_ofertas
+    depends_on:
+      bd-ofertas:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      servicio-identidad:
+        condition: service_healthy
+
+  # Activar en arranque por defecto al integrar src/servicio_postulaciones/app.py (#9)
+  servicio-postulaciones:
+    profiles: ["completo"]
+    build:
+      context: .
+      dockerfile: src/servicio_postulaciones/Dockerfile
+    container_name: bolsa-servicio-postulaciones
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORRELATION_HEADER: ${CORRELATION_HEADER:-X-Correlation-ID}
+      POSTULACIONES_DB_HOST: bd-postulaciones
+      POSTULACIONES_DB_PORT: 5432
+      POSTULACIONES_DB_NAME: ${POSTULACIONES_DB_NAME:?Defina POSTULACIONES_DB_NAME en .env}
+      POSTULACIONES_DB_USER: ${POSTULACIONES_DB_USER:?Defina POSTULACIONES_DB_USER en .env}
+      POSTULACIONES_DB_PASSWORD: ${POSTULACIONES_DB_PASSWORD:?Defina POSTULACIONES_DB_PASSWORD en .env}
+      JWT_ISSUER: ${JWT_ISSUER:?Defina JWT_ISSUER en .env}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?Defina JWT_AUDIENCE en .env}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/var/run/bolsa-secrets/jwt_public.pem}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT:-5672}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Defina RABBITMQ_DEFAULT_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Defina RABBITMQ_DEFAULT_PASS en .env}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-bolsa.eventos}
+      PERFILES_GRPC_ADDR: ${PERFILES_GRPC_ADDR:-servicio-perfiles:50051}
+      OFERTAS_GRPC_ADDR: ${OFERTAS_GRPC_ADDR:-servicio-ofertas:50052}
+      GRPC_DEADLINE_SECONDS: ${GRPC_DEADLINE_SECONDS:-2.0}
+      GRPC_MAX_RETRIES: ${GRPC_MAX_RETRIES:-2}
+      GRPC_BACKOFF_INITIAL_MS: ${GRPC_BACKOFF_INITIAL_MS:-200}
+      CB_FAILURE_THRESHOLD: ${CB_FAILURE_THRESHOLD:-5}
+      CB_RECOVERY_TIMEOUT_SEC: ${CB_RECOVERY_TIMEOUT_SEC:-30}
+    volumes:
+      - vol_jwt_keys:/var/run/bolsa-secrets:ro
+    networks:
+      - net_servicios
+      - net_db_postulaciones
+    depends_on:
+      bd-postulaciones:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      servicio-perfiles:
+        condition: service_healthy
+      servicio-ofertas:
+        condition: service_healthy
+
+  # Servicios asíncronos y CQRS (perfil completo / E3)
+  servicio-ingesta:
+    profiles: ["completo"]
+    build:
+      context: .
+      dockerfile: src/servicio_ingesta/Dockerfile
+    container_name: bolsa-servicio-ingesta
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INGESTA_DB_HOST: bd-ingesta
+      INGESTA_DB_PORT: 5432
+      INGESTA_DB_NAME: ${INGESTA_DB_NAME:?Defina INGESTA_DB_NAME en .env}
+      INGESTA_DB_USER: ${INGESTA_DB_USER:?Defina INGESTA_DB_USER en .env}
+      INGESTA_DB_PASSWORD: ${INGESTA_DB_PASSWORD:?Defina INGESTA_DB_PASSWORD en .env}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT:-5672}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Defina RABBITMQ_DEFAULT_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Defina RABBITMQ_DEFAULT_PASS en .env}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-bolsa.eventos}
+    networks:
+      - net_servicios
+      - net_db_ingesta
+    depends_on:
+      bd-ingesta:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  servicio-notificaciones:
+    profiles: ["completo"]
+    build:
+      context: .
+      dockerfile: src/servicio_notificaciones/Dockerfile
+    container_name: bolsa-servicio-notificaciones
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      NOTIFICACIONES_DB_HOST: bd-notificaciones
+      NOTIFICACIONES_DB_PORT: 5432
+      NOTIFICACIONES_DB_NAME: ${NOTIFICACIONES_DB_NAME:?Defina NOTIFICACIONES_DB_NAME en .env}
+      NOTIFICACIONES_DB_USER: ${NOTIFICACIONES_DB_USER:?Defina NOTIFICACIONES_DB_USER en .env}
+      NOTIFICACIONES_DB_PASSWORD: ${NOTIFICACIONES_DB_PASSWORD:?Defina NOTIFICACIONES_DB_PASSWORD en .env}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT:-5672}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Defina RABBITMQ_DEFAULT_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Defina RABBITMQ_DEFAULT_PASS en .env}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-bolsa.eventos}
+      RABBITMQ_DLQ_MAX_RETRIES: ${RABBITMQ_DLQ_MAX_RETRIES:-5}
+    networks:
+      - net_servicios
+      - net_db_notificaciones
+    depends_on:
+      bd-notificaciones:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  servicio-reportes:
+    profiles: ["completo"]
+    build:
+      context: .
+      dockerfile: src/servicio_reportes/Dockerfile
+    container_name: bolsa-servicio-reportes
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORRELATION_HEADER: ${CORRELATION_HEADER:-X-Correlation-ID}
+      REPORTES_DB_HOST: bd-reportes
+      REPORTES_DB_PORT: 5432
+      REPORTES_DB_NAME: ${REPORTES_DB_NAME:?Defina REPORTES_DB_NAME en .env}
+      REPORTES_DB_USER: ${REPORTES_DB_USER:?Defina REPORTES_DB_USER en .env}
+      REPORTES_DB_PASSWORD: ${REPORTES_DB_PASSWORD:?Defina REPORTES_DB_PASSWORD en .env}
+      JWT_ISSUER: ${JWT_ISSUER:?Defina JWT_ISSUER en .env}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?Defina JWT_AUDIENCE en .env}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/var/run/bolsa-secrets/jwt_public.pem}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT:-5672}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Defina RABBITMQ_DEFAULT_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Defina RABBITMQ_DEFAULT_PASS en .env}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-bolsa.eventos}
+    volumes:
+      - vol_jwt_keys:/var/run/bolsa-secrets:ro
+    networks:
+      - net_servicios
+      - net_db_reportes
+    depends_on:
+      bd-reportes:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      servicio-identidad:
+        condition: service_healthy
+
+# ==============================================================================
+# REDES SEGMENTADAS (ADR-005): edge, servicios y 7 redes privadas de datos
+# ==============================================================================
+networks:
+  net_edge:
+    driver: bridge
+  net_servicios:
+    driver: bridge
+  net_db_identidad:
+    driver: bridge
+    internal: true
+  net_db_perfiles:
+    driver: bridge
+    internal: true
+  net_db_ofertas:
+    driver: bridge
+    internal: true
+  net_db_postulaciones:
+    driver: bridge
+    internal: true
+  net_db_ingesta:
+    driver: bridge
+    internal: true
+  net_db_notificaciones:
+    driver: bridge
+    internal: true
+  net_db_reportes:
+    driver: bridge
+    internal: true
+
+# ==============================================================================
+# VOLÚMENES NOMBRADOS PERSISTENTES (RNF-05)
+# ==============================================================================
+volumes:
+  vol_bd_identidad:
+  vol_bd_perfiles:
+  vol_bd_ofertas:
+  vol_bd_postulaciones:
+  vol_bd_ingesta:
+  vol_bd_notificaciones:
+  vol_bd_reportes:
+  vol_rabbitmq:
+  vol_jwt_private:
+  vol_jwt_keys:

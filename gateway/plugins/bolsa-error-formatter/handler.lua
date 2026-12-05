@@ -1,7 +1,7 @@
 local cjson = require "cjson.safe"
 
 local ErrorFormatterHandler = {
-  PRIORITY = 10,
+  PRIORITY = 0,
   VERSION = "1.0.0",
 }
 

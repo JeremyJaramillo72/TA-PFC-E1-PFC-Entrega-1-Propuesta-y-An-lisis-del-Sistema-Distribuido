@@ -10,6 +10,9 @@ COPY entrypoint.sh /usr/local/bin/kong-bolsa-entrypoint.sh
 
 RUN sed -i 's/\r$//' /usr/local/bin/kong-bolsa-entrypoint.sh \
     && chmod +x /usr/local/bin/kong-bolsa-entrypoint.sh \
+    && mkdir -p /var/run/bolsa-secrets \
+    && chown 10001:10001 /var/run/bolsa-secrets \
+    && chmod 755 /var/run/bolsa-secrets \
     && chown -R kong:kong /etc/kong /usr/local/share/lua/5.1/kong/plugins/bolsa-error-formatter
 
 USER kong
