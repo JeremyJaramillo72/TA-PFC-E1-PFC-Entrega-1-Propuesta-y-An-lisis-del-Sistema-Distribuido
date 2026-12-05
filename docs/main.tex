@@ -825,6 +825,55 @@ Para impedir la filtración de secretos en código fuente o en el historial de G
     \item \textbf{Auditoría automatizada continua:} \path{tests/test_coherencia_arquitectura_e2.py} verifica en cada ejecución que \path{.env.example}, \path{docker-compose.yml} y \path{gateway/kong.yml} no contengan bloques \texttt{BEGIN * PRIVATE KEY} ni contraseñas reales, complementando la trazabilidad forense con \texttt{X-Correlation-ID} \cite{monteiro2023observability}.
 \end{enumerate}
 
+\section{Estrategia de contenerización con Docker}
+
+Para eliminar la dependencia de la versión local de Python señalada en la Entrega~1 y garantizar despliegues reproducibles con un solo comando (\texttt{docker compose up}), toda la plataforma se empaqueta mediante imágenes Docker \textit{multi-stage} y se orquesta de forma declarativa en \path{docker-compose.yml} (\texttt{ADR-005}). Esta estrategia refuerza el aislamiento de fallos, la recuperación rápida ($\text{RTO} \le 5\text{ min}$, \texttt{RNF-05}) y la alta disponibilidad en entornos contenerizados \cite{ramasamy2023hacm}.
+
+\subsection{Imágenes \textit{multi-stage}, usuario no privilegiado y \texttt{.dockerignore}}
+
+Cada uno de los siete microservicios dispone de su propio \path{src/servicio_<dominio>/Dockerfile} estructurado en dos etapas sobre \texttt{python:3.12-slim}:
+\begin{itemize}
+    \item \textbf{Etapa \texttt{builder} (compilación descartable):} crea un entorno virtual limpio en \texttt{/opt/venv} e instala dependencias con \texttt{--no-cache-dir}. En los servicios con comunicación gRPC (\path{servicio-perfiles}, \path{servicio-ofertas} y \path{servicio-postulaciones}), compila \path{proto/bolsa_uteq.proto} dentro de un entorno temporal \texttt{/tmp/protoc-venv}, evitando arrastrar \texttt{grpcio-tools} y herramientas de compilación hacia la imagen de ejecución.
+    \item \textbf{Etapa \texttt{runtime} (ejecución liviana y segura):} copia únicamente \texttt{/opt/venv}, el código fuente del servicio y los \textit{stubs} generados, define \texttt{PYTHONDONTWRITEBYTECODE=1} y \texttt{PYTHONUNBUFFERED=1}, crea el usuario sin privilegios \texttt{appuser} (\texttt{uid}/\texttt{gid 10001}, sin \textit{shell} de acceso) y configura un \texttt{HEALTHCHECK} nativo contra su puerto interno.
+    \item \textbf{Gateway y control de contexto:} \path{gateway/Dockerfile} parte de \texttt{kong:3.7} en modo \texttt{KONG\_DATABASE=off}, instala el \textit{plugin} \path{bolsa-error-formatter}, restringe la interfaz administrativa a \texttt{127.0.0.1:8001} y ejecuta bajo \texttt{USER kong}. En la raíz, \path{.dockerignore} excluye del contexto de construcción \texttt{.git/}, \texttt{.env}, \texttt{*.pem}, \texttt{*.key}, \texttt{docs/}, \texttt{evidencias/} y \texttt{tests/}, reduciendo el tamaño de envío al daemon e impidiendo que secretos locales entren a una capa de imagen.
+\end{itemize}
+
+\subsection{Orquestación, redes aisladas, volúmenes y orden de arranque}
+
+El archivo \path{docker-compose.yml} (proyecto \texttt{bolsa-uteq}) declara \textbf{17 contenedores} con \texttt{restart: unless-stopped} y \texttt{security\_opt: [no-new-privileges:true]}: la capa de borde (\texttt{kong-gateway} en \texttt{:8000} y \texttt{redis-gateway} limitado a \texttt{64 MB} con política \texttt{allkeys-lru}), el bróker \texttt{rabbitmq} (\texttt{:5672} y consola \texttt{:15672}), siete instancias \texttt{postgres:16-alpine} ajustadas con \texttt{shared\_buffers=32MB} y \texttt{max\_connections=30}, y los siete microservicios. El comando \texttt{docker compose up -d --build} levanta por defecto el núcleo ejecutable de la prueba de concepto (Kong, Redis, RabbitMQ, las siete bases de datos, \path{servicio-identidad} y \path{servicio-perfiles}), mientras que el perfil \texttt{--profile completo} añade \path{servicio-ofertas}, \path{servicio-postulaciones}, \path{servicio-ingesta}, \path{servicio-notificaciones} y \path{servicio-reportes}.
+
+Las decisiones de red, persistencia, configuración y salud se resumen en la Tabla~\ref{tab:contenerizacion-docker}:
+\begin{itemize}
+    \item \textbf{Nueve redes segmentadas:} \path{net_edge} conecta únicamente a \path{kong-gateway} y \path{redis-gateway}; \path{net_servicios} comunica a Kong, los siete microservicios y RabbitMQ; y siete redes privadas (\path{net_db_identidad} a \path{net_db_reportes}) declaradas con \texttt{internal: true} enlazan a cada servicio exclusivamente con su propia base PostgreSQL, haciendo cumplir \textit{database per service} también en la capa de red.
+    \item \textbf{Diez volúmenes nombrados y variables externas:} siete volúmenes \path{vol_bd_<dominio>} persisten las bases de datos, \path{vol_rabbitmq} guarda las colas durables, \path{vol_jwt_private} resguarda la clave privada solo en \path{servicio-identidad} y \path{vol_jwt_keys} comparte la clave pública en modo solo lectura (\texttt{:ro}) hacia Kong y los servicios verificadores. Toda credencial se inyecta desde un archivo local \path{.env} (ignorado por Git) usando referencias obligatorias \texttt{\$\{VAR:?mensaje\}}, distribuyendo en el repositorio únicamente \path{.env.example} con valores \texttt{CHANGE\_ME\_*}.
+    \item \textbf{Verificaciones de salud y arranque determinista:} el orden de inicio usa \texttt{depends\_on} con \texttt{condition: service\_healthy}: primero estabilizan las siete bases PostgreSQL, \path{redis-gateway} y \texttt{rabbitmq}; después arrancan \path{servicio-identidad} (publicando la clave pública RSA) y los microservicios dependientes; por último, \path{kong-gateway} inicia solo cuando \path{redis-gateway} y \path{servicio-identidad} reportan estado saludable, eliminando errores de conexión en frío.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Resumen técnico de la orquestación en \texttt{docker-compose.yml} (redes, volúmenes, \textit{healthchecks} y dependencias).}
+\label{tab:contenerizacion-docker}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}p{3.05cm} >{\raggedright\arraybackslash}p{3.05cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Componente} & \textbf{Imagen / usuario} & \textbf{Redes y volúmenes} & \textbf{Verificación de salud} & \textbf{Orden de arranque} \\
+\midrule
+\path{redis-gateway} & \path{redis:7-alpine} (\texttt{64 MB} LRU) & \path{net_edge}; sin volumen (solo contadores). & \path{redis-cli ping} (\texttt{10 s}, \texttt{5} reintentos). & Nivel 1 (sin dependencias). \\
+\addlinespace
+\path{rabbitmq} & \path{rabbitmq:3.13-management-alpine} & \path{net_servicios}; \path{vol_rabbitmq}. & \path{rabbitmq-diagnostics -q ping} (\texttt{15 s}, inicio \texttt{25 s}). & Nivel 1 (sin dependencias). \\
+\addlinespace
+7 bases \path{bd-<dom>} & \path{postgres:16-alpine} (\texttt{32 MB} buffers) & Red \path{net_db_<dom>} (\texttt{internal: true}); \path{vol_bd_<dom>}. & \path{pg_isready} (\texttt{10 s}, \texttt{6} reintentos). & Nivel 1 (aisladas; sin salida externa). \\
+\addlinespace
+\path{servicio-identidad} & \textit{Multi-stage} \path{python:3.12-slim} (\texttt{appuser}) & \path{net_servicios}, \path{net_db_identidad}; \path{vol_jwt_private}, \path{vol_jwt_keys}. & HTTP interno \path{127.0.0.1:8001/health} (\texttt{10 s}). & Nivel 2: espera \path{bd-identidad}. \\
+\addlinespace
+Otros 6 servicios & \textit{Multi-stage} \path{python:3.12-slim} (\texttt{appuser}) & \path{net_servicios}, su \path{net_db_<dom>}; \path{vol_jwt_keys:ro}. & Sonda \path{/health} interno (o gRPC \texttt{:50051}). & Nivel 2--3: esperan BD, \path{rabbitmq} y gRPC/JWT. \\
+\addlinespace
+\path{kong-gateway} & \path{kong:3.7} DB-less (\texttt{USER kong}) & \path{net_edge}, \path{net_servicios}; \path{vol_jwt_keys:ro}; \texttt{:8000}. & \texttt{kong health} (\texttt{10 s}, inicio \texttt{15 s}). & Nivel 3: espera \path{redis-gateway} e \texttt{Identidad}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \section{Resiliencia y tolerancia a fallos en llamadas síncronas críticas}
 
 Para evitar fallos en cascada cuando un microservicio interno o un recurso externo experimenta latencia elevada o indisponibilidad temporal, la arquitectura de Entrega~2 parametriza de forma uniforme los tiempos límite (\textit{timeouts}/\textit{deadlines}), reintentos con retroceso exponencial y disyuntores (\textit{circuit breakers}) definidos en \path{.env.example}, \path{gateway/kong.yml} y \texttt{ADR-004}/\texttt{ADR-006} \cite{zheng2026tolerance,yu2025fault}. La Tabla~\ref{tab:resiliencia-e2} resume los parámetros operativos y el comportamiento de degradación controlada visible para el usuario.

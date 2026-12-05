@@ -417,8 +417,8 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 - Se ajustaron los anchos de columnas de las tres tablas nuevas y el ancho de línea de los bloques JSON para mantener `0` errores de compilación, `0` `Overfull \hbox` y `18/18` citas IEEE verificadas por `tests/test_referencias_bib.py`.
 
 ### Pendientes para la próxima sesión
-- [ ] Incorporar la figura exportada `docs/figuras/c4-nivel3-componentes.png` (`#28`), verificar alineación con `gateway/kong.yml` (`#29`) y cerrar el Issue `#39`.
-- [ ] Documentar estrategia de contenerización (`Dockerfile` *multi-stage*, `docker-compose.yml`, redes, volúmenes, `.env.example`, *healthchecks*), comunicación asíncrona (RabbitMQ/Outbox/DLQ) y seguridad entre servicios (Issue `#20`).
+- [x] Incorporar la figura exportada `docs/figuras/c4-nivel3-componentes.png` (`#28`), verificar alineación con `gateway/kong.yml` (`#29`) y cerrar el Issue `#39`.
+- [x] Documentar estrategia de contenerización (`Dockerfile` *multi-stage*, `docker-compose.yml`, redes, volúmenes, `.env.example`, *healthchecks*), comunicación asíncrona (RabbitMQ/Outbox/DLQ) y seguridad entre servicios (Issue `#20`).
 - [ ] Consolidar evidencias finales de la PoC, sesiones de diseño, tabla de aportes E1+E2, hoja SGA de 1 página y compilación final de `docs/main.pdf` (Issue `#40`).
 
 ---
@@ -445,6 +445,33 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 
 ### Pendientes para la próxima sesión
 - [ ] Ejecutar y verificar las pruebas de integración entre contenedores Docker levantados (`docker compose --profile completo up -d --build`) dentro del Issue `#7`.
+
+---
+
+## Sesión 16 — 04/12/2026
+
+- **Hora:** 18:10 – 22:25
+- **Modalidad:** Trabajo técnico incremental en repositorio local (`#39` y `#20`)
+- **Presentes:** Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. Cierre del Issue `#39` (`5383c32`): actualización de portada con docente y paralelo "A", adición de `\usepackage{csquotes}`, tabla concreta de costos de distribuir (`tab:costos-distribucion`), incrustación del diagrama C4 Nivel 3 (`docs/figuras/c4-nivel3-componentes.png`) y alineación exacta de `tab:rutas-gateway` y sus políticas con `gateway/kong.yml` y `gateway/README.md`.
+2. Creación y validación (`json.tool` y `jsonschema` `draft/2020-12`) del catálogo de eventos AMQP en `docs/eventos/`: `README.md` y seis esquemas (`oferta_aprobada`, `oferta_cerrada`, `oferta_externa_importada`, `postulacion_registrada`, `postulacion_estado_cambiado` y `auditoria_registrada`) en dos commits incrementales (`487033a`, `a632f45`).
+3. Atención a la recomendación personal de E1 incorporando la entrevista y minutos exactos (`E1`–`E4`) dentro de cada historia `RF-01`–`RF-10`, junto con las secciones de **Comunicación asincrónica (RabbitMQ 3.13)** (`tab:eventos-amqp`, Outbox, colas durables y DLQ) y **Seguridad entre servicios y gestión de secretos** (`RS256`, Argon2id, `config.py` *fail-fast* y cero secretos en Git) (`b616e81`).
+4. Redacción de la sección **Estrategia de contenerización con Docker** (`tab:contenerizacion-docker`) cruzada con los siete `Dockerfile` *multi-stage*, `gateway/Dockerfile`, `.dockerignore`, `.env.example` y `docker-compose.yml` (17 contenedores, 9 redes con 7 `internal: true`, 10 volúmenes nombrados y arranque por `condition: service_healthy`), cerrando el Issue `#20`.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D30 | Publicar los seis contratos de eventos AMQP bajo JSON Schema `draft/2020-12` en `docs/eventos/` alineados a `tests/test_coherencia_arquitectura_e2.py` y cerrar los apartados de comunicación asíncrona, seguridad inter-servicios y contenerización Docker en `docs/main.tex` manteniendo `0 Overfull \hbox`. | Luis Paca | `docs/eventos/*`, `docs/main.tex`, `BITACORA.md` — issues `#39` y `#20` |
+
+### Problemas resueltos
+- Se ajustó `producer` en `docs/eventos/auditoria_registrada.schema.json` a `const: "servicio-ofertas"` para satisfacer el validador de envoltura común en `tests/test_coherencia_arquitectura_e2.py` (6/6 esquemas `PASS`).
+- Se reemplazaron tokens monolíticos largos por `\path{...}` en las nuevas secciones de `docs/main.tex`, conservando `0` errores, `0` `Overfull \hbox` y `18/18` citas IEEE resueltas.
+
+### Pendientes para la próxima sesión
+- [ ] Actualizar `docs/hoja_sga.tex` a versión 2.0 (1 sola página, URL sin `.git`) e integrar en `docs/main.tex` la sección de Prueba de Concepto Funcional con las 2 fotografías de diseño, las 4 capturas obligatorias y el tablero GitHub Projects actualizado (`#40`).
+- [ ] Consolidar tabla de aportes E1+E2, declaración de uso de IA, verificación final de compilación (`docs/main.pdf` y `docs/hoja_sga.pdf`) y cierre de `BITACORA.md` (`Closes #40`).
 
 ---
 
