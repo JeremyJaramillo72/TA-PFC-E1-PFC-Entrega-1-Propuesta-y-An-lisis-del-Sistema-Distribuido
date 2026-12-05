@@ -282,9 +282,7 @@ services:
       rabbitmq:
         condition: service_healthy
 
-  # Activar en arranque por defecto al integrar src/servicio_ofertas/app.py (#33)
   servicio-ofertas:
-    profiles: ["completo"]
     build:
       context: .
       dockerfile: src/servicio_ofertas/Dockerfile
