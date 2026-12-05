@@ -20,6 +20,9 @@ info:
     - Integración asíncrona (`ADR-004`): las transiciones `APROBADA` y `CERRADA` registran eventos en tabla `outbox_eventos` dentro de la misma transacción PostgreSQL para publicación hacia `RabbitMQ 3.13`.
   contact:
     name: Heiner Ariel Zambrano Ronquillo (@Heiner-ZZZ)
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
 
 servers:
   - url: http://localhost:8000
@@ -405,6 +408,82 @@ paths:
           $ref: '#/components/responses/Prohibido'
         '404':
           $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /api/v1/ofertas/{ofertaId}/revisiones:
+    parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/OfertaId'
+    post:
+      tags:
+        - Revisiones
+      operationId: revisarOferta
+      summary: Aprobar o rechazar una vacante pendiente
+      description: |
+        Cubre `RF-09`. Solo administradores UTEQ (`ADMIN`) pueden emitir un dictamen sobre ofertas
+        en estado `PENDIENTE_VALIDACION`. El campo `motivo` es obligatorio cuando la decisión es
+        `RECHAZADA`. Si la oferta no está pendiente de validación, responde `409`.
+      x-roles:
+        - ADMIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+            examples:
+              aprobar:
+                summary: Aprobar vacante válida
+                value:
+                  decision: APROBADA
+                  motivo: null
+              rechazar:
+                summary: Rechazar vacante con observaciones
+                value:
+                  decision: RECHAZADA
+                  motivo: La empresa no adjuntó su RUC vigente ni especificó el horario laboral.
+      responses:
+        '201':
+          description: Dictamen administrativo registrado correctamente.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+              examples:
+                aprobada:
+                  summary: Oferta aprobada
+                  value:
+                    id: 5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a08
+                    ofertaId: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                    decision: APROBADA
+                    motivo: null
+                    revisadaPor: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09
+                    revisadaEn: '2026-12-04T16:00:00Z'
+                rechazada:
+                  summary: Oferta rechazada
+                  value:
+                    id: 6f7a8b9c-0d1e-4f2a-9b3c-4d5e6f7a8b09
+                    ofertaId: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                    decision: RECHAZADA
+                    motivo: La empresa no adjuntó su RUC vigente ni especificó el horario laboral.
+                    revisadaPor: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09
+                    revisadaEn: '2026-12-04T16:05:00Z'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
         '500':
           $ref: '#/components/responses/ErrorInterno'
 
@@ -845,3 +924,45 @@ components:
         pagina:
           $ref: '#/components/schemas/Pagina'
 
+    RevisionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - decision
+      properties:
+        decision:
+          $ref: '#/components/schemas/DecisionRevision'
+        motivo:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Obligatorio cuando la decisión es RECHAZADA.
+
+    Revision:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - ofertaId
+        - decision
+        - motivo
+        - revisadaPor
+        - revisadaEn
+      properties:
+        id:
+          type: string
+          format: uuid
+        ofertaId:
+          type: string
+          format: uuid
+        decision:
+          $ref: '#/components/schemas/DecisionRevision'
+        motivo:
+          type: string
+          nullable: true
+        revisadaPor:
+          type: string
+          format: uuid
+        revisadaEn:
+          type: string
+          format: date-time

@@ -1,0 +1,5 @@
+# Configuración de linting OpenAPI (`npx @redocly/cli lint openapi.yaml`)
+extends:
+  - recommended
+rules:
+  no-server-example.com: off

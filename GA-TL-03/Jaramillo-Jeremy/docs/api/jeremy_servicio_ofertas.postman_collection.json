@@ -1,19 +1,11 @@
 {
   "info": {
-    "_postman_id": "b72e4c19-8a3f-4d10-9c52-202612040001",
-    "name": "Bolsa de Empleos UTEQ — servicio-ofertas (GA-TL-03)",
-    "description": "Colección Postman v2.1 del microservicio principal servicio-ofertas (GA-TL-03, ISR-701), alineada 1:1 con GA-TL-03/Jaramillo-Jeremy/docs/api/openapi.yaml y las convenciones del PFC (UUID, contenido/pagina, ErrorResponse en español y Bearer JWT RS256). Usa las variables de entorno {{baseUrl}} y {{token}}.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "auth": {
-    "type": "bearer",
-    "bearer": [
-      {
-        "key": "token",
-        "value": "{{token}}",
-        "type": "string"
-      }
-    ]
+    "_postman_id": "281aa25b-21e0-4ab8-bc66-32f73a8d22b3",
+    "name": "Jeremy Jaramillo — servicio-ofertas API v1 (GA-TL-03)",
+    "description": "Colección Postman v2.1 del microservicio servicio-ofertas alineada 1:1 con GA-TL-03/Jaramillo-Jeremy/docs/api/openapi.yaml. Utiliza las variables de entorno {{baseUrl}} y {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51743356",
+    "_collection_link": "https://go.postman.co/collection/51743356-281aa25b-21e0-4ab8-bc66-32f73a8d22b3?source=collection_link"
   },
   "item": [
     {
@@ -449,6 +441,15 @@
             "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
           }
         ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
           "raw": "{{baseUrl}}/api/v1/ofertas",
           "host": [
@@ -460,16 +461,7 @@
             "ofertas"
           ]
         },
-        "description": "Permite a una empresa colaboradora autenticada (`rol = EMPRESA`) publicar una nueva oferta laboral (**RF-07**). La vacante se crea obligatoriamente en estado `PENDIENTE_VALIDACION` y permanece oculta para graduados hasta recibir aprobación administrativa (**RF-09**).",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        "description": "Permite a una empresa colaboradora autenticada (`rol = EMPRESA`) publicar una nueva oferta laboral (**RF-07**). La vacante se crea obligatoriamente en estado `PENDIENTE_VALIDACION` y permanece oculta para graduados hasta recibir aprobación administrativa (**RF-09**)."
       },
       "response": [
         {
@@ -500,6 +492,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas",
               "host": [
@@ -510,15 +511,6 @@
                 "v1",
                 "ofertas"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Created",
@@ -569,6 +561,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2020-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas",
               "host": [
@@ -579,15 +580,6 @@
                 "v1",
                 "ofertas"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2020-01-01\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Bad Request",
@@ -627,6 +619,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas",
               "host": [
@@ -637,15 +638,6 @@
                 "v1",
                 "ofertas"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Unauthorized",
@@ -692,6 +684,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas",
               "host": [
@@ -702,15 +703,6 @@
                 "v1",
                 "ofertas"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Forbidden",
@@ -757,6 +749,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas",
               "host": [
@@ -767,15 +768,6 @@
                 "v1",
                 "ofertas"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Not Found",
@@ -822,6 +814,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas",
               "host": [
@@ -832,15 +833,6 @@
                 "v1",
                 "ofertas"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Internal Server Error",
@@ -1225,6 +1217,15 @@
             "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
           }
         ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
           "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
           "host": [
@@ -1244,16 +1245,7 @@
             }
           ]
         },
-        "description": "Permite a la empresa propietaria (`rol = EMPRESA`) reemplazar los datos editables de su oferta (**RF-07**). Tras modificarse, la oferta regresa al estado `PENDIENTE_VALIDACION` para garantizar control institucional (**RF-09**).",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        "description": "Permite a la empresa propietaria (`rol = EMPRESA`) reemplazar los datos editables de su oferta (**RF-07**). Tras modificarse, la oferta regresa al estado `PENDIENTE_VALIDACION` para garantizar control institucional (**RF-09**)."
       },
       "response": [
         {
@@ -1284,6 +1276,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
               "host": [
@@ -1301,15 +1302,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "OK",
@@ -1356,6 +1348,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"correo-invalido\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
               "host": [
@@ -1373,15 +1374,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"correo-invalido\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Bad Request",
@@ -1421,6 +1413,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
               "host": [
@@ -1438,15 +1439,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Unauthorized",
@@ -1493,6 +1485,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
               "host": [
@@ -1510,15 +1511,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Forbidden",
@@ -1565,6 +1557,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
               "host": [
@@ -1582,15 +1583,6 @@
                   "value": "00000000-0000-4000-8000-000000000999"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Not Found",
@@ -1637,6 +1629,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
               "host": [
@@ -1654,15 +1655,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Internal Server Error",
@@ -2149,6 +2141,15 @@
             "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
           }
         ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
           "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
           "host": [
@@ -2169,16 +2170,7 @@
             }
           ]
         },
-        "description": "Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta en estado `PENDIENTE_VALIDACION` (**RF-09**). Cuando la decisión es `RECHAZADA`, el campo `motivo` es obligatorio. Genera registro auditable con actor, marca temporal UTC e ID de correlación (**RNF-06**) y publica `oferta.aprobada` u `oferta.rechazada` en RabbitMQ.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        "description": "Permite a un administrador institucional UTEQ (`rol = ADMIN`) aprobar o rechazar una oferta en estado `PENDIENTE_VALIDACION` (**RF-09**). Cuando la decisión es `RECHAZADA`, el campo `motivo` es obligatorio. Genera registro auditable con actor, marca temporal UTC e ID de correlación (**RNF-06**) y publica `oferta.aprobada` u `oferta.rechazada` en RabbitMQ."
       },
       "response": [
         {
@@ -2209,6 +2201,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
               "host": [
@@ -2227,15 +2228,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Created",
@@ -2259,7 +2251,7 @@
           "body": "{\n  \"id\": \"5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a08\",\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisadaPor\": \"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09\",\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\",\n  \"revisadaEn\": \"2026-12-03T16:00:00Z\"\n}"
         },
         {
-          "name": "400 Bad Request - Dictamen inválido (por ejemplo, rechazo sin `motivo` o correo institucional con formato incorrecto)",
+          "name": "400 Bad Request - Dictamen inválido (por ejemplo, rechazo sin `motivo` o valor de `decision` fuera del catálogo)",
           "originalRequest": {
             "auth": {
               "type": "bearer",
@@ -2286,6 +2278,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
               "host": [
@@ -2304,15 +2305,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Bad Request",
@@ -2352,6 +2344,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
               "host": [
@@ -2370,15 +2371,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Unauthorized",
@@ -2425,6 +2417,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
               "host": [
@@ -2443,15 +2444,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Forbidden",
@@ -2498,6 +2490,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
               "host": [
@@ -2516,15 +2517,6 @@
                   "value": "00000000-0000-4000-8000-000000000999"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Not Found",
@@ -2571,6 +2563,15 @@
                 "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
               "host": [
@@ -2589,15 +2590,6 @@
                   "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
                 }
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisorCorreo\": \"coordinacion.software@uteq.edu.ec\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "status": "Internal Server Error",
@@ -2619,6 +2611,16 @@
       ]
     }
   ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
     {
       "key": "baseUrl",
@@ -2627,7 +2629,7 @@
     },
     {
       "key": "token",
-      "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiMGQ0ZTZmOC0yYTNjLTRlNWYtOWE3Yi0xYzJkM2U0ZjVhMDYiLCJyb2xlIjoiRU1QUkVTQSJ9.firma-ejemplo-jwt-uteq",
+      "value": "<pegar-token>",
       "type": "string"
     }
   ]

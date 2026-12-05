@@ -786,7 +786,7 @@ paths:
       - ADMIN
       requestBody:
         required: true
-        description: Dictamen de aprobación o rechazo motivado emitido por la coordinación UTEQ.
+        description: Dictamen de aprobación o rechazo motivado emitido por la coordinación UTEQ. La identidad del revisor (`revisadaPor` y `revisorCorreo`) se obtiene directamente del token Bearer JWT en el servidor para evitar suplantación.
         content:
           application/json:
             schema:
@@ -794,7 +794,6 @@ paths:
             example:
               decision: APROBADA
               motivo: null
-              revisorCorreo: coordinacion.software@uteq.edu.ec
       responses:
         '201':
           description: Dictamen administrativo registrado y estado de la oferta actualizado.
@@ -819,7 +818,7 @@ paths:
                 revisorCorreo: coordinacion.software@uteq.edu.ec
                 revisadaEn: '2026-12-03T16:00:00Z'
         '400':
-          description: Dictamen inválido (por ejemplo, rechazo sin `motivo` o correo institucional con formato incorrecto).
+          description: Dictamen inválido (por ejemplo, rechazo sin `motivo` o valor de `decision` fuera del catálogo).
           headers:
             X-Correlation-ID:
               $ref: '#/components/headers/CorrelationId'
@@ -1233,9 +1232,9 @@ components:
     RevisionRequest:
       type: object
       additionalProperties: false
+      description: Cuerpo del dictamen administrativo. La identidad y correo del administrador revisor se derivan exclusivamente de los claims del Bearer JWT verificado.
       required:
       - decision
-      - revisorCorreo
       properties:
         decision:
           type: string
@@ -1251,11 +1250,6 @@ components:
           nullable: true
           description: Justificación obligatoria cuando `decision` es `RECHAZADA` (`RF-09`).
           example: La empresa no adjuntó su RUC vigente ni correo corporativo verificable.
-        revisorCorreo:
-          type: string
-          format: email
-          description: Correo institucional del administrador UTEQ responsable de la revisión.
-          example: coordinacion.software@uteq.edu.ec
     Revision:
       type: object
       additionalProperties: false
