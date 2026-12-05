@@ -1817,6 +1817,504 @@
     },
     {
       "name": "Revisiones",
+      "description": "Validación administrativa de vacantes por la coordinación UTEQ (RF-09).",
+      "item": [
+        {
+          "name": "Aprobar o rechazar una vacante pendiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "description": "RF-09. Solo rol ADMIN. El motivo es obligatorio cuando la decisión es RECHAZADA."
+          },
+          "response": [
+            {
+              "name": "201 Created - Oferta aprobada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a08\",\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisadaPor\": \"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09\",\n  \"revisadaEn\": \"2026-12-04T16:00:00Z\"\n}"
+            },
+            {
+              "name": "201 Created - Oferta rechazada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": \"La empresa no adjuntó su RUC vigente ni especificó el horario laboral.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"6f7a8b9c-0d1e-4f2a-9b3c-4d5e6f7a8b09\",\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": \"La empresa no adjuntó su RUC vigente ni especificó el horario laboral.\",\n  \"revisadaPor\": \"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09\",\n  \"revisadaEn\": \"2026-12-04T16:05:00Z\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Motivo omitido en rechazo",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene campos inválidos.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"correoContacto\",\n      \"mensaje\": \"Debe proporcionar una dirección de correo electrónico válida.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized - Token ausente o inválido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido para acceder al recurso.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 Forbidden - Solo rol ADMIN",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 403,\n  \"codigo\": \"PROHIBIDO\",\n  \"mensaje\": \"No posee permisos suficientes para ejecutar esta operación.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 Not Found - Oferta no encontrada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 404,\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"La oferta laboral solicitada no fue encontrada.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "409 Conflict - Oferta no está pendiente de validación",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 409,\n  \"codigo\": \"CONFLICTO\",\n  \"mensaje\": \"La transición solicitada no es válida para el estado actual de la oferta.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Internal Server Error - Error interno",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ]
         }
       ]
     }
