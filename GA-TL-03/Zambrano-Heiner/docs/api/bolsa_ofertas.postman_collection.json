@@ -409,6 +409,43 @@
               "cookie": [],
               "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (GET /api/v1/ofertas)', function () {",
+                  "    pm.expect([200, 400, 401, 403, 404, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Listado paginado incluye contenido y pagina', function () {",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.have.property('contenido').that.is.an('array');",
+                  "        pm.expect(data).to.have.property('pagina').that.is.an('object');",
+                  "        pm.expect(data.pagina).to.have.all.keys('page', 'size', 'totalElementos', 'totalPaginas');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
           ]
         },
         {
@@ -778,6 +815,1719 @@
               ],
               "cookie": [],
               "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (POST /api/v1/ofertas)', function () {",
+                  "    pm.expect([201, 400, 401, 403, 404, 409, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('Creación retorna cabecera Location y estado PENDIENTE_VALIDACION', function () {",
+                  "        pm.response.to.have.header('Location');",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.have.property('id');",
+                  "        pm.expect(data.estado).to.eql('PENDIENTE_VALIDACION');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar detalle de una vacante por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+                  "description": "Identificador UUID de la oferta laboral."
+                }
+              ]
+            },
+            "description": "RF-03. Roles autorizados: GRADUADO, EMPRESA, ADMIN."
+          },
+          "response": [
+            {
+              "name": "200 OK - Detalle de oferta aprobada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"empresaId\": \"b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06\",\n  \"titulo\": \"Desarrollador Backend Junior\",\n  \"descripcion\": \"Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Git\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 850.0,\n  \"vacantesDisponibles\": 2,\n  \"correoContacto\": \"talento.humano@techquevedo.ec\",\n  \"origen\": \"INTERNA\",\n  \"estado\": \"APROBADA\",\n  \"fechaCierre\": \"2027-01-15\",\n  \"fuente\": null,\n  \"enlaceOriginal\": null,\n  \"creadaEn\": \"2026-12-04T15:20:00Z\",\n  \"actualizadaEn\": \"2026-12-04T16:00:00Z\"\n}"
+            },
+            {
+              "name": "400 Bad Request - UUID inválido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "id-invalido"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene campos inválidos.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"correoContacto\",\n      \"mensaje\": \"Debe proporcionar una dirección de correo electrónico válida.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized - Token ausente o inválido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido para acceder al recurso.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 Forbidden - Permisos insuficientes",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 403,\n  \"codigo\": \"PROHIBIDO\",\n  \"mensaje\": \"No posee permisos suficientes para ejecutar esta operación.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 Not Found - Oferta no encontrada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 404,\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"La oferta laboral solicitada no fue encontrada.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Internal Server Error - Error interno",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (GET /api/v1/ofertas/:ofertaId)', function () {",
+                  "    pm.expect([200, 400, 401, 403, 404, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Detalle incluye id, titulo y estado válidos', function () {",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.include.all.keys('id', 'titulo', 'estado', 'modalidad', 'origen');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar una vacante propia",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Semi-Senior\",\n  \"descripcion\": \"Desarrollo de APIs REST y servicios gRPC en Python con PostgreSQL y Docker para empresa tecnológica en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Docker\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1050.0,\n  \"vacantesDisponibles\": 3,\n  \"correoContacto\": \"seleccion@techquevedo.ec\",\n  \"fechaCierre\": \"2027-02-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "description": "RF-07. Solo EMPRESA propietaria. Retorna la vacante a PENDIENTE_VALIDACION. Si está CERRADA responde 409."
+          },
+          "response": [
+            {
+              "name": "200 OK - Vacante actualizada en PENDIENTE_VALIDACION",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Desarrollador Backend Semi-Senior\",\n  \"descripcion\": \"Desarrollo de APIs REST y servicios gRPC en Python con PostgreSQL y Docker para empresa tecnológica en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Docker\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1050.0,\n  \"vacantesDisponibles\": 3,\n  \"correoContacto\": \"seleccion@techquevedo.ec\",\n  \"fechaCierre\": \"2027-02-15\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"empresaId\": \"b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06\",\n  \"titulo\": \"Desarrollador Backend Semi-Senior\",\n  \"descripcion\": \"Desarrollo de APIs REST y servicios gRPC en Python con PostgreSQL y Docker para empresa tecnológica en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Docker\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1050.0,\n  \"vacantesDisponibles\": 3,\n  \"correoContacto\": \"seleccion@techquevedo.ec\",\n  \"origen\": \"INTERNA\",\n  \"estado\": \"PENDIENTE_VALIDACION\",\n  \"fechaCierre\": \"2027-02-15\",\n  \"fuente\": null,\n  \"enlaceOriginal\": null,\n  \"creadaEn\": \"2026-12-04T15:20:00Z\",\n  \"actualizadaEn\": \"2026-12-04T17:10:00Z\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Campos inválidos",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene campos inválidos.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"correoContacto\",\n      \"mensaje\": \"Debe proporcionar una dirección de correo electrónico válida.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized - Token ausente o inválido",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido para acceder al recurso.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 Forbidden - No propietario o rol inválido",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 403,\n  \"codigo\": \"PROHIBIDO\",\n  \"mensaje\": \"No posee permisos suficientes para ejecutar esta operación.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 Not Found - Oferta no encontrada",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 404,\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"La oferta laboral solicitada no fue encontrada.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "409 Conflict - Oferta cerrada no modificable",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 409,\n  \"codigo\": \"CONFLICTO\",\n  \"mensaje\": \"La transición solicitada no es válida para el estado actual de la oferta.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Internal Server Error - Error interno",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (PUT /api/v1/ofertas/:ofertaId)', function () {",
+                  "    pm.expect([200, 400, 401, 403, 404, 409, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Actualización retorna oferta en PENDIENTE_VALIDACION', function () {",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.have.property('id');",
+                  "        pm.expect(data.estado).to.eql('PENDIENTE_VALIDACION');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cerrar una vacante (borrado lógico)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "description": "RF-07 y RF-09. Cambia el estado a CERRADA y registra oferta.cerrada en outbox_eventos. Idempotente (204)."
+          },
+          "response": [
+            {
+              "name": "204 No Content - Vacante cerrada",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            },
+            {
+              "name": "400 Bad Request - UUID inválido",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "id-invalido"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene campos inválidos.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"correoContacto\",\n      \"mensaje\": \"Debe proporcionar una dirección de correo electrónico válida.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized - Token ausente o inválido",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido para acceder al recurso.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 Forbidden - Permisos insuficientes",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 403,\n  \"codigo\": \"PROHIBIDO\",\n  \"mensaje\": \"No posee permisos suficientes para ejecutar esta operación.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 Not Found - Oferta no encontrada",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 404,\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"La oferta laboral solicitada no fue encontrada.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Internal Server Error - Error interno",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (DELETE /api/v1/ofertas/:ofertaId)', function () {",
+                  "    pm.expect([204, 400, 401, 403, 404, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 204) {",
+                  "    pm.test('Cierre lógico retorna 204 sin cuerpo', function () {",
+                  "        pm.expect(pm.response.text()).to.eql('');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revisiones",
+      "description": "Validación administrativa de vacantes por la coordinación UTEQ (RF-09).",
+      "item": [
+        {
+          "name": "Aprobar o rechazar una vacante pendiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId",
+                "revisiones"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "description": "RF-09. Solo rol ADMIN. El motivo es obligatorio cuando la decisión es RECHAZADA."
+          },
+          "response": [
+            {
+              "name": "201 Created - Oferta aprobada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"APROBADA\",\n  \"motivo\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a08\",\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"decision\": \"APROBADA\",\n  \"motivo\": null,\n  \"revisadaPor\": \"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09\",\n  \"revisadaEn\": \"2026-12-04T16:00:00Z\"\n}"
+            },
+            {
+              "name": "201 Created - Oferta rechazada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": \"La empresa no adjuntó su RUC vigente ni especificó el horario laboral.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"6f7a8b9c-0d1e-4f2a-9b3c-4d5e6f7a8b09\",\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": \"La empresa no adjuntó su RUC vigente ni especificó el horario laboral.\",\n  \"revisadaPor\": \"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09\",\n  \"revisadaEn\": \"2026-12-04T16:05:00Z\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Motivo omitido en rechazo",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"RECHAZADA\",\n  \"motivo\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene campos inválidos.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"correoContacto\",\n      \"mensaje\": \"Debe proporcionar una dirección de correo electrónico válida.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized - Token ausente o inválido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido para acceder al recurso.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 Forbidden - Solo rol ADMIN",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 403,\n  \"codigo\": \"PROHIBIDO\",\n  \"mensaje\": \"No posee permisos suficientes para ejecutar esta operación.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 Not Found - Oferta no encontrada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 404,\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"La oferta laboral solicitada no fue encontrada.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "409 Conflict - Oferta no está pendiente de validación",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 409,\n  \"codigo\": \"CONFLICTO\",\n  \"mensaje\": \"La transición solicitada no es válida para el estado actual de la oferta.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Internal Server Error - Error interno",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId/revisiones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas",
+                    ":ofertaId",
+                    "revisiones"
+                  ],
+                  "variable": [
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP permitido por contrato (POST /api/v1/ofertas/:ofertaId/revisiones)', function () {",
+                  "    pm.expect([201, 400, 401, 403, 404, 409, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    const cid = pm.response.headers.get('X-Correlation-ID');",
+                  "    pm.expect(cid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "});",
+                  "pm.test('Latencia dentro del umbral RNF-01 (<= 300 ms)', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(301);",
+                  "});",
+                  "if (pm.response.code >= 400) {",
+                  "    pm.test('Respuesta de error cumple esquema único ErrorResponse', function () {",
+                  "        const err = pm.response.json();",
+                  "        pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "        pm.expect(err.status).to.eql(pm.response.code);",
+                  "        pm.expect(err.codigo).to.match(/^[A-Z_]+$/);",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('Dictamen retorna decision y estado resultante', function () {",
+                  "        const data = pm.response.json();",
+                  "        pm.expect(data).to.include.all.keys('ofertaId', 'decision', 'revisadaPor', 'revisadaEn');",
+                  "        pm.expect(['APROBADA', 'RECHAZADA']).to.include(data.decision);",
+                  "    });",
+                  "}"
+                ]
+              }
             }
           ]
         }
