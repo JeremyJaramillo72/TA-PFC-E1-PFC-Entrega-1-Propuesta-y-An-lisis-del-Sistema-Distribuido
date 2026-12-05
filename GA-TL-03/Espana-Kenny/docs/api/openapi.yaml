@@ -80,6 +80,183 @@ components:
               mensaje:
                 type: string
 
+    Carrera:
+      type: string
+      description: Carreras de grado de la UTEQ
+      enum:
+        - INGENIERIA_SOFTWARE
+        - TELEMATICA
+        - AGROINDUSTRIA
+        - AGRONOMIA
+        - INGENIERIA_AMBIENTAL
+        - CONTABILIDAD_AUDITORIA
+        - ADMINISTRACION_EMPRESAS
+        - MERCADOTECNIA
+
+    EstadoPostulacion:
+      type: string
+      description: Estados del proceso de selección (RF-06)
+      enum: [ENVIADA, EN_REVISION, SELECCIONADA, RECHAZADA, CERRADA]
+
+    OfertaResumen:
+      type: object
+      description: Datos de la oferta copiados al postular, para no consultar servicio-ofertas en cada lectura
+      required: [id, titulo, empresa, ciudad, fechaCierre]
+      properties:
+        id:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        empresa:
+          type: string
+          description: Razón social de la empresa
+        ciudad:
+          type: string
+        fechaCierre:
+          type: string
+          format: date
+
+    GraduadoResumen:
+      type: object
+      required: [id, nombreCompleto, correo, carrera]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombreCompleto:
+          type: string
+        correo:
+          type: string
+          format: email
+        carrera:
+          $ref: '#/components/schemas/Carrera'
+
+    Postulacion:
+      type: object
+      required: [id, oferta, graduado, estado, cartaPresentacion, aspiracionSalarial, creadaEn, actualizadaEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        oferta:
+          $ref: '#/components/schemas/OfertaResumen'
+        graduado:
+          $ref: '#/components/schemas/GraduadoResumen'
+        estado:
+          $ref: '#/components/schemas/EstadoPostulacion'
+        cartaPresentacion:
+          type: string
+          nullable: true
+        aspiracionSalarial:
+          type: number
+          format: double
+          nullable: true
+          description: Sueldo mensual esperado en dólares
+        creadaEn:
+          type: string
+          format: date-time
+        actualizadaEn:
+          type: string
+          format: date-time
+
+    PostulacionCrear:
+      type: object
+      additionalProperties: false
+      required: [ofertaId]
+      properties:
+        ofertaId:
+          type: string
+          format: uuid
+        cartaPresentacion:
+          type: string
+          minLength: 20
+          maxLength: 2000
+        aspiracionSalarial:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 99999.99
+
+    PostulacionActualizarEstado:
+      type: object
+      additionalProperties: false
+      required: [estado]
+      properties:
+        estado:
+          type: string
+          enum: [EN_REVISION, SELECCIONADA, RECHAZADA]
+        comentario:
+          type: string
+          maxLength: 500
+
+    CambioEstado:
+      type: object
+      required: [estadoAnterior, estadoNuevo, comentario, cambiadoPor, cambiadoEn]
+      properties:
+        estadoAnterior:
+          allOf:
+            - $ref: '#/components/schemas/EstadoPostulacion'
+          nullable: true
+          description: Nulo en el primer registro, cuando se crea la postulación
+        estadoNuevo:
+          $ref: '#/components/schemas/EstadoPostulacion'
+        comentario:
+          type: string
+          nullable: true
+        cambiadoPor:
+          type: string
+          format: uuid
+          description: Cuenta que hizo el cambio
+        cambiadoEn:
+          type: string
+          format: date-time
+
+    HistorialPostulacion:
+      type: object
+      required: [postulacionId, cambios]
+      properties:
+        postulacionId:
+          type: string
+          format: uuid
+        cambios:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioEstado'
+
+    Pagina:
+      type: object
+      required: [page, size, totalElementos, totalPaginas]
+      properties:
+        page:
+          type: integer
+          format: int32
+          minimum: 1
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+        totalElementos:
+          type: integer
+          format: int64
+          minimum: 0
+        totalPaginas:
+          type: integer
+          format: int32
+          minimum: 0
+
+    PaginaPostulaciones:
+      type: object
+      required: [contenido, pagina]
+      properties:
+        contenido:
+          type: array
+          items:
+            $ref: '#/components/schemas/Postulacion'
+        pagina:
+          $ref: '#/components/schemas/Pagina'
+
   responses:
     BadRequest:
       description: El identificador o algún dato no tiene el formato esperado
