@@ -1,0 +1,1646 @@
+{
+  "info": {
+    "_postman_id": "0d3b2c6b-897d-54c0-a6f7-7a4a407d6c5c",
+    "name": "Bolsa de Empleos UTEQ - Postulaciones (GA-TL-03)",
+    "description": "Endpoints de servicio-postulaciones definidos en openapi.yaml. Las respuestas guardadas son ejemplos del contrato, no resultados de ejecución.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Postulaciones",
+      "item": [
+        {
+          "name": "Listar postulaciones con paginación y filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/postulaciones?page=1&size=20&sort=creadaEn,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postulaciones"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página, empieza en 1",
+                  "disabled": false
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Cantidad de elementos por página",
+                  "disabled": false
+                },
+                {
+                  "key": "sort",
+                  "value": "creadaEn,desc",
+                  "description": "Campo y dirección de orden",
+                  "disabled": false
+                },
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+                  "description": "Filtra las postulaciones de una oferta",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "ENVIADA",
+                  "description": "Filtra por estado actual",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "- **GRADUADO:** solo recibe sus propias postulaciones (RF-06).\n- **EMPRESA:** solo recibe postulaciones a sus ofertas (RF-08).\n- **ADMIN:** recibe todas.\n\nResponde **404** cuando `page` supera el total de páginas de un resultado que no está vacío.\nUna consulta sin resultados responde 200 con `contenido` vacío.\n"
+          },
+          "response": [
+            {
+              "name": "200 - Primera página con una postulación",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones?page=1&size=20&sort=creadaEn,desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página",
+                      "disabled": false
+                    },
+                    {
+                      "key": "sort",
+                      "value": "creadaEn,desc",
+                      "description": "Campo y dirección de orden",
+                      "disabled": false
+                    },
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+                      "description": "Filtra las postulaciones de una oferta",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "ENVIADA",
+                      "description": "Filtra por estado actual",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"contenido\": [\n    {\n      \"id\": \"c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07\",\n      \"oferta\": {\n        \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n        \"titulo\": \"Desarrollador Backend Junior\",\n        \"empresa\": \"Agroindustrial del Litoral S.A.\",\n        \"ciudad\": \"Quevedo\",\n        \"fechaCierre\": \"2027-01-15\"\n      },\n      \"graduado\": {\n        \"id\": \"7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01\",\n        \"nombreCompleto\": \"Andrea Torres Mendoza\",\n        \"correo\": \"graduado.demo@uteq.edu.ec\",\n        \"carrera\": \"INGENIERIA_SOFTWARE\"\n      },\n      \"estado\": \"ENVIADA\",\n      \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n      \"aspiracionSalarial\": 875.5,\n      \"creadaEn\": \"2026-12-04T15:30:00Z\",\n      \"actualizadaEn\": \"2026-12-04T15:30:00Z\"\n    }\n  ],\n  \"pagina\": {\n    \"page\": 1,\n    \"size\": 20,\n    \"totalElementos\": 1,\n    \"totalPaginas\": 1\n  }\n}"
+            },
+            {
+              "name": "400 - Tamaño de página mayor que 100",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones?page=1&size=500&sort=creadaEn,desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "500",
+                      "description": "Cantidad de elementos por página",
+                      "disabled": false
+                    },
+                    {
+                      "key": "sort",
+                      "value": "creadaEn,desc",
+                      "description": "Campo y dirección de orden",
+                      "disabled": false
+                    },
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+                      "description": "Filtra las postulaciones de una oferta",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "ENVIADA",
+                      "description": "Filtra por estado actual",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"size\",\n      \"mensaje\": \"Debe estar entre 1 y 100.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 - Token ausente o vencido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones?page=1&size=20&sort=creadaEn,desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página",
+                      "disabled": false
+                    },
+                    {
+                      "key": "sort",
+                      "value": "creadaEn,desc",
+                      "description": "Campo y dirección de orden",
+                      "disabled": false
+                    },
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+                      "description": "Filtra las postulaciones de una oferta",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "ENVIADA",
+                      "description": "Filtra por estado actual",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Debe iniciar sesión para continuar.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 - Página mayor que el total de páginas",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones?page=5&size=20&sort=creadaEn,desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "5",
+                      "description": "Número de página, empieza en 1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página",
+                      "disabled": false
+                    },
+                    {
+                      "key": "sort",
+                      "value": "creadaEn,desc",
+                      "description": "Campo y dirección de orden",
+                      "disabled": false
+                    },
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+                      "description": "Filtra las postulaciones de una oferta",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "ENVIADA",
+                      "description": "Filtra por estado actual",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 404,\n  \"codigo\": \"PAGINA_FUERA_DE_RANGO\",\n  \"mensaje\": \"La página 5 no existe; el resultado tiene 1 página.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"page\",\n      \"mensaje\": \"Debe estar entre 1 y 1.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "500 - Error inesperado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones?page=1&size=20&sort=creadaEn,desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página",
+                      "disabled": false
+                    },
+                    {
+                      "key": "sort",
+                      "value": "creadaEn,desc",
+                      "description": "Campo y dirección de orden",
+                      "disabled": false
+                    },
+                    {
+                      "key": "ofertaId",
+                      "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+                      "description": "Filtra las postulaciones de una oferta",
+                      "disabled": true
+                    },
+                    {
+                      "key": "estado",
+                      "value": "ENVIADA",
+                      "description": "Filtra por estado actual",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Postular a una oferta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                "description": "UUID generado por el cliente; se repite igual en cada reintento"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/postulaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postulaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo para el rol **GRADUADO** (RF-05). El `graduadoId` se toma del token, no del cuerpo.\n\nAntes de guardar se consulta por gRPC `PerfilService.VerificarElegibilidad` y\n`OfertaService.VerificarVacante` (plazo de 2 s).\n\n- **201:** postulación creada en estado `ENVIADA`.\n- **200:** reintento con la misma `Idempotency-Key` y el mismo cuerpo; se devuelve la postulación ya creada sin duplicarla (RNF-05).\n- **409:** el graduado ya postuló a esa oferta con otra clave, o la oferta no está disponible.\n- **503:** servicio-perfiles o servicio-ofertas no respondió a tiempo.\n"
+          },
+          "response": [
+            {
+              "name": "200 - Postulación recién creada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07\",\n  \"oferta\": {\n    \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n    \"titulo\": \"Desarrollador Backend Junior\",\n    \"empresa\": \"Agroindustrial del Litoral S.A.\",\n    \"ciudad\": \"Quevedo\",\n    \"fechaCierre\": \"2027-01-15\"\n  },\n  \"graduado\": {\n    \"id\": \"7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01\",\n    \"nombreCompleto\": \"Andrea Torres Mendoza\",\n    \"correo\": \"graduado.demo@uteq.edu.ec\",\n    \"carrera\": \"INGENIERIA_SOFTWARE\"\n  },\n  \"estado\": \"ENVIADA\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5,\n  \"creadaEn\": \"2026-12-04T15:30:00Z\",\n  \"actualizadaEn\": \"2026-12-04T15:30:00Z\"\n}"
+            },
+            {
+              "name": "201 - Postulación recién creada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07\",\n  \"oferta\": {\n    \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n    \"titulo\": \"Desarrollador Backend Junior\",\n    \"empresa\": \"Agroindustrial del Litoral S.A.\",\n    \"ciudad\": \"Quevedo\",\n    \"fechaCierre\": \"2027-01-15\"\n  },\n  \"graduado\": {\n    \"id\": \"7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01\",\n    \"nombreCompleto\": \"Andrea Torres Mendoza\",\n    \"correo\": \"graduado.demo@uteq.edu.ec\",\n    \"carrera\": \"INGENIERIA_SOFTWARE\"\n  },\n  \"estado\": \"ENVIADA\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5,\n  \"creadaEn\": \"2026-12-04T15:30:00Z\",\n  \"actualizadaEn\": \"2026-12-04T15:30:00Z\"\n}"
+            },
+            {
+              "name": "400 - Falta ofertaId y la carta es muy corta",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cartaPresentacion\": \"Me interesa.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"ofertaId\",\n      \"mensaje\": \"El campo es obligatorio.\"\n    },\n    {\n      \"campo\": \"cartaPresentacion\",\n      \"mensaje\": \"Debe tener entre 20 y 2000 caracteres.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 - Token ausente o vencido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Debe iniciar sesión para continuar.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 - Graduado no habilitado en el padrón",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 403,\n  \"codigo\": \"GRADUADO_NO_ELEGIBLE\",\n  \"mensaje\": \"El graduado no está habilitado para postular.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 - Oferta inexistente",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ofertaId\": \"0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 404,\n  \"codigo\": \"OFERTA_NO_ENCONTRADA\",\n  \"mensaje\": \"No existe una oferta con el identificador indicado.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"ofertaId\",\n      \"mensaje\": \"No encontrado.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "409 - El graduado ya postuló a esta oferta",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 409,\n  \"codigo\": \"POSTULACION_DUPLICADA\",\n  \"mensaje\": \"Ya existe una postulación del graduado a esta oferta.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "409 - La oferta está cerrada o venció",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 409,\n  \"codigo\": \"OFERTA_NO_DISPONIBLE\",\n  \"mensaje\": \"La oferta ya no recibe postulaciones.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 - Error inesperado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "503 - servicio-perfiles no respondió en 2 s",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+                    "description": "UUID generado por el cliente; se repite igual en cada reintento"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ofertaId\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 503,\n  \"codigo\": \"SERVICIO_NO_DISPONIBLE\",\n  \"mensaje\": \"No se pudo verificar la postulación en este momento. Intente en unos segundos.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Consultar una postulación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postulaciones",
+                ":postulacionId"
+              ],
+              "variable": [
+                {
+                  "key": "postulacionId",
+                  "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                  "description": "Identificador de la postulación"
+                }
+              ]
+            },
+            "description": "El GRADUADO solo consulta las suyas y la EMPRESA solo las de sus ofertas (RF-06, RF-08).\nUna postulación ajena responde 404 para no revelar que existe.\n"
+          },
+          "response": [
+            {
+              "name": "200 - Postulación que la empresa está revisando",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07\",\n  \"oferta\": {\n    \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n    \"titulo\": \"Desarrollador Backend Junior\",\n    \"empresa\": \"Agroindustrial del Litoral S.A.\",\n    \"ciudad\": \"Quevedo\",\n    \"fechaCierre\": \"2027-01-15\"\n  },\n  \"graduado\": {\n    \"id\": \"7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01\",\n    \"nombreCompleto\": \"Andrea Torres Mendoza\",\n    \"correo\": \"graduado.demo@uteq.edu.ec\",\n    \"carrera\": \"INGENIERIA_SOFTWARE\"\n  },\n  \"estado\": \"EN_REVISION\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5,\n  \"creadaEn\": \"2026-12-04T15:30:00Z\",\n  \"actualizadaEn\": \"2026-12-05T14:00:00Z\"\n}"
+            },
+            {
+              "name": "400 - Identificador que no es UUID",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "abc123",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos.\",\n  \"path\": \"/api/v1/postulaciones/abc123\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"postulacionId\",\n      \"mensaje\": \"Debe ser un UUID válido.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 - Token ausente o vencido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Debe iniciar sesión para continuar.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 - Postulación inexistente",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 404,\n  \"codigo\": \"POSTULACION_NO_ENCONTRADA\",\n  \"mensaje\": \"No existe una postulación con el identificador indicado.\",\n  \"path\": \"/api/v1/postulaciones/9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 - Error inesperado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cambiar el estado de una postulación",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postulaciones",
+                ":postulacionId"
+              ],
+              "variable": [
+                {
+                  "key": "postulacionId",
+                  "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                  "description": "Identificador de la postulación"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_REVISION\",\n  \"comentario\": \"Perfil compatible; se agenda entrevista técnica.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo la **EMPRESA** dueña de la oferta (RF-08). Cada cambio queda en el historial con fecha UTC (RF-06).\n\nTransiciones permitidas:\n- `ENVIADA` → `EN_REVISION` o `RECHAZADA`\n- `EN_REVISION` → `SELECCIONADA` o `RECHAZADA`\n\nCualquier otra transición, o un cambio sobre una oferta `CERRADA`, responde 409.\n"
+          },
+          "response": [
+            {
+              "name": "200 - Postulación que la empresa está revisando",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"EN_REVISION\",\n  \"comentario\": \"Perfil compatible; se agenda entrevista técnica.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07\",\n  \"oferta\": {\n    \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n    \"titulo\": \"Desarrollador Backend Junior\",\n    \"empresa\": \"Agroindustrial del Litoral S.A.\",\n    \"ciudad\": \"Quevedo\",\n    \"fechaCierre\": \"2027-01-15\"\n  },\n  \"graduado\": {\n    \"id\": \"7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01\",\n    \"nombreCompleto\": \"Andrea Torres Mendoza\",\n    \"correo\": \"graduado.demo@uteq.edu.ec\",\n    \"carrera\": \"INGENIERIA_SOFTWARE\"\n  },\n  \"estado\": \"EN_REVISION\",\n  \"cartaPresentacion\": \"Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.\",\n  \"aspiracionSalarial\": 875.5,\n  \"creadaEn\": \"2026-12-04T15:30:00Z\",\n  \"actualizadaEn\": \"2026-12-05T14:00:00Z\"\n}"
+            },
+            {
+              "name": "400 - Estado que la empresa no puede asignar",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"CERRADA\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos.\",\n  \"path\": \"/api/v1/postulaciones/c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"estado\",\n      \"mensaje\": \"Debe ser EN_REVISION, SELECCIONADA o RECHAZADA.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 - Token ausente o vencido",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"EN_REVISION\",\n  \"comentario\": \"Perfil compatible; se agenda entrevista técnica.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Debe iniciar sesión para continuar.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 - La oferta es de otra empresa",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"EN_REVISION\",\n  \"comentario\": \"Perfil compatible; se agenda entrevista técnica.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 403,\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"Solo la empresa dueña de la oferta puede modificar sus postulaciones.\",\n  \"path\": \"/api/v1/postulaciones/c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 - Postulación inexistente",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"EN_REVISION\",\n  \"comentario\": \"Perfil compatible; se agenda entrevista técnica.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 404,\n  \"codigo\": \"POSTULACION_NO_ENCONTRADA\",\n  \"mensaje\": \"No existe una postulación con el identificador indicado.\",\n  \"path\": \"/api/v1/postulaciones/9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "409 - De SELECCIONADA no se puede volver a EN_REVISION",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"EN_REVISION\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 409,\n  \"codigo\": \"TRANSICION_NO_PERMITIDA\",\n  \"mensaje\": \"No se puede pasar de SELECCIONADA a EN_REVISION.\",\n  \"path\": \"/api/v1/postulaciones/c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 - Error inesperado",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"EN_REVISION\",\n  \"comentario\": \"Perfil compatible; se agenda entrevista técnica.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Consultar el historial de estados de una postulación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/postulaciones/:postulacionId/historial",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postulaciones",
+                ":postulacionId",
+                "historial"
+              ],
+              "variable": [
+                {
+                  "key": "postulacionId",
+                  "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                  "description": "Identificador de la postulación"
+                }
+              ]
+            },
+            "description": "Devuelve las transiciones en orden cronológico, con estado anterior, estado nuevo y fecha UTC (RF-06).\nAplican las mismas reglas de visibilidad que en la consulta de la postulación.\n"
+          },
+          "response": [
+            {
+              "name": "200 - Postulación enviada y luego puesta en revisión",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId/historial",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId",
+                    "historial"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"postulacionId\": \"c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07\",\n  \"cambios\": [\n    {\n      \"estadoNuevo\": \"ENVIADA\",\n      \"comentario\": null,\n      \"cambiadoPor\": \"7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01\",\n      \"cambiadoEn\": \"2026-12-04T15:30:00Z\"\n    },\n    {\n      \"estadoAnterior\": \"ENVIADA\",\n      \"estadoNuevo\": \"EN_REVISION\",\n      \"comentario\": \"Perfil compatible; se agenda entrevista técnica.\",\n      \"cambiadoPor\": \"b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06\",\n      \"cambiadoEn\": \"2026-12-05T14:00:00Z\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 - Identificador que no es UUID",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId/historial",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId",
+                    "historial"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "abc123",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos.\",\n  \"path\": \"/api/v1/postulaciones/abc123\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"postulacionId\",\n      \"mensaje\": \"Debe ser un UUID válido.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 - Token ausente o vencido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId/historial",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId",
+                    "historial"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Debe iniciar sesión para continuar.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 - Postulación inexistente",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId/historial",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId",
+                    "historial"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 404,\n  \"codigo\": \"POSTULACION_NO_ENCONTRADA\",\n  \"mensaje\": \"No existe una postulación con el identificador indicado.\",\n  \"path\": \"/api/v1/postulaciones/9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 - Error inesperado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/postulaciones/:postulacionId/historial",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "postulaciones",
+                    ":postulacionId",
+                    "historial"
+                  ],
+                  "variable": [
+                    {
+                      "key": "postulacionId",
+                      "value": "c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07",
+                      "description": "Identificador de la postulación"
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-04T15:40:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"path\": \"/api/v1/postulaciones\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
