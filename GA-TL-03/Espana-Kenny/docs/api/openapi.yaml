@@ -1,0 +1,163 @@
+openapi: 3.0.3
+
+info:
+  title: Bolsa de Empleos para Graduados UTEQ - API de Postulaciones
+  version: 1.0.0
+  description: |
+    Contrato REST de **servicio-postulaciones**, el microservicio que atiende el proceso central
+    del negocio: un graduado de la UTEQ se postula a una vacante y la empresa revisa a sus postulantes.
+
+    **Convenciones**
+    - Todas las rutas cuelgan de `/api/v1` y pasan por Kong API Gateway (puerto 8000).
+    - Autenticación con `Authorization: Bearer <JWT RS256>` emitido por servicio-identidad (15 min de vigencia).
+    - El rol del token (`GRADUADO`, `EMPRESA`, `ADMIN`) decide qué postulaciones puede ver o modificar cada usuario.
+    - Paginación con `page` (desde 1), `size` (1 a 100) y `sort` (`campo,asc|desc`).
+    - Todos los errores responden con el mismo esquema `ErrorResponse`.
+    - Fechas en UTC con formato ISO 8601 e identificadores UUID.
+  contact:
+    name: Kenny Isaías España Vera - Equipo EJPZ (ISR-701)
+    url: https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Kong API Gateway en el entorno local (docker compose)
+
+tags:
+  - name: Postulaciones
+    description: Registro y seguimiento de postulaciones (RF-05, RF-06, RF-08)
+
+security:
+  - bearerAuth: []
+
+paths: {}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT RS256 emitido por servicio-identidad y verificado en Kong API Gateway
+
+  schemas:
+    ErrorResponse:
+      type: object
+      description: Formato único de error para todos los endpoints
+      additionalProperties: false
+      required: [timestamp, status, codigo, mensaje, path, correlationId, detalles]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          format: int32
+          minimum: 400
+          maximum: 599
+        codigo:
+          type: string
+          pattern: '^[A-Z_]+$'
+          description: Código estable para que el cliente decida qué hacer
+        mensaje:
+          type: string
+          description: Explicación para mostrar al usuario
+        path:
+          type: string
+        correlationId:
+          type: string
+          format: uuid
+          description: Identificador de la solicitud para buscarla en los registros (RNF-06)
+        detalles:
+          type: array
+          description: Campos con error; vacío si el error no es de validación
+          items:
+            type: object
+            additionalProperties: false
+            required: [campo, mensaje]
+            properties:
+              campo:
+                type: string
+              mensaje:
+                type: string
+
+  responses:
+    BadRequest:
+      description: El identificador o algún dato no tiene el formato esperado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            idMalFormado:
+              $ref: '#/components/examples/ErrorIdMalFormado'
+    Unauthorized:
+      description: Falta el token o venció
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            tokenInvalido:
+              $ref: '#/components/examples/ErrorNoAutenticado'
+    NotFound:
+      description: La postulación no existe o no es visible para el usuario
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            postulacionInexistente:
+              $ref: '#/components/examples/ErrorPostulacionInexistente'
+    InternalError:
+      description: Error inesperado del servicio
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            errorInterno:
+              $ref: '#/components/examples/ErrorInterno'
+
+  examples:
+    ErrorIdMalFormado:
+      summary: Identificador que no es UUID
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 400
+        codigo: SOLICITUD_INVALIDA
+        mensaje: La solicitud contiene datos inválidos.
+        path: /api/v1/postulaciones/abc123
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles:
+          - campo: postulacionId
+            mensaje: Debe ser un UUID válido.
+    ErrorNoAutenticado:
+      summary: Token ausente o vencido
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 401
+        codigo: NO_AUTENTICADO
+        mensaje: Debe iniciar sesión para continuar.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles: []
+    ErrorPostulacionInexistente:
+      summary: Postulación inexistente
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 404
+        codigo: POSTULACION_NO_ENCONTRADA
+        mensaje: No existe una postulación con el identificador indicado.
+        path: /api/v1/postulaciones/9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles: []
+    ErrorInterno:
+      summary: Error inesperado
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 500
+        codigo: ERROR_INTERNO
+        mensaje: Ocurrió un error inesperado. Intente nuevamente más tarde.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles: []
