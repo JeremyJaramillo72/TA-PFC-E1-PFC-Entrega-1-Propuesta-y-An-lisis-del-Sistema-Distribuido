@@ -43,22 +43,31 @@ Las transcripciones fieles con marcas de tiempo, los enlaces públicos verificad
 
 ## Estructura del repositorio
 ```text
+├── api/
+│   └── openapi.yaml        # Contrato REST único publicado por el API Gateway (OpenAPI 3.0.3)
 ├── proto/                  # Contratos de interfaz Protocol Buffers (.proto)
-├── src/                    # Código fuente de los microservicios del esqueleto
+├── gateway/                # Kong Gateway OSS 3.7 en modo declarativo (rutas, JWT y límites)
+├── src/
+│   ├── generated/          # Stubs gRPC generados desde proto/bolsa_uteq.proto
+│   └── servicio_*/         # Un directorio y un Dockerfile por microservicio
 ├── docs/
 │   ├── adr/                # Registros de decisiones de arquitectura (ADR)
 │   ├── diagramas/          # Diagramas editables (.drawio)
+│   ├── eventos/            # Esquemas JSON de los eventos publicados en RabbitMQ
 │   ├── figuras/            # Exportaciones gráficas para el informe
 │   ├── main.tex            # Documento LaTeX principal
 │   ├── referencias.bib     # Bibliografía en formato IEEE
 │   └── main.pdf            # Informe técnico compilado
-├── scripts/                # Utilidades (regeneración de stubs gRPC)
-├── tests/                  # Pruebas de contrato e integración gRPC
+├── scripts/                # Utilidades (stubs gRPC, auditoría de contratos y prueba del Gateway)
+├── tests/                  # Pruebas unitarias, de contrato e integración
 ├── evidencias/             # Actas/encuestas, fotografías de diseño y capturas
 │   └── levantamiento/      # Transcripciones, enlaces a grabaciones y trazabilidad (Evidencia 1)
+├── GA-TL-03/               # Entregas individuales del taller GA-TL-03
+├── docker-compose.yml      # Orquestación de la prueba de concepto (E2)
+├── .env.example            # Plantilla de variables de entorno (se copia como .env)
 ├── requirements.txt        # Dependencias de Python
 ├── BITACORA.md             # Registro cronológico de sesiones del equipo
-└── README.md               # Guía general y de compilación
+└── README.md               # Guía general, de ejecución y de compilación
 ```
 
 ## Ejecución del esqueleto gRPC (E1)
@@ -123,6 +132,46 @@ Para apuntar a `servicio-perfiles` en otro equipo de la red, definir `PERFILES_A
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Ejecución de la prueba de concepto con Docker Compose (E2)
+La prueba de concepto levanta los contenedores de la plataforma en una sola red de Docker. Todo el tráfico
+externo entra por **Kong API Gateway** en `http://localhost:8000`, que valida el JWT `RS256` antes de
+reenviar la petición al microservicio (ver `docs/adr/ADR-005-estrategia-contenerizacion.md` y
+`docs/adr/ADR-006-api-gateway-y-seguridad-jwt.md`).
+
+### Requisitos
+| Herramienta | Versión probada | Uso |
+| :--- | :--- | :--- |
+| Docker Desktop (Windows/macOS) o Docker Engine (Linux) | 29.x con Compose v2 | Construir y ejecutar los contenedores |
+| Git | 2.40 o superior | Clonar el repositorio |
+| PowerShell 5.1+ o una terminal con `curl` | — | Probar los endpoints a través del Gateway |
+
+- **Recursos mínimos asignados a Docker:** 2 CPU y 3 GB de RAM.
+- **Puertos libres en el equipo:** `8000` (Kong), `5672` y `15672` (RabbitMQ). Las bases de datos y los
+  microservicios no publican puertos: solo son accesibles dentro de las redes internas de Docker.
+
+### 1. Configurar las variables de entorno
+`docker compose` lee las credenciales desde un archivo `.env` en la raíz. Ese archivo está en `.gitignore`
+y **nunca se versiona**; se crea copiando la plantilla:
+
+- PowerShell: `Copy-Item .env.example .env`
+- Bash: `cp .env.example .env`
+
+Con `APP_ENV=development` los valores `CHANGE_ME_*` de la plantilla sirven para una ejecución local. En
+cualquier otro entorno el servicio se niega a arrancar si conserva alguno, por lo que deben reemplazarse por
+claves propias. Variables principales:
+
+| Variable | Propósito |
+| :--- | :--- |
+| `APP_ENV` | `development` habilita las cuentas de demostración y acepta los valores de ejemplo |
+| `KONG_HTTP_PORT` | Puerto público del API Gateway (por defecto `8000`) |
+| `JWT_ISSUER`, `JWT_AUDIENCE` | Emisor y audiencia que Kong y los servicios exigen en cada token |
+| `*_DB_NAME`, `*_DB_USER`, `*_DB_PASSWORD` | Credenciales de la base exclusiva de cada microservicio (ADR-003) |
+| `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS` | Credenciales del bróker de eventos `bolsa.eventos` |
+| `DEMO_GRAD_EMAIL`, `DEMO_GRAD_INITIAL_SECRET` | Cuenta ficticia de graduado que se crea solo en desarrollo |
+
+> El par de claves RSA para firmar los JWT lo genera `servicio-identidad` al arrancar, dentro de un volumen
+> de Docker. Kong y los demás servicios solo montan la clave **pública** en modo lectura.
 
 ## Compilación del informe técnico (LaTeX)
 - **Compilador y procesador bibliográfico:** `pdflatex` (TeX Live 2023+ o MiKTeX) y `biber` (para `biblatex` con estilo `ieee`).
