@@ -198,7 +198,7 @@ A continuación se definen los 10 requisitos funcionales prioritarios en formato
     \item \textbf{RF-03 (Búsqueda y filtrado de vacantes):} Como graduado, quiero buscar ofertas filtrando por carrera, modalidad, ubicación, rango salarial y origen (\texttt{INTERNA} o \texttt{EXTERNA}) para encontrar oportunidades relevantes con rapidez. \textit{Criterio de aceptación:} la consulta paginada retorna \texttt{HTTP 200} incluyendo únicamente ofertas con \texttt{estado=APROBADA} y \texttt{fecha\_cierre} vigente que satisfacen la conjunción (\texttt{AND}) de todos los filtros enviados, y excluye el 100\,\% de vacantes en estado \texttt{PENDIENTE\_VALIDACION}, \texttt{RECHAZADA} o \texttt{CERRADA}.
     \item \textbf{RF-04 (Gestión de favoritos):} Como graduado, quiero guardar vacantes en una lista de favoritos para revisarlas y postular posteriormente. \textit{Criterio de aceptación:} agregar una vacante aprobada retorna \texttt{HTTP 201} (o \texttt{200} idempotente sin duplicar filas si ya estaba marcada), eliminarla retorna \texttt{HTTP 204}, y al cerrar e iniciar una nueva sesión autenticada la consulta devuelve exactamente el mismo conjunto de identificadores asociados a ese graduado.
     \item \textbf{RF-05 (Postulación a vacantes internas):} Como graduado habilitado, quiero postular a una vacante interna verificada con un solo clic para participar en el proceso de selección. \textit{Criterio de aceptación:} si \texttt{VerificarElegibilidad} retorna \texttt{elegible=true} y \texttt{OfertaService.VerificarVacante} confirma \texttt{disponible=true} (\texttt{APROBADA}, interna y vigente), el sistema crea un único registro con estado inicial \texttt{ENVIADA} y retorna \texttt{HTTP 201} con su \texttt{postulacion\_id}; cualquier envío repetido del mismo par \texttt{(graduado\_id, oferta\_id)} se rechaza con \texttt{HTTP 409} (\texttt{DUPLICADA}) y \texttt{0} filas adicionales en base de datos.
-    \item \textbf{RF-06 (Seguimiento de postulaciones):} Como graduado, quiero consultar el historial y estado actual de mis postulaciones (\texttt{ENVIADA}, \texttt{EN\_REVISION}, \texttt{SELECCIONADA}, \texttt{RECHAZADA} o \texttt{CERRADA}) para conocer mi avance. \textit{Criterio de aceptación:} la consulta devuelve \texttt{HTTP 200} solo con las postulaciones del graduado autenticado, ordenadas cronológicamente, donde cada transición válida persiste el estado anterior, estado nuevo y marca de tiempo ISO~8601 UTC; transiciones sobre ofertas ya \texttt{CERRADA} se rechazan con \texttt{HTTP 409}.
+    \item \textbf{RF-06 (Seguimiento de postulaciones):} Como graduado, quiero consultar el historial y estado actual de mis postulaciones (\texttt{ENVIADA}, \texttt{EN\_REVISION}, \texttt{SELECCIONADA} o \texttt{CERRADA}) para conocer mi avance. \textit{Criterio de aceptación:} la consulta devuelve \texttt{HTTP 200} solo con las postulaciones del graduado autenticado, ordenadas cronológicamente, donde cada transición válida persiste el estado anterior, estado nuevo y marca de tiempo ISO~8601 UTC; transiciones sobre ofertas ya \texttt{CERRADA} se rechazan con \texttt{HTTP 409}.
     \item \textbf{RF-07 (Publicación y cierre de vacantes por empresas):} Como empresa colaboradora, quiero registrar mi organización, publicar ofertas estructuradas con requisitos y fecha límite, y cerrarlas al cubrir la plaza para captar graduados UTEQ. \textit{Criterio de aceptación:} toda oferta creada con \texttt{fecha\_cierre} futura retorna \texttt{HTTP 201} en estado \texttt{PENDIENTE\_VALIDACION} y permanece invisible en el catálogo público (\texttt{RF-03}) mientras no cambie a \texttt{APROBADA}; al cerrarla su empresa propietaria, pasa a \texttt{CERRADA} e impide nuevas postulaciones (\texttt{disponible=false}).
     \item \textbf{RF-08 (Revisión de postulantes):} Como empresa colaboradora, quiero visualizar los perfiles y hojas de vida de los graduados postulados a mis vacantes y actualizar su estado de selección. \textit{Criterio de aceptación:} consultar o actualizar postulantes de una oferta propia retorna \texttt{HTTP 200} con acceso al CV PDF del postulante y registra la transición en UTC; cualquier intento de consultar o modificar postulantes de una oferta perteneciente a otra empresa es denegado con \texttt{HTTP 403}.
     \item \textbf{RF-09 (Validación administrativa, control de cuentas y reportes):} Como administrador UTEQ, quiero aprobar o rechazar ofertas pendientes, desactivar cuentas no autorizadas y emitir reportes de empleabilidad por carrera para garantizar la calidad de la bolsa. \textit{Criterio de aceptación:} aprobar cambia la oferta a \texttt{APROBADA} (\texttt{HTTP 200}), rechazar sin motivo no vacío falla con \texttt{HTTP 400}, usuarios sin rol \texttt{ADMIN} reciben \texttt{HTTP 403}, y el 100\,\% de estas acciones genera un evento de auditoría inmutable con \texttt{actor\_id}, operación, marca UTC y \texttt{X-Correlation-ID}.
@@ -731,36 +731,106 @@ Notificaciones & Servicio de Correo (SMTP) & SMTP / TLS & Asíncrono & Envío di
 \end{tabularx}
 \end{table}
 
+\section{Resiliencia y tolerancia a fallos en llamadas síncronas críticas}
+
+Para evitar fallos en cascada cuando un microservicio interno o un recurso externo experimenta latencia elevada o indisponibilidad temporal, la arquitectura de Entrega~2 parametriza de forma uniforme los tiempos límite (\textit{timeouts}/\textit{deadlines}), reintentos con retroceso exponencial y disyuntores (\textit{circuit breakers}) definidos en \path{.env.example}, \path{gateway/kong.yml} y \texttt{ADR-004}/\texttt{ADR-006} \cite{zheng2026tolerance,yu2025fault}. La Tabla~\ref{tab:resiliencia-e2} resume los parámetros operativos y el comportamiento de degradación controlada visible para el usuario.
+
+\begin{table}[htbp]
+\centering
+\caption{Política parametrizada de resiliencia, límites y degradación controlada (Entrega~2).}
+\label{tab:resiliencia-e2}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}p{3.15cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{3.50cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Canal / Operación} & \textbf{Timeout / Deadline} & \textbf{Reintentos / Backoff} & \textbf{Disyuntor / Límite} & \textbf{Degradación y respuesta controlada} \\
+\midrule
+Borde Kong $\rightarrow$ servicios de lectura/identidad & \texttt{connect: 2000 ms}; \texttt{read/write: 3000 ms} & \texttt{retries: 0} en proxy Kong (evita duplicar efectos) & \texttt{RATE\_LIMIT\_\allowbreak AUTH\_PER\_MIN = 100}; \texttt{LOGIN = 10} (Redis) & Formato uniforme \texttt{ErrorResponse} vía \texttt{bolsa-error-\allowbreak formatter}: \texttt{429} con \texttt{Retry-After: 30}, \texttt{502}/\texttt{503}/\texttt{504} sin exponer trazas. \\
+\addlinespace
+Borde Kong $\rightarrow$ \texttt{servicio-\allowbreak postulaciones} & \texttt{connect: 2000 ms}; \texttt{read: 5000 ms}; \texttt{write: 3000 ms} & \texttt{retries: 0} en Kong; idempotencia vía \texttt{Idempotency-\allowbreak Key} & \texttt{fault\_tolerant: true} en Redis de límites & Si Redis cae, Kong mantiene el servicio; si el backend tarda $> 5\text{ s}$, retorna \texttt{HTTP 504} conservando \texttt{X-Correlation-ID}. \\
+\addlinespace
+gRPC \texttt{PerfilService.\allowbreak Verificar\allowbreak Elegibilidad} (\texttt{50051}) & \texttt{GRPC\_DEADLINE\_SECONDS\allowbreak\ = 2.0} & \texttt{GRPC\_MAX\_\allowbreak RETRIES = 2}; \textit{backoff} inicial \texttt{200 ms} ($\times 2$) & \texttt{CB\_FAILURE\_THRESHOLD\allowbreak\ = 5}; \texttt{CB\_RECOVERY\_TIMEOUT\_SEC\allowbreak\ = 30} & Tras 5 fallos consecutivos abre el disyuntor \texttt{30 s} y degrada a \texttt{HTTP 503} (\texttt{Retry-After: 30}) sin aprobar no elegibles. \\
+\addlinespace
+gRPC \texttt{OfertaService.\allowbreak Verificar\allowbreak Vacante} (\texttt{50052}) & \texttt{GRPC\_DEADLINE\_SECONDS\allowbreak\ = 2.0} & \texttt{GRPC\_MAX\_\allowbreak RETRIES = 2}; \textit{backoff} inicial \texttt{200 ms} ($\times 2$) & \texttt{CB\_FAILURE\_THRESHOLD\allowbreak\ = 5}; \texttt{CB\_RECOVERY\_TIMEOUT\_SEC\allowbreak\ = 30} & Evita postular a vacantes cerradas o expiradas; ante circuito abierto responde \texttt{HTTP 503} sin saturar \texttt{servicio-\allowbreak ofertas}. \\
+\addlinespace
+RabbitMQ \path{bolsa.eventos} y consumidores \texttt{AMQP} & Entrega asíncrona desacoplada (\textit{Outbox}) & \texttt{RABBITMQ\_DLQ\_\allowbreak MAX\_RETRIES = 5} con reintento diferido & \textit{Dead-Letter Exchange} \texttt{bolsa.eventos.\allowbreak dlx} + tabla \texttt{eventos\_\allowbreak procesados} & Fallos en SMTP o \texttt{servicio-\allowbreak reportes} no bloquean la API; tras 5 fallos el mensaje pasa a \texttt{DLQ} para reproceso auditable. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Matriz de trazabilidad integral (Entrega 2)}
+
+Con el fin de garantizar la coherencia bidireccional entre los requisitos funcionales (\texttt{RF-01}--\texttt{RF-10}), los siete microservicios definidos en \texttt{ADR-003}, los contratos REST (\path{api/openapi.yaml}), gRPC (\path{proto/bolsa_uteq.proto}), los eventos de dominio (\path{docs/eventos/}) y las pruebas automatizadas en \path{tests/}, la Tabla~\ref{tab:trazabilidad-e2} consolida la matriz de trazabilidad de la Entrega~2.
+
+\begin{table}[htbp]
+\centering
+\caption{Matriz de trazabilidad integral RF $\leftrightarrow$ Microservicio $\leftrightarrow$ Contratos $\leftrightarrow$ Verificación QA.}
+\label{tab:trazabilidad-e2}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.95cm} >{\raggedright\arraybackslash}p{2.45cm} >{\raggedright\arraybackslash}p{4.30cm} >{\raggedright\arraybackslash}p{2.75cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{RF} & \textbf{Microservicio(s)} & \textbf{Contrato REST / gRPC} & \textbf{Evento AMQP} & \textbf{Verificación QA} \\
+\midrule
+\textbf{RF-01} & \texttt{servicio-\allowbreak identidad}, \texttt{servicio-\allowbreak perfiles} & \texttt{POST /auth/registro}, \texttt{POST /auth/login}, \texttt{GET/PUT /perfiles/yo}, \texttt{PUT /perfiles/yo/cv} & \path{auditoria.registrada} & \texttt{test\_identidad\_\allowbreak unitarias.py}, \texttt{test\_contrato\_\allowbreak openapi.py} \\
+\addlinespace
+\textbf{RF-02} & \texttt{servicio-\allowbreak perfiles}, \texttt{servicio-\allowbreak postulaciones} & gRPC \texttt{PerfilService.\allowbreak Verificar\allowbreak Elegibilidad} (\texttt{50051}) & --- (síncrono estricto) & \texttt{test\_contratos\_\allowbreak grpc.py}, \texttt{test\_coherencia\_\allowbreak arquitectura\_e2.py} \\
+\addlinespace
+\textbf{RF-03} & \texttt{servicio-\allowbreak ofertas} & \texttt{GET /ofertas}, \texttt{GET /ofertas/\allowbreak\{ofertaId\}} & Consume \texttt{oferta.externa.\allowbreak importada} & \texttt{test\_auditoria\_\allowbreak openapi\_qa.py}, colección Postman \\
+\addlinespace
+\textbf{RF-04} & \texttt{servicio-\allowbreak ofertas} & \texttt{GET /favoritos}, \texttt{PUT/DELETE /favoritos/\allowbreak\{ofertaId\}} & --- (persistencia local) & \texttt{test\_auditoria\_\allowbreak openapi\_qa.py} (idempotencia \texttt{200}/\texttt{201}/\texttt{204}) \\
+\addlinespace
+\textbf{RF-05} & \texttt{servicio-\allowbreak postulaciones}, \texttt{servicio-\allowbreak perfiles}, \texttt{servicio-\allowbreak ofertas} & \texttt{POST /postulaciones} (\texttt{Idempotency-Key}); gRPC \texttt{Verificar\allowbreak Elegibilidad} y \texttt{VerificarVacante} (\texttt{50052}) & \path{postulacion.registrada} & \texttt{test\_contratos\_\allowbreak grpc.py}, \texttt{test\_auditoria\_\allowbreak openapi\_qa.py} \\
+\addlinespace
+\textbf{RF-06} & \texttt{servicio-\allowbreak postulaciones} & \texttt{GET /postulaciones} (\texttt{ENVIADA}, \texttt{EN\_REVISION}, \texttt{SELECCIONADA}, \texttt{CERRADA}) & \texttt{postulacion.\allowbreak estado\_cambiado} & \texttt{test\_auditoria\_\allowbreak openapi\_qa.py}, \texttt{test\_contrato\_\allowbreak openapi.py} \\
+\addlinespace
+\textbf{RF-07} & \texttt{servicio-\allowbreak ofertas} & \texttt{POST /empresas}, \texttt{POST /ofertas}, \texttt{POST /ofertas/\allowbreak\{ofertaId\}/cerrar} & \path{oferta.cerrada} & \texttt{test\_auditoria\_\allowbreak openapi\_qa.py}, \texttt{oferta\_cerrada.\allowbreak schema.json} \\
+\addlinespace
+\textbf{RF-08} & \texttt{servicio-\allowbreak postulaciones}, \texttt{servicio-\allowbreak perfiles} & \texttt{GET /ofertas/\allowbreak\{ofertaId\}/\allowbreak postulantes}, \texttt{PATCH /postulaciones/\allowbreak\{postulacionId\}/\allowbreak estado} & \texttt{postulacion.\allowbreak estado\_cambiado} & \texttt{test\_auditoria\_\allowbreak openapi\_qa.py} (RBAC \texttt{403} y \texttt{409}) \\
+\addlinespace
+\textbf{RF-09} & \texttt{servicio-\allowbreak ofertas}, \texttt{servicio-\allowbreak identidad}, \texttt{servicio-\allowbreak reportes} & \texttt{POST /admin/ofertas/\allowbreak\{ofertaId\}/\allowbreak aprobar|rechazar}, \texttt{PATCH /admin/cuentas/\allowbreak\{usuarioId\}/estado}, \texttt{GET /reportes/\allowbreak empleabilidad} & \path{oferta.aprobada}, \path{auditoria.registrada} & \texttt{oferta\_aprobada.\allowbreak schema.json}, \texttt{test\_auditoria\_\allowbreak openapi\_qa.py} \\
+\addlinespace
+\textbf{RF-10} & \texttt{servicio-\allowbreak ingesta}, \texttt{servicio-\allowbreak notificaciones}, \texttt{servicio-\allowbreak ofertas} & Trabajo programado HTTP/HTML externo + \texttt{RabbitMQ} (\path{bolsa.eventos}) & \path{oferta.externa.importada}, \path{oferta.aprobada} & \texttt{oferta\_externa\_\allowbreak importada.schema.json}, \texttt{test\_coherencia\_\allowbreak arquitectura\_e2.py} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \section{Análisis CAP y PACELC}
 
 En una arquitectura de microservicios con persistencia independiente por dominio (\textit{database per service}), los datos críticos no pueden regirse por una política uniforme de consistencia; cada servicio debe equilibrar garantías de datos y rendimiento conforme a su semántica de negocio \cite{laigner2021}. Según el \textbf{teorema CAP}, frente a una partición de red ($P$) entre nodos distribuidos, el sistema debe escoger entre \textbf{consistencia fuerte ($C$)} —asegurando que toda lectura observe la escritura confirmada más reciente o rechazando la operación— o \textbf{alta disponibilidad ($A$)}, continuando la atención de solicitudes a costa de divergencias temporales.
 
-La extensión \textbf{PACELC} complementa dicho análisis al modelar también la operación normal sin particiones ($E$, \textit{else}), donde persiste un compromiso entre \textbf{baja latencia ($L$)} y \textbf{consistencia ($C$)} debido al costo de replicación síncrona y coordinación distribuida \cite{laigner2021,blinowski2022}. Aplicando ambos marcos a los datos críticos de la Bolsa de Empleos UTEQ se distinguen dos perfiles:
+La extensión \textbf{PACELC} complementa dicho análisis al modelar también la operación normal sin particiones ($E$, \textit{else}), donde persiste un compromiso entre \textbf{baja latencia ($L$)} y \textbf{consistencia ($C$)} debido al costo de replicación síncrona y coordinación distribuida \cite{laigner2021,blinowski2022}. Aplicando ambos marcos a los siete microservicios de \texttt{ADR-003} en la Bolsa de Empleos UTEQ se distinguen dos perfiles:
 
 \begin{itemize}
-    \item \textbf{Perfiles y Postulaciones (CP / PC-EC):} gestionan el padrón de elegibilidad (RF-01, RF-02), el registro idempotente de postulaciones (RF-05, RNF-05) y el historial de estados revisados por las empresas (RF-06, RF-08). Una lectura obsoleta o escritura divergente podría autorizar a un graduado no habilitado o generar postulaciones duplicadas; por tanto, ante particiones se prioriza la consistencia sobre la disponibilidad ($PC$) y en operación normal se mantiene consistencia fuerte sobre la mínima latencia ($EC$).
-    \item \textbf{Catálogo de Ofertas / \textit{Scraping} y Notificaciones (AP / PA-EL):} atienden consultas frecuentes de búsqueda y filtrado de vacantes (RF-03), sincronización periódica de portales externos y envío diferido de alertas por correo (RF-10). En estos módulos resulta aceptable la consistencia eventual de segundos o minutos mientras se asegure alta disponibilidad frente a fallos parciales ($PA$) y tiempos de respuesta reducidos en operación normal ($EL$), respaldando los requisitos RNF-01 y RNF-02.
+    \item \textbf{Identidad, Perfiles y Postulaciones (CP / PC-EC):} gestionan la emisión y revocación de credenciales \texttt{RS256} (RF-01, RF-09), el padrón de elegibilidad (RF-02), el registro idempotente de postulaciones (RF-05, RNF-05) y el historial de estados revisados por las empresas (RF-06, RF-08). Una lectura obsoleta o escritura divergente podría autorizar a un usuario bloqueado, habilitar a un graduado inactivo o generar postulaciones duplicadas; por tanto, ante particiones se prioriza la consistencia sobre la disponibilidad ($PC$) y en operación normal se mantiene consistencia fuerte sobre la mínima latencia ($EC$).
+    \item \textbf{Ofertas, Ingesta Externa, Notificaciones y Reportes CQRS (AP / PA-EL):} atienden consultas frecuentes de búsqueda y filtrado de vacantes (RF-03), recolección periódica en portales externos (RF-10), envío diferido de alertas por correo y proyecciones analíticas de empleabilidad (RF-09). En estos cuatro servicios resulta aceptable la consistencia eventual de segundos o minutos mientras se asegure alta disponibilidad frente a fallos parciales ($PA$) y tiempos de respuesta reducidos en operación normal ($EL$), respaldando los requisitos RNF-01 y RNF-02.
 \end{itemize}
 
-La Tabla~\ref{tab:cap-pacelc} resume la clasificación CAP y PACELC por microservicio y dato crítico, detallando tanto la estrategia técnica como la consecuencia directa que experimenta el usuario.
+La Tabla~\ref{tab:cap-pacelc} resume la clasificación CAP y PACELC para los siete microservicios de Entrega~2, detallando el dato crítico, la estrategia técnica y la consecuencia directa visible en pantalla para el usuario.
 
 \begin{table}[htbp]
 \centering
-\caption{Análisis CAP y PACELC por dato crítico y consecuencia visible para el usuario.}
+\caption{Análisis CAP y PACELC por microservicio (ADR-003) y consecuencia visible para el usuario.}
 \label{tab:cap-pacelc}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{2.35cm} c c >{\raggedright\arraybackslash}p{3.95cm} >{\raggedright\arraybackslash}X}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{2.30cm} c c >{\raggedright\arraybackslash}p{3.85cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Microservicio} & \textbf{Dato crítico} & \textbf{CAP} & \textbf{PACELC} & \textbf{Justificación técnica} & \textbf{Consecuencia para el usuario} \\
+\textbf{Microservicio} & \textbf{Dato crítico} & \textbf{CAP} & \textbf{PACELC} & \textbf{Justificación técnica} & \textbf{Consecuencia visible para el usuario} \\
 \midrule
-Perfiles & Padrón de graduados, estatus de habilitación y perfil académico & CP & PC-EC & Exige consistencia fuerte al validar elegibilidad en tiempo real (RF-02); ante partición se rechaza la consulta antes que autorizar graduados no habilitados. & Si ocurre una partición hacia \texttt{BD Perfiles} o el Padrón UTEQ, el graduado recibe un aviso temporal y no puede postular ni editar su perfil hasta restablecer la conexión. \\
+\texttt{servicio-\allowbreak identidad} & Credenciales Argon2id, roles RBAC y rotación de \textit{refresh tokens} & CP & PC-EC & Exige consistencia fuerte al emitir, rotar o desactivar cuentas (\texttt{ADR-006}); nunca se valida una cuenta suspendida por caché local. & Si falla \path{bd-identidad}, el inicio de sesión retorna \texttt{HTTP 503}; las sesiones con JWT \texttt{RS256} vigente siguen operando hasta agotar \texttt{15 min}. \\
 \addlinespace
-Postulaciones & Registro de postulaciones, control de duplicados e historial de estados & CP & PC-EC & Garantiza cero postulaciones duplicadas mediante claves de idempotencia (RF-05, RNF-05) e integridad en los cambios de estado (RF-06, RF-08). & Ante reintentos de red o partición, el graduado recibe una única confirmación o un error controlado (\texttt{UNAVAILABLE} o \texttt{DEADLINE\_EXCEEDED}), evitando postulaciones duplicadas o estados inconsistentes. \\
+\path{servicio-perfiles} & Padrón de graduados, estatus de habilitación y perfil académico & CP & PC-EC & Exige consistencia fuerte al validar elegibilidad en tiempo real (RF-02); ante partición rechaza la consulta antes que autorizar no habilitados. & Si ocurre una partición hacia \path{bd-perfiles}, el graduado visualiza aviso \texttt{HTTP 503} y no puede postular ni editar su perfil hasta restablecer la red. \\
 \addlinespace
-Ofertas y Validación / Ingesta Externa & Catálogo de vacantes vigentes y ofertas recolectadas vía \textit{scraping} & AP & PA-EL & Prioriza disponibilidad del catálogo (RF-03) y baja latencia ($p95 \le 300\text{ ms}$, RNF-01), aceptando consistencia eventual al propagar ofertas externas o aprobadas (RF-10). & El graduado sigue buscando y filtrando vacantes sin interrupciones, aunque una vacante recién aprobada o importada externamente pueda tardar segundos o minutos en aparecer. \\
+\texttt{servicio-\allowbreak postulaciones} & Registro de postulaciones, \texttt{Idempotency-\allowbreak Key} e historial de estados & CP & PC-EC & Garantiza cero postulaciones duplicadas (RF-05, RNF-05) e integridad en transiciones de estado (RF-06, RF-08). & Ante reintentos de red o partición, el graduado recibe una única confirmación o error controlado (\texttt{503}/\texttt{504}) sin duplicar solicitudes. \\
 \addlinespace
-Notificaciones & Cola de alertas personalizadas, avisos de estado y correos 2FA & AP & PA-EL & Procesamiento asíncrono sobre \texttt{AMQP} con consistencia eventual y reintentos; una caída del servidor SMTP no interrumpe los servicios núcleo (RNF-02). & Si falla el correo externo, el graduado continúa navegando y postulando normalmente; las alertas llegan de forma diferida al recuperarse SMTP y los administradores operan con respaldo \textit{out-of-band}. \\
+\path{servicio-ofertas} & Catálogo de vacantes aprobadas, empresas y favoritos & AP & PA-EL & Prioriza disponibilidad del catálogo (RF-03) y baja latencia ($p95 \le 300\text{ ms}$, RNF-01), integrando ofertas externas por eventos. & El graduado sigue buscando y filtrando vacantes sin interrupciones, aunque una vacante recién aprobada o importada tarde segundos en mostrarse. \\
+\addlinespace
+\path{servicio-ingesta} & Vacantes externas recolectadas y \textit{hash} \texttt{SHA-256} anti-duplicados & AP & PA-EL & Opera desacoplado de portales externos mediante lotes periódicos y publicación \texttt{AMQP} (RF-10), aislando bloqueos de terceros. & Si un portal externo falla o responde lento, la bolsa UTEQ no muestra errores ni lentitud; las nuevas vacantes externas aparecen en el siguiente ciclo. \\
+\addlinespace
+\texttt{servicio-\allowbreak notificaciones} & Cola de alertas personalizadas y avisos de estado vía SMTP & AP & PA-EL & Procesamiento asíncrono sobre \texttt{AMQP} con \texttt{DLQ} y reintentos; una caída de SMTP no interrumpe los servicios núcleo (RNF-02). & Si cae el correo externo, el graduado postula con normalidad y recibe alertas diferidas al restablecerse SMTP; administradores operan \textit{out-of-band}. \\
+\addlinespace
+\texttt{servicio-\allowbreak reportes} & Vistas materializadas CQRS de empleabilidad y auditoría UTC & AP & PA-EL & Consume eventos de \path{bolsa.eventos} con deduplicación por \texttt{eventId}, evitando consultas pesadas sobre bases transaccionales. & El administrador consulta métricas rápidamente sin degradar postulaciones, asumiendo un desfase máximo de pocos segundos respecto a la última acción. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -825,9 +895,9 @@ Para documentar de manera trazable y verificable las decisiones estructurales de
 
 \section{Análisis de riesgos técnicos}
 
-El diseño de la \textbf{Bolsa de Empleos para Graduados UTEQ} contempla seis riesgos técnicos prioritarios asociados a su arquitectura de microservicios. Tres de ellos (\textbf{R1}, \textbf{R2} y \textbf{R3}) derivan directamente de las ramas del árbol de fallos analizado por el equipo en \texttt{FORM-AC-01} sobre la interrupción global de Meta/Facebook del 4 de octubre de 2021 ($\approx 5\text{ h } 48\text{ min}$ de indisponibilidad, equivalente a $99{,}19$\,\% mensual frente al umbral de $99{,}5$\,\% exigido en \texttt{RNF-02}) \cite{janardhan2021outage}: un comando de mantenimiento sin freno en la herramienta de auditoría, un fallo en cascada de modo común sobre dependencias críticas y una dependencia circular que bloqueó la recuperación remota. Estudios recientes sobre tolerancia a fallos en cascada e inyección sistemática de fallos en microservicios confirman que los mecanismos de aislamiento, tiempos límite y disyuntores deben ejercitarse activamente antes de producción \cite{zheng2026tolerance,yu2025fault}.
+El diseño de la \textbf{Bolsa de Empleos para Graduados UTEQ} contempla diez riesgos técnicos prioritarios asociados a su arquitectura de microservicios (seis de base E1 y cuatro específicos de la infraestructura distribuida E2). Tres de ellos (\textbf{R1}, \textbf{R2} y \textbf{R3}) derivan directamente de las ramas del árbol de fallos analizado por el equipo en \texttt{FORM-AC-01} sobre la interrupción global de Meta/Facebook del 4 de octubre de 2021 ($\approx 5\text{ h } 48\text{ min}$ de indisponibilidad, equivalente a $99{,}19$\,\% mensual frente al umbral de $99{,}5$\,\% exigido en \texttt{RNF-02}) \cite{janardhan2021outage}: un comando de mantenimiento sin freno en la herramienta de auditoría, un fallo en cascada de modo común sobre dependencias críticas y una dependencia circular que bloqueó la recuperación remota. Estudios recientes sobre tolerancia a fallos en cascada e inyección sistemática de fallos en microservicios confirman que los mecanismos de aislamiento, tiempos límite y disyuntores deben ejercitarse activamente antes de producción \cite{zheng2026tolerance,yu2025fault}.
 
-Los riesgos restantes (\textbf{R4}, \textbf{R5} y \textbf{R6}) cubren fallos propios del dominio universitario: duplicación de postulaciones por reintentos de red, particiones contra el padrón institucional y exposición de datos personales de los graduados. La Tabla~\ref{tab:riesgos} resume para cada riesgo su origen, probabilidad, impacto, modelo formal de fallo, medida de mitigación y verificación técnica concreta.
+Los riesgos \textbf{R4}, \textbf{R5} y \textbf{R6} cubren fallos propios del dominio universitario (duplicación de postulaciones, particiones contra el padrón y exposición de datos personales), mientras que \textbf{R7}--\textbf{R10} abordan riesgos introducidos en la Entrega~2: pérdida de eventos sin \textit{Outbox}, desincronización de claves \texttt{RS256} en Kong, fallos de \textit{rate limiting} en Redis y saturación de memoria al orquestar las siete bases de datos en contenedor. La Tabla~\ref{tab:riesgos} resume para cada riesgo su origen, probabilidad, impacto, modelo formal de fallo, medida de mitigación y verificación técnica concreta.
 
 \begin{table}[htbp]
 \centering
@@ -850,6 +920,14 @@ Los riesgos restantes (\textbf{R4}, \textbf{R5} y \textbf{R6}) cubren fallos pro
 \textbf{R5}\newline Propio PFC\newline (\texttt{RF-02}) & Partición de red o indisponibilidad de \texttt{BD Perfiles} o del Padrón UTEQ durante picos de convocatorias. & Media /\newline Alto & Omisión / partición de red & Política \texttt{CP / PC-EC}: rechazar con \texttt{UNAVAILABLE} o \texttt{DEADLINE\_EXCEEDED} en \texttt{2 s} antes que aprobar graduados no habilitados. & Ejecutar pruebas \texttt{unittest} contra puerto cerrado y servidor lento (\texttt{600 ms}) sin caída del cliente. \\
 \addlinespace
 \textbf{R6}\newline Propio PFC\newline (\texttt{RNF-04}) & Exposición de datos personales (hojas de vida, correos) o acceso indebido entre empresas colaboradoras en el borde público \cite{haindl2024security}. & Baja /\newline Crítico & Bizantino / acceso malicioso & Cifrado \texttt{TLS 1.3} externo y \texttt{mTLS} interno, \textit{hash} Argon2/bcrypt, control \texttt{RBAC}, rechazo \texttt{INVALID\_ARGUMENT} y auditoría UTC (\texttt{RNF-06}). & Auditoría de certificados TLS, pruebas de acceso cruzado entre empresas y verificación de registros UTC ($< 1\text{ s}$). \\
+\addlinespace
+\textbf{R7}\newline Propio E2\newline (\texttt{ADR-004}) & Publicación de evento \texttt{AMQP} perdida si el microservicio cae entre el \textit{commit} en PostgreSQL y el envío a RabbitMQ. & Media /\newline Alto & Omisión tras fallo (\textit{crash-stop}) & Patrón \textit{Outbox} transaccional en cada servicio productor, colas durables y deduplicación por \texttt{eventId} en \path{eventos_procesados}. & Simular caída del \textit{broker} durante una aprobación de oferta y verificar el despacho íntegro al reconectar sin duplicados. \\
+\addlinespace
+\textbf{R8}\newline Propio E2\newline (\texttt{ADR-006}) & Desincronización de clave pública \texttt{RS256} entre \path{servicio-identidad} y Kong al rotar llaves en desarrollo o despliegue. & Baja /\newline Alto & Omisión de verificación & Arranque sincronizado con \texttt{condition: service\_healthy}, volumen compartido \path{vol_jwt_keys} en solo lectura y \texttt{kid} explícito (\texttt{JWT\_KEY\_ID}). & Validar emisión de token en \path{servicio-identidad} y verificación sin estado en Kong con rechazo \texttt{401} ante firma alterada. \\
+\addlinespace
+\textbf{R9}\newline Propio E2\newline (\texttt{ADR-006}) & Indisponibilidad temporal de \path{redis-gateway} bloqueando el tráfico legítimo en la pasarela API. & Baja /\newline Medio & \textit{Crash-stop} de dependencia & Política \texttt{fault\_tolerant: true} y \texttt{redis\_timeout: 1000 ms} en Kong para permitir continuidad degradada ante fallo de Redis. & Detener \path{redis-gateway} en pruebas de integración y comprobar que las rutas autenticadas no retornan \texttt{500}. \\
+\addlinespace
+\textbf{R10}\newline Propio E2\newline (\texttt{ADR-005}) & Saturación de RAM o fallos de arranque en frío al levantar siete PostgreSQL y contenedores en un entorno local limitado. & Media /\newline Medio & Agotamiento de recursos & Límites \texttt{shared\_buffers=32MB} y \texttt{max\_connections=30} en \path{docker-compose.yml}, perfil \texttt{completo} opcional y \textit{healthchecks} escalonados \cite{ramasamy2023hacm}. & Validar \texttt{docker compose config}, redes \texttt{internal: true} y \textit{healthchecks} mediante \path{test_coherencia_arquitectura_e2.py}. \\
 \bottomrule
 \end{tabularx}
 \end{table}

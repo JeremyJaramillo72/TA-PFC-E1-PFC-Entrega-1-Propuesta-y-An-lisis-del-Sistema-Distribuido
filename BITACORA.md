@@ -423,6 +423,31 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 
 ---
 
+## Sesión 15 — 04/12/2026
+
+- **Hora:** 19:30 – 20:15
+- **Modalidad:** Trabajo técnico en repositorio local, aseguramiento de calidad documental y verificación cruzada E2 (Issue `#37`)
+- **Presentes:** Heiner Ariel Zambrano Ronquillo
+
+### Temas tratados
+1. Implementación de la suite automatizada `tests/test_coherencia_arquitectura_e2.py` para verificar de forma determinista y sin red externa la coherencia transversal entre `api/openapi.yaml`, `gateway/kong.yml`, `docker-compose.yml`, `.env.example`, `proto/bolsa_uteq.proto`, `docs/eventos/*.schema.json`, los `Dockerfile` de los siete microservicios y `docs/main.tex`.
+2. Actualización integral de `docs/main.tex` para el Issue `#37`: alineación de `RF-06` con los 4 estados reales de `EstadoPostulacion` en OpenAPI, incorporación de las secciones **Resiliencia y tolerancia a fallos en llamadas síncronas críticas** (`tab:resiliencia-e2`) y **Matriz de trazabilidad integral (Entrega 2)** (`tab:trazabilidad-e2`), ampliación de **Análisis CAP y PACELC** (`tab:cap-pacelc`) a los siete microservicios de `ADR-003` con consecuencias visibles en pantalla, e incorporación de los riesgos técnicos `R7`–`R10` propios de E2 (`tab:riesgos`).
+3. Validación de compilación limpia de `docs/main.tex` (`pdflatex` + `biber`) sin desbordes horizontales (`Overfull \hbox`) ni citas sin resolver, junto con la ejecución completa de las suites `unittest` en `tests/`.
+
+### Decisiones tomadas
+
+| # | Decisión | Responsable | Evidencia / Issue |
+|---|---|---|---|
+| D29 | Centralizar la verificación cruzada entre OpenAPI, Kong, Docker Compose, `.env.example`, gRPC, esquemas AMQP y `docs/main.tex` en `tests/test_coherencia_arquitectura_e2.py` y consolidar la matriz de resiliencia, trazabilidad, CAP/PACELC (7 servicios) y riesgos `R7`–`R10` en `docs/main.tex`. | Heiner | `tests/test_coherencia_arquitectura_e2.py`, `docs/main.tex` — issue `#37` |
+
+### Problemas resueltos
+- Se eliminó la discrepancia residual de `RF-06` en `docs/main.tex` frente al enum `EstadoPostulacion` de `api/openapi.yaml` (`ENVIADA`, `EN_REVISION`, `SELECCIONADA`, `CERRADA`) y se verificó la cobertura completa de rutas REST, redes privadas `internal: true` y esquemas `docs/eventos/*.schema.json`.
+
+### Pendientes para la próxima sesión
+- [ ] Ejecutar y verificar las pruebas de integración entre contenedores Docker levantados (`docker compose --profile completo up -d --build`) dentro del Issue `#7`.
+
+---
+
 <!-- Plantilla para nuevas sesiones (copiar debajo)
 
 ## Sesión N — DD/MM/2026
