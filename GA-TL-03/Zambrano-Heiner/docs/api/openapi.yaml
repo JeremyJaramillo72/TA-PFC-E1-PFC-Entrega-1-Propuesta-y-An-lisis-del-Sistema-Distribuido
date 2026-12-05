@@ -1,0 +1,324 @@
+openapi: 3.0.3
+
+info:
+  title: Bolsa de Empleos para Graduados UTEQ - API servicio-ofertas
+  version: 1.0.0
+  description: |
+    Contrato OpenAPI 3.0.3 del microservicio principal `servicio-ofertas` de la plataforma
+    **Bolsa de Empleos para Graduados UTEQ**, encargado del proceso central del negocio:
+    publicación de vacantes por empresas colaboradoras, catálogo buscable para graduados,
+    actualización y cierre lógico de ofertas, y validación administrativa por la coordinación UTEQ
+    (`ADR-003` y diagrama C4 Nivel 3 de `FORM-TL-02`).
+
+    **Convenciones de diseño REST**
+    - Versionado en la ruta: todos los recursos cuelgan de `/api/v1`.
+    - Recursos en plural y sin verbos; la operación se expresa mediante el método HTTP (`GET`, `POST`, `PUT`, `DELETE`).
+    - Autenticación: `Authorization: Bearer <JWT RS256>` (vigencia de 15 minutos emitido por `servicio-identidad` y verificado en Kong API Gateway vía JWKS, `ADR-006`). El campo `x-roles` documenta los roles RBAC autorizados (`GRADUADO`, `EMPRESA`, `ADMIN`).
+    - Paginación en listados: parámetros `page` (desde 1) y `size` (1 a 100), devolviendo `{ contenido, pagina }`.
+    - Trazabilidad (`RNF-06`): `X-Correlation-ID` (UUID) es opcional en la solicitud; si falta lo genera Kong Gateway y se devuelve siempre en la respuesta.
+    - Mensajes de error uniformes: todas las respuestas de error (`400`, `401`, `403`, `404`, `409`, `500`) utilizan el esquema único `ErrorResponse`.
+    - Integración asíncrona (`ADR-004`): las transiciones `APROBADA` y `CERRADA` registran eventos en tabla `outbox_eventos` dentro de la misma transacción PostgreSQL para publicación hacia `RabbitMQ 3.13`.
+  contact:
+    name: Heiner Ariel Zambrano Ronquillo (@Heiner-ZZZ)
+
+servers:
+  - url: http://localhost:8000
+    description: Kong API Gateway en entorno local de desarrollo (ADR-006)
+
+tags:
+  - name: Ofertas
+    description: Ciclo de vida de vacantes laborales del catálogo UTEQ (RF-03, RF-07, RF-09, RF-10).
+  - name: Revisiones
+    description: Validación administrativa de vacantes por la coordinación UTEQ (RF-09).
+
+security:
+  - BearerAuth: []
+
+paths: {}
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT firmado con RS256 por servicio-identidad (vigencia de 15 minutos) y verificado localmente en Kong API Gateway vía JWKS (ADR-006).
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: Número de página (inicia en 1).
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        default: 1
+      example: 1
+    Size:
+      name: size
+      in: query
+      description: Cantidad de elementos por página.
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+      example: 20
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      description: Identificador único de correlación para trazabilidad distribuida (RNF-06).
+      required: false
+      schema:
+        type: string
+        format: uuid
+      example: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+    OfertaId:
+      name: ofertaId
+      in: path
+      description: Identificador UUID de la oferta laboral.
+      required: true
+      schema:
+        type: string
+        format: uuid
+      example: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+
+  headers:
+    CorrelationId:
+      description: Identificador de correlación propagado en la respuesta.
+      schema:
+        type: string
+        format: uuid
+      example: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+    Location:
+      description: Ruta del recurso creado.
+      schema:
+        type: string
+      example: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+
+  responses:
+    SolicitudInvalida:
+      description: Datos de entrada mal formados o que incumplen el esquema de validación.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-12-04T16:30:00Z'
+            status: 400
+            codigo: SOLICITUD_INVALIDA
+            mensaje: La solicitud contiene campos inválidos.
+            path: /api/v1/ofertas
+            correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+            detalles:
+              - campo: correoContacto
+                mensaje: Debe proporcionar una dirección de correo electrónico válida.
+
+    NoAutenticado:
+      description: Falta el token Bearer JWT, expiró o su firma RS256 no es válida.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-12-04T16:30:00Z'
+            status: 401
+            codigo: NO_AUTENTICADO
+            mensaje: Se requiere un token Bearer JWT válido para acceder al recurso.
+            path: /api/v1/ofertas
+            correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+            detalles: []
+
+    Prohibido:
+      description: El usuario autenticado no tiene el rol requerido o no es propietario del recurso.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-12-04T16:30:00Z'
+            status: 403
+            codigo: PROHIBIDO
+            mensaje: No posee permisos suficientes para ejecutar esta operación.
+            path: /api/v1/ofertas
+            correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+            detalles: []
+
+    NoEncontrado:
+      description: El recurso solicitado no existe o no es visible para el rol actual.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-12-04T16:30:00Z'
+            status: 404
+            codigo: NO_ENCONTRADO
+            mensaje: La oferta laboral solicitada no fue encontrada.
+            path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+            correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+            detalles: []
+
+    Conflicto:
+      description: La operación entra en conflicto con el estado actual de la oferta laboral.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-12-04T16:30:00Z'
+            status: 409
+            codigo: CONFLICTO
+            mensaje: La transición solicitada no es válida para el estado actual de la oferta.
+            path: /api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+            correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+            detalles: []
+
+    ErrorInterno:
+      description: Error interno inesperado en el microservicio o en su capa de persistencia.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-12-04T16:30:00Z'
+            status: 500
+            codigo: ERROR_INTERNO
+            mensaje: Ocurrió un error interno al procesar la solicitud. Intente nuevamente.
+            path: /api/v1/ofertas
+            correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+            detalles: []
+
+  schemas:
+    ErrorDetalle:
+      type: object
+      additionalProperties: false
+      required:
+        - campo
+        - mensaje
+      properties:
+        campo:
+          type: string
+          description: Nombre del campo o parámetro que falló la validación.
+        mensaje:
+          type: string
+          description: Motivo del error de validación.
+
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - timestamp
+        - status
+        - codigo
+        - mensaje
+        - path
+        - correlationId
+        - detalles
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Instante UTC en que se produjo el error.
+        status:
+          type: integer
+          format: int32
+          minimum: 400
+          maximum: 599
+          description: Código de estado HTTP asociado al error.
+        codigo:
+          type: string
+          pattern: '^[A-Z_]+$'
+          description: Código de error normalizado en mayúsculas.
+        mensaje:
+          type: string
+          description: Descripción legible del error para el cliente.
+        path:
+          type: string
+          description: Ruta HTTP invocada.
+        correlationId:
+          type: string
+          format: uuid
+          description: Identificador de trazabilidad de la petición.
+        detalles:
+          type: array
+          description: Lista de errores de validación por campo (vacía si no aplica).
+          items:
+            $ref: '#/components/schemas/ErrorDetalle'
+
+    Pagina:
+      type: object
+      additionalProperties: false
+      required:
+        - page
+        - size
+        - totalElementos
+        - totalPaginas
+      properties:
+        page:
+          type: integer
+          format: int32
+          minimum: 1
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+        totalElementos:
+          type: integer
+          format: int32
+          minimum: 0
+        totalPaginas:
+          type: integer
+          format: int32
+          minimum: 0
+
+    Modalidad:
+      type: string
+      enum:
+        - PRESENCIAL
+        - REMOTO
+        - HIBRIDO
+
+    OrigenOferta:
+      type: string
+      enum:
+        - INTERNA
+        - EXTERNA
+
+    EstadoOferta:
+      type: string
+      enum:
+        - PENDIENTE_VALIDACION
+        - APROBADA
+        - RECHAZADA
+        - CERRADA
+
+    DecisionRevision:
+      type: string
+      enum:
+        - APROBADA
+        - RECHAZADA
+
