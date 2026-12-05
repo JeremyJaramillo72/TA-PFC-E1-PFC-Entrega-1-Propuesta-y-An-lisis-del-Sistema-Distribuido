@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 
 import yaml
@@ -53,7 +52,7 @@ def _expandir_esquema(spec: dict, nodo, visitados: frozenset[str] = frozenset())
 
 
 def ejecutar_validacion() -> dict:
-    """Ejecuta las 7 comprobaciones QA de GA-TL-03 y devuelve el reporte estructurado."""
+    """Ejecuta las comprobaciones QA de GA-TL-03 y devuelve el reporte estructurado."""
     hallazgos: list[str] = []
 
     # 1. OpenAPI 3.0.3 + info.contact + info.license
@@ -74,6 +73,7 @@ def ejecutar_validacion() -> dict:
 
     total_ops = 0
     ejemplos_oa_ok = 0
+    oa_req_examples_por_op: dict[tuple[str, str], list] = {}
     oa_examples_por_op: dict[tuple[str, str], dict[int, list]] = {}
 
     for ruta, item in spec.get("paths", {}).items():
@@ -89,6 +89,7 @@ def ejecutar_validacion() -> dict:
                 continue
             total_ops += 1
             m_up = metodo.upper()
+            oa_req_examples_por_op[(m_up, ruta)] = []
             oa_examples_por_op[(m_up, ruta)] = {}
 
             if m_up == "GET" and ruta == "/api/v1/ofertas":
@@ -113,6 +114,7 @@ def ejecutar_validacion() -> dict:
                             hallazgos.append(f"[EJEMPLO-OA] {m_up} {ruta} req: {errs}")
                         else:
                             ejemplos_oa_ok += 1
+                            oa_req_examples_por_op[(m_up, ruta)].append(media["example"])
                     for en, ej in media.get("examples", {}).items():
                         ej_r = _resolver_ref(spec, ej)
                         if "value" in ej_r:
@@ -121,6 +123,7 @@ def ejecutar_validacion() -> dict:
                                 hallazgos.append(f"[EJEMPLO-OA] {m_up} {ruta} req[{en}]: {errs}")
                             else:
                                 ejemplos_oa_ok += 1
+                                oa_req_examples_por_op[(m_up, ruta)].append(ej_r["value"])
 
             for cod, resp in op.get("responses", {}).items():
                 resp_r = _resolver_ref(spec, resp)
@@ -162,7 +165,7 @@ def ejecutar_validacion() -> dict:
     if "recommended" not in redocly.get("extends", []):
         hallazgos.append("[REDOCLY] redocly.yaml no extiende de recommended")
 
-    # 4. Colección y entorno Postman: paridad 100 % y pruebas automatizadas pm.test
+    # 4. Colección y entorno Postman: paridad 100 % (request + response) y pm.test
     pm_col = json.loads(POSTMAN_COL_PATH.read_text(encoding="utf-8"))
     pm_env = json.loads(POSTMAN_ENV_PATH.read_text(encoding="utf-8"))
 
@@ -174,10 +177,11 @@ def ejecutar_validacion() -> dict:
 
     pm_requests = 0
     pm_tests = 0
+    pm_req_bodies_match = 0
     pm_examples_match = 0
 
     def _recorrer_pm(items: list[dict]) -> None:
-        nonlocal pm_requests, pm_tests, pm_examples_match
+        nonlocal pm_requests, pm_tests, pm_req_bodies_match, pm_examples_match
         for it in items:
             if "item" in it:
                 _recorrer_pm(it["item"])
@@ -199,6 +203,14 @@ def ejecutar_validacion() -> dict:
             raw = req["url"]["raw"] if isinstance(req["url"], dict) else req["url"]
             ruta = raw.replace("{{baseUrl}}", "").split("?")[0].replace(":ofertaId", "{ofertaId}")
 
+            req_raw = (req.get("body", {}).get("raw") or "").strip()
+            if req_raw:
+                parsed_req = json.loads(req_raw)
+                if parsed_req in oa_req_examples_por_op.get((m_up, ruta), []):
+                    pm_req_bodies_match += 1
+                else:
+                    hallazgos.append(f"[POSTMAN-REQ] {m_up} {ruta} difiere de OpenAPI requestBody")
+
             for resp in it.get("response", []):
                 cod = resp["code"]
                 body = (resp.get("body") or "").strip()
@@ -215,14 +227,15 @@ def ejecutar_validacion() -> dict:
 
     _recorrer_pm(pm_col.get("item", []))
 
-    # 5. PDFs compilados
-    for pdf in (MAIN_PDF_PATH, HOJA_SGA_PDF_PATH):
-        if not pdf.exists() or pdf.stat().st_size == 0:
-            hallazgos.append(f"[PDF] Falta o está vacío: {pdf.relative_to(ROOT)}")
+    # 5. Informe compilado obligatorio en Git y capturas fechadas en evidencias/
+    if not MAIN_PDF_PATH.exists() or MAIN_PDF_PATH.stat().st_size == 0:
+        hallazgos.append(f"[PDF] Falta o está vacío: {MAIN_PDF_PATH.relative_to(ROOT)}")
 
     capturas = sorted(
         p.name for p in EVIDENCIAS_DIR.glob("*") if p.suffix.lower() in {".png", ".jpg", ".jpeg"}
     )
+    if not capturas:
+        hallazgos.append("[EVIDENCIAS] Falta al menos una captura fechada en evidencias/")
 
     return {
         "estado": "PASS" if not hallazgos else "FAIL",
@@ -230,8 +243,10 @@ def ejecutar_validacion() -> dict:
         "ejemplos_openapi_ok": ejemplos_oa_ok,
         "postman_requests": pm_requests,
         "postman_con_pm_test": pm_tests,
+        "postman_req_paridad": pm_req_bodies_match,
         "postman_ejemplos_exactos": pm_examples_match,
-        "pdfs_ok": MAIN_PDF_PATH.exists() and HOJA_SGA_PDF_PATH.exists(),
+        "main_pdf_ok": MAIN_PDF_PATH.exists() and MAIN_PDF_PATH.stat().st_size > 0,
+        "hoja_sga_local": HOJA_SGA_PDF_PATH.exists() and HOJA_SGA_PDF_PATH.stat().st_size > 0,
         "capturas_swagger": capturas,
         "hallazgos": hallazgos,
     }
@@ -250,8 +265,8 @@ def main() -> int:
             f"GA-TL-03 QA: {res['estado']} | endpoints={res['endpoints']} | "
             f"ejemplos_openapi={res['ejemplos_openapi_ok']} | "
             f"postman_tests={res['postman_con_pm_test']}/{res['postman_requests']} | "
-            f"postman_paridad={res['postman_ejemplos_exactos']} | "
-            f"pdfs_ok={res['pdfs_ok']} | capturas={len(res['capturas_swagger'])}"
+            f"postman_req={res['postman_req_paridad']} | postman_resp={res['postman_ejemplos_exactos']} | "
+            f"main_pdf_ok={res['main_pdf_ok']} | capturas={len(res['capturas_swagger'])}"
         )
         for h in res["hallazgos"]:
             print(" -", h)

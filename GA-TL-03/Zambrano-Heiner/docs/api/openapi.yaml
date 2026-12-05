@@ -423,7 +423,9 @@ paths:
       description: |
         Cubre `RF-09`. Solo administradores UTEQ (`ADMIN`) pueden emitir un dictamen sobre ofertas
         en estado `PENDIENTE_VALIDACION`. El campo `motivo` es obligatorio cuando la decisión es
-        `RECHAZADA`. Si la oferta no está pendiente de validación, responde `409`.
+        `RECHAZADA`. La identidad del revisor (`revisadaPor`) se deriva exclusivamente del claim
+        `sub` del Bearer JWT verificado en el servidor para evitar suplantación. Si la oferta no
+        está pendiente de validación, responde `409`.
       x-roles:
         - ADMIN
       requestBody:
@@ -776,6 +778,7 @@ components:
     OfertaRequest:
       type: object
       additionalProperties: false
+      description: Cuerpo de creación o actualización de vacante. El identificador `empresaId` se deriva exclusivamente del claim `sub` del Bearer JWT (`EMPRESA`) y nunca se acepta desde el payload.
       required:
         - titulo
         - descripcion
