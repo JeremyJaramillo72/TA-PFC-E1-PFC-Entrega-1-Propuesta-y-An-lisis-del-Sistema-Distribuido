@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-tabla]{babel}
-\usepackage[margin=1.5cm]{geometry}
+\usepackage[margin=1.45cm]{geometry}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{xurl}
@@ -14,28 +14,31 @@
 \begin{document}
 
 \begin{center}
-    {\Large \textbf{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}}\\[0.12cm]
-    {\large Facultad de Ciencias de la Computación}\\[0.08cm]
-    {\large Carrera de Ingeniería en Software}\\[0.35cm]
+    {\Large \textbf{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}}\\[0.10cm]
+    {\large Facultad de Ciencias de la Computación}\\[0.06cm]
+    {\large Carrera de Ingeniería en Software}\\[0.28cm]
 
-    \rule{\linewidth}{0.5mm}\\[0.2cm]
-    {\LARGE \textbf{Bolsa de Empleos para Graduados UTEQ}}\\[0.15cm]
-    {\large Proyecto Fin de Curso — Entrega 1 (TA-PFC-E1)\\Definición, Requisitos y Arquitectura Base del Sistema Distribuido}\\[0.12cm]
-    \rule{\linewidth}{0.5mm}\\[0.35cm]
+    \rule{\linewidth}{0.5mm}\\[0.18cm]
+    {\LARGE \textbf{Bolsa de Empleos para Graduados UTEQ}}\\[0.12cm]
+    {\large Proyecto Fin de Curso — Entrega 2 (TA-PFC-E2)\\Arquitectura de Microservicios, API REST y Contenerización con Docker}\\[0.08cm]
+    {\normalsize \textbf{Estado del proyecto:} Versión 2.0 (Documento acumulativo E1 + E2)}\\[0.10cm]
+    \rule{\linewidth}{0.5mm}\\[0.28cm]
 
     \textbf{Asignatura:} Aplicaciones Distribuidas (ISR-701) \quad|\quad
+    \textbf{Docente:} Ing. Gleiston Cicerón Guerrero Ulloa, PhD\\[0.08cm]
+    \textbf{Nivel:} Séptimo Nivel — Paralelo ``A'' \quad|\quad
     \textbf{Periodo:} SPA 2026--2027 \quad|\quad
-    \textbf{Fecha de entrega:} 29 de noviembre de 2026
+    \textbf{Fecha de entrega:} 5 de diciembre de 2026
 \end{center}
 
-\vspace{0.2cm}
+\vspace{0.15cm}
 
-\noindent{\large\textbf{1. Enlace al repositorio público oficial (GitHub)}}\\[0.15cm]
+\noindent{\large\textbf{1. Enlace al repositorio público oficial (GitHub)}}\\[0.12cm]
 \noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\href{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido}{\texttt{\footnotesize https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido}}}}
 
-\vspace{0.35cm}
+\vspace{0.28cm}
 
-\noindent{\large\textbf{2. Integrantes y roles del equipo}}\\[0.15cm]
+\noindent{\large\textbf{2. Integrantes y roles del equipo (sin cambios respecto a la Entrega 1)}}\\[0.12cm]
 \noindent\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X l l}
     \toprule
     \textbf{Estudiante} & \textbf{Rol asignado} & \textbf{Usuario GitHub} \\
@@ -47,28 +50,28 @@
     \bottomrule
 \end{tabularx}
 
-\vspace{0.35cm}
+\vspace{0.28cm}
 
-\noindent{\large\textbf{3. Resumen de entregables verificables en el repositorio}}\\[0.15cm]
+\noindent{\large\textbf{3. Resumen de entregables verificables en el repositorio (E1 + E2)}}\\[0.12cm]
 {\small
-\noindent\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} X}
+\noindent\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.45cm} >{\raggedright\arraybackslash}X}
     \toprule
     \textbf{Ruta en el repositorio} & \textbf{Contenido verificado} \\
     \midrule
-    \texttt{docs/main.tex}, \texttt{docs/main.pdf} & Informe técnico en formato IEEE (portada, resumen ejecutivo, problema, objetivos \texttt{OE-01}--\texttt{OE-04}, trabajos relacionados, 10~RF, 6~RNF ISO/IEC~25010, justificación distribuida, C4 N1/N2, comunicación, CAP/PACELC, ADR, riesgos \texttt{FORM-AC-01}, plan, esqueleto gRPC, tabla de aportes e IA). \\
-    \texttt{docs/referencias.bib} & 13 referencias verificadas mediante DOI/URL oficial (estilo IEEE con \texttt{biblatex}/\texttt{biber}). \\
-    \texttt{docs/diagramas/}, \texttt{docs/figuras/} & Diagramas editables (\texttt{.drawio}) y figuras exportadas de C4 Nivel~1 (Contexto) y C4 Nivel~2 (Contenedores). \\
-    \texttt{docs/adr/} & Registros \texttt{ADR-001} (microservicios por dominio) y \texttt{ADR-002} (comunicación híbrida REST/gRPC/AMQP). \\
-    \texttt{proto/}, \texttt{src/}, \texttt{tests/} & Contrato \texttt{proto/bolsa\_uteq.proto}, servidor \texttt{servicio\_perfiles}, cliente \texttt{servicio\_postulaciones} con idempotencia \texttt{RNF-05} y suite automatizada \texttt{unittest} (\texttt{16/16 OK}, carga \texttt{RNF-01} e idempotencia \texttt{RNF-05}). \\
-    \texttt{evidencias/}, \texttt{BITACORA.md} & Capturas de ejecución gRPC y pruebas, fotografías de sesiones de diseño en Excalidraw/Discord, captura del tablero GitHub Projects y bitácora cronológica del equipo. \\
+    \path{docs/main.tex}, \path{docs/main.pdf} & Informe técnico acumulativo v2.0 en formato IEEE (\texttt{E1 + E2}, \texttt{0 Overfull \textbackslash hbox}): portada v2.0, registro de cambios, 7 microservicios (\textit{database per service}), Kong Gateway, contrato OpenAPI~3, RabbitMQ/Outbox/DLQ, seguridad JWT \texttt{RS256}, contenerización Docker, resiliencia, matriz de trazabilidad, CAP/PACELC, riesgos \texttt{R1}--\texttt{R10}, PoC, aportes e IA. \\
+    \path{docs/referencias.bib} & 18 referencias verificadas en formato IEEE con \texttt{biblatex}/\texttt{biber} (17 artículos de revistas indexadas con DOI comprobado contra Crossref). \\
+    \path{docs/adr/}, \path{docs/diagramas/}, \path{docs/figuras/}, \path{docs/eventos/} & Registros \texttt{ADR-001} a \texttt{ADR-006}, diagramas editables C4 Niveles~1, 2 y 3 (\texttt{.drawio} y PNG HD) y 6 esquemas JSON Schema (\texttt{draft/2020-12}) de eventos AMQP. \\
+    \path{api/openapi.yaml}, \path{gateway/} & Especificación OpenAPI~3.0.3 validada sin errores (18 rutas, 24 operaciones, \texttt{ErrorResponse} único) y Kong Gateway OSS~3.7 declarativo (\path{kong.yml}, JWT \texttt{RS256}, \textit{rate limiting} en Redis y \textit{plugin} \path{bolsa-error-formatter}). \\
+    \path{src/}, \path{proto/}, \path{docker-compose.yml}, \path{.env.example}, \path{tests/} & 7 \texttt{Dockerfile} \textit{multi-stage} sin \texttt{root}, orquestación de 17 contenedores con 7 redes \texttt{internal: true} y \textit{healthchecks}, contrato \path{proto/bolsa_uteq.proto}, microservicios implementados y suites automatizadas \texttt{unittest}. \\
+    \path{evidencias/}, \path{BITACORA.md}, \path{README.md} & Fotografías de sesiones de diseño, capturas fechadas (validación OpenAPI, \texttt{docker compose up}, llamadas con/sin JWT y tablero GitHub Projects), bitácora actualizada, guía de despliegue/compilación y enlace al video. \\
     \bottomrule
 \end{tabularx}
 }
 
 \vfill
 \begin{center}
-    \rule{0.7\linewidth}{0.3mm}\\[0.15cm]
-    {\small Hoja de entrega oficial para el SGA — Quevedo, Los Ríos, Ecuador — 29 de noviembre de 2026}
+    \rule{0.7\linewidth}{0.3mm}\\[0.12cm]
+    {\small Hoja de entrega oficial para el SGA (TA-PFC-E2) — Quevedo, Los Ríos, Ecuador — 5 de diciembre de 2026}
 \end{center}
 
 \end{document}
