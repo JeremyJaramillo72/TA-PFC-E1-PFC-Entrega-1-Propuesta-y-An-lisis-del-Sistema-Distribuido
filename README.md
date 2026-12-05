@@ -234,6 +234,15 @@ TOKEN=$(curl -s -X POST http://localhost:8000/api/v1/auth/login \
 curl -i http://localhost:8000/api/v1/ofertas -H "Authorization: Bearer $TOKEN"
 ```
 
+### Evidencias de autenticación en el API Gateway
+Capturas tomadas con el entorno levantado con `docker compose up -d --build`; en cada una se ven el usuario
+(`whoami`), el equipo (`hostname`) y la fecha y hora del sistema.
+
+| Caso | Resultado | Captura |
+| :--- | :--- | :--- |
+| Llamada con token JWT válido | `200 OK` | [`evidencias/captura_gateway_con_token.png`](evidencias/captura_gateway_con_token.png) |
+| Llamada sin token JWT | `401 Unauthorized` | [`evidencias/captura_gateway_sin_token.png`](evidencias/captura_gateway_sin_token.png) |
+
 ### 5. Detener el entorno
 ```bash
 docker compose down        # detiene y elimina los contenedores; conserva los datos
