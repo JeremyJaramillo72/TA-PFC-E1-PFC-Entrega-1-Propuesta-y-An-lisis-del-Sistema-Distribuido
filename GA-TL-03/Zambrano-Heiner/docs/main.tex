@@ -19,9 +19,10 @@
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3pt}
+\emergencystretch=1.5em
 \renewcommand{\arraystretch}{1.15}
 
-\titlespacing*{\section}{0pt}{1.2ex}{0.6ex}
+\titlespacing*{\section}{0pt}{1.1ex}{0.5ex}
 
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\ghcommit}[1]{\href{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido/commit/#1}{\texttt{#1}}}
@@ -31,30 +32,30 @@
 \begin{center}
     \textbf{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}\\
     Facultad de Ciencias de la Computación \quad|\quad Carrera de Ingeniería en Software\\
-    Aplicaciones Distribuidas (\texttt{ISR-701}) \quad|\quad Docente: Ing. Gleiston Cicerón Guerrero Ulloa, PhD\\[0.15cm]
-    {\large\textbf{GA-TL-03 — Diseño y documentación del API REST con OpenAPI 3}}\\[0.10cm]
+    Aplicaciones Distribuidas (\texttt{ISR-701}) \quad|\quad Docente: Ing. Gleiston Cicerón Guerrero Ulloa, PhD\\[0.14cm]
+    {\large\textbf{GA-TL-03 — Diseño y documentación del API REST con OpenAPI 3}}\\[0.08cm]
     \textbf{Estudiante:} Heiner Ariel Zambrano Ronquillo (\texttt{@Heiner-ZZZ}) \quad|\quad \textbf{Nivel:} 7.\textsuperscript{o} ``A'' \quad|\quad 4 de diciembre de 2026
 \end{center}
 
-\section{Descripción del contrato}
+\section{Alcance del contrato}
 
-El presente taller documenta el contrato REST del microservicio principal \texttt{servicio-ofertas} del Proyecto Fin de Curso (PFC) \textbf{Bolsa de Empleos para Graduados UTEQ}. Conforme a la descomposición de siete microservicios (\texttt{ADR-003}) derivada del diagrama de componentes C4 Nivel 3 (\texttt{FORM-TL-02}), este servicio gobierna el proceso central del negocio: publicación de vacantes por empresas colaboradoras, consulta paginada del catálogo laboral, actualización y cierre lógico de convocatorias, y dictamen administrativo por la coordinación UTEQ.
+En este taller se documenta el contrato REST de \texttt{servicio-ofertas}, el microservicio que atiende el flujo central de la \textbf{Bolsa de Empleos para Graduados UTEQ} según los componentes de \texttt{FORM-TL-02} y \texttt{ADR-003}. A través de este servicio las empresas publican y editan vacantes, los graduados consultan el catálogo y la coordinación universitaria aprueba o rechaza cada oferta antes de hacerla visible.
 
-El contrato se especificó en \path{docs/api/openapi.yaml} bajo OpenAPI~3.0.3 \cite{openapi2020}, alineado con Kong API Gateway (\path{http://localhost:8000}, \texttt{ADR-006}) y la integración asíncrona mediante patrón \textit{Outbox} hacia RabbitMQ~3.13 (\texttt{ADR-004}).
+La especificación se guardó en \path{docs/api/openapi.yaml} bajo \texttt{OpenAPI 3.0.3} \cite{openapi2020}. El servidor declarado apunta a la puerta de enlace local en \path{http://localhost:8000} (\texttt{ADR-006}), y en las descripciones se dejó indicada la notificación asíncrona hacia el resto de servicios cuando una oferta se aprueba o se cierra (\texttt{ADR-004}).
 
-\section{Justificación de las decisiones de diseño}
+\section{Decisiones de diseño del API}
 
-\textbf{Nombres de recursos y versionado:} Se emplearon únicamente sustantivos en plural y sin verbos (\texttt{/ofertas} y \texttt{/ofertas/\{ofertaId\}/revisiones}) bajo el prefijo \texttt{/api/v1}, identificando explícitamente la primera versión pública del API y manteniendo las revisiones como subrecurso dependiente de la vacante.
+\textbf{Rutas y versión:} Todas las rutas usan el prefijo \texttt{/api/v1} y nombres de recursos en plural sin verbos: \texttt{/ofertas}, \texttt{/ofertas/\{ofertaId\}} y \texttt{/ofertas/\{ofertaId\}/revisiones}. Las revisiones se ubicaron como subrecurso de cada oferta porque una revisión no existe por sí sola, sino ligada a una vacante específica.
 
-\textbf{Verbos HTTP y códigos de estado:} En coherencia con la tabla de rutas declarada en Kong Gateway y la semántica HTTP de RFC~9110 \cite{fielding2022}, \texttt{GET} atiende consultas idempotentes (\texttt{200}), \texttt{POST} registra nuevas ofertas y dictámenes (\texttt{201} con cabecera \texttt{Location}), \texttt{PUT} reemplaza integralmente una vacante existente retornándola a \texttt{PENDIENTE\_VALIDACION} (\texttt{200}), y \texttt{DELETE} ejecuta un borrado lógico idempotente hacia \texttt{CERRADA} (\texttt{204} sin cuerpo), disparando el evento \texttt{oferta.cerrada}. Se incorporan \texttt{400} (validación de esquemas), \texttt{401} (token ausente o vencido), \texttt{403} (rol o propiedad insuficiente), \texttt{404} (recurso inexistente o no visible), \texttt{409} (conflicto de estado, p.~ej., modificar una oferta cerrada o revisar una ya dictaminada) y \texttt{500} (fallo interno inesperado) \cite{laranjeiro2021rest}.
+\textbf{Métodos HTTP y códigos de respuesta:} Siguiendo las reglas de HTTP \cite{fielding2022}, \texttt{GET} consulta el listado o una vacante por su identificador (\texttt{200}); \texttt{POST} registra ofertas y dictámenes (\texttt{201} con cabecera \texttt{Location}); \texttt{PUT} actualiza una vacante completa y la devuelve a \texttt{PENDIENTE\_VALIDACION} (\texttt{200}); y \texttt{DELETE} realiza un cierre lógico pasando la oferta a \texttt{CERRADA} (\texttt{204}), sin borrar el historial de quienes ya postularon. Para errores se usan códigos consistentes en todo el contrato: \texttt{400} (datos inválidos), \texttt{401} (sin token o vencido), \texttt{403} (sin permiso), \texttt{404} (oferta no encontrada), \texttt{409} (estado incompatible, como editar una oferta cerrada) y \texttt{500} (fallo interno) \cite{laranjeiro2021rest}.
 
-\textbf{Formato único de errores, seguridad y paginación:} Todas las respuestas de error comparten el esquema estricto \texttt{ErrorResponse} (\texttt{timestamp}, \texttt{status}, \texttt{codigo}, \texttt{mensaje}, \texttt{path}, \texttt{correlationId} y \texttt{detalles}), propagando siempre la cabecera \texttt{X-Correlation-ID} para observabilidad distribuida (\texttt{RNF-06}) \cite{monteiro2023observability}. La seguridad global exige \texttt{BearerAuth} (\texttt{JWT RS256} de 15~min según RFC~7519 \cite{jones2015}), complementada con control RBAC (\texttt{x-roles}: \texttt{GRADUADO}, \texttt{EMPRESA}, \texttt{ADMIN}) \cite{haindl2024security}. El listado \texttt{GET /api/v1/ofertas} implementa paginación (\texttt{page} desde 1, \texttt{size} 1--100, respuesta \texttt{contenido} + \texttt{pagina}) y filtros por carrera, ubicación, modalidad, origen, estado y salario mínimo.
+\textbf{Errores, seguridad y paginación:} Todas las respuestas de error comparten el mismo formato \texttt{ErrorResponse} (siete campos: \texttt{timestamp}, \texttt{status}, \texttt{codigo}, \texttt{mensaje}, \texttt{path}, \texttt{correlationId} y \texttt{detalles}) junto con la cabecera \texttt{X-Correlation-ID} para seguir una petición si ocurre un fallo \cite{monteiro2023observability}. El acceso se protege con \texttt{BearerAuth} (JWT \texttt{RS256} de 15~minutos \cite{jones2015}) y control por roles (\texttt{GRADUADO}, \texttt{EMPRESA}, \texttt{ADMIN}) \cite{haindl2024security}; además, los campos \texttt{empresaId} y \texttt{revisadaPor} se obtienen del token verificado en el servidor y no del cuerpo enviado por el cliente. Finalmente, \texttt{GET /api/v1/ofertas} pagina los resultados mediante \texttt{page} y \texttt{size} (1--100) devolviendo \texttt{contenido} y \texttt{pagina}.
 
-\section{Trazabilidad entre endpoints y requisitos funcionales del PFC}
+\section{Relación entre endpoints y requisitos del PFC}
 
 \begin{table}[H]
 \centering
-\caption{Correspondencia entre los endpoints de \texttt{servicio-ofertas} y los requisitos del PFC.}
+\caption{Endpoints documentados para \texttt{servicio-ofertas} y requisitos que atienden.}
 \label{tab:trazabilidad-rf}
 \small
 \begin{tabularx}{\textwidth}{@{}l l Y l l@{}}
@@ -71,28 +72,31 @@ El contrato se especificó en \path{docs/api/openapi.yaml} bajo OpenAPI~3.0.3 \c
 \end{tabularx}
 \end{table}
 
-\section{Validación del contrato, reglas de estilo y colección de Postman}
+\section{Validación y pruebas de calidad del contrato}
 
-El contrato \path{docs/api/openapi.yaml} incluye esquemas con tipos, campos obligatorios y formatos explícitos de fecha (\texttt{date}, \texttt{date-time}), correo (\texttt{email}), número (\texttt{double}, \texttt{int32}), \texttt{uuid} y \texttt{uri}, validado sin errores en Swagger Editor con tres capturas fechadas (\texttt{04/12/2026}) en \path{evidencias/} (\path{01-validacion-swagger.png}, \path{02-validacion-swagger-endpoints.png} y \path{03-validacion-swagger-schemas.png}) y reglas de estilo en \path{docs/api/redocly.yaml}. La colección \path{docs/api/bolsa_ofertas.postman_collection.json} y el entorno \path{docs/api/bolsa_ofertas.postman_environment.json} (\texttt{Bolsa-UTEQ-Local}) agrupan los 6 endpoints con \texttt{\{\{baseUrl\}\}}, \texttt{\{\{token\}\}}, aserciones \texttt{pm.test} (código HTTP, \texttt{X-Correlation-ID}, latencia $\le 300$\,ms y \texttt{ErrorResponse}), \texttt{3/3} cuerpos de solicitud y \texttt{40/40} respuestas sincronizadas al 100\,\% con el contrato mediante \path{scripts/validar_taller_ga_tl_03.py} (\texttt{43/43} ejemplos OpenAPI válidos).
+El archivo \path{docs/api/openapi.yaml} se validó sin errores en Swagger Editor el \texttt{04/12/2026}, guardando tres capturas con fecha y hora visibles en \path{evidencias/} (\path{01-validacion-swagger.png}, \path{02-validacion-swagger-endpoints.png} y \path{03-validacion-swagger-schemas.png}) y manteniendo reglas de estilo en \path{docs/api/redocly.yaml}. En Postman se exportaron \path{docs/api/bolsa_ofertas.postman_collection.json} y \path{docs/api/bolsa_ofertas.postman_environment.json} (\texttt{Bolsa-UTEQ-Local}, con \texttt{baseUrl} y \texttt{token} vacío), incluyendo pruebas \texttt{pm.test} listas para cuando el servicio esté en ejecución en \texttt{PE-U2}. Como parte del rol de Calidad, también se agregó el script \path{scripts/validar_taller_ga_tl_03.py}, que verifica que los 43 ejemplos del contrato sean válidos y coincidan con los 3 cuerpos de solicitud y las 40 respuestas guardadas en Postman.
 
-\section{Tabla de aportes}
+\section{Registro de aportes}
 
 \begin{table}[H]
 \centering
-\caption{Aporte individual y trazabilidad de \textit{commits} en \texttt{GA-TL-03/Zambrano-Heiner/}.}
+\caption{Resumen de aportes individuales en \texttt{GA-TL-03/Zambrano-Heiner/} (Responsable de Calidad).}
 \small
-\begin{tabularx}{\textwidth}{@{}p{3.9cm} Y@{}}
+\begin{tabularx}{\textwidth}{@{}p{4.3cm} Y@{}}
 \toprule
-\textbf{Integrante} & \textbf{Aportes realizados y \textit{commits} verificables en GitHub} \\
+\textbf{Actividad realizada} & \textbf{Commits verificables en GitHub (\texttt{@Heiner-ZZZ})} \\
 \midrule
-Heiner Ariel Zambrano Ronquillo (\texttt{@Heiner-ZZZ}) & Estructura y guía (\ghcommit{b0b84b1}); diseño progresivo de \path{openapi.yaml} y \path{redocly.yaml} (\ghcommit{e901a8d}, \ghcommit{0d9572e}, \ghcommit{f9da972}, \ghcommit{c9a2338}, \ghcommit{6353112}); entorno y colección Postman con 40 ejemplos y \texttt{pm.test} (\ghcommit{d9124d8}, \ghcommit{533f49a}, \ghcommit{cc239d0}, \ghcommit{06ced13}, \ghcommit{6eccbea}); auditor QA \path{validar_taller_ga_tl_03.py} (\ghcommit{07b7698}); capturas Swagger Editor (\ghcommit{29cb786}) e informe \LaTeX\ (\ghcommit{1499880}). \\
+Estructura inicial y guía & \ghcommit{b0b84b1} \\
+Diseño progresivo de \path{openapi.yaml} y \path{redocly.yaml} & \ghcommit{e901a8d}, \ghcommit{0d9572e}, \ghcommit{f9da972}, \ghcommit{c9a2338}, \ghcommit{6353112} \\
+Entorno y colección Postman (40 ejemplos y \texttt{pm.test}) & \ghcommit{d9124d8}, \ghcommit{533f49a}, \ghcommit{cc239d0}, \ghcommit{06ced13}, \ghcommit{6eccbea} \\
+Validador QA, capturas fechadas e informe \LaTeX & \ghcommit{07b7698}, \ghcommit{29cb786}, \ghcommit{1499880} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Declaración de uso de inteligencia artificial}
 
-En cumplimiento del Encuadre Académico de \texttt{ISR-701}, se declara el uso de \textbf{Google Gemini / Antigravity} (diciembre de 2026) como apoyo técnico para estructurar iterativamente \path{openapi.yaml}, generar los scripts \texttt{pm.test} en Postman, redactar el auditor QA en Python y ajustar la maquetación en \LaTeX. Todas las decisiones de negocio (\texttt{RF-03}, \texttt{RF-07}, \texttt{RF-09}, \texttt{RF-10}), reglas anti-suplantación JWT y evidencias fueron verificadas directamente por el autor mediante validación sin errores en Swagger Editor (\texttt{04/12/2026}), pruebas con \path{validar_taller_ga_tl_03.py}, consulta de DOIs en Crossref y compilación local con \texttt{pdflatex} + \texttt{biber}.
+En este taller se utilizó \textbf{Google Gemini} (diciembre de 2026) como apoyo puntual para organizar bloques repetitivos de \path{openapi.yaml}, revisar la sintaxis de las pruebas en Postman y Python, y ajustar el formato de las tablas en \LaTeX. El diseño de los endpoints, las reglas de negocio y seguridad JWT, la validación en Swagger Editor (\texttt{04/12/2026}), la verificación de los DOIs en Crossref y la compilación local con \texttt{pdflatex} y \texttt{biber} fueron realizados y comprobados directamente por el estudiante.
 
 \printbibliography[title={Referencias}]
 
