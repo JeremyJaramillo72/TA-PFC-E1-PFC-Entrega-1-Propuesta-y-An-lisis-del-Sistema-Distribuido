@@ -475,6 +475,30 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 
 ---
 
+## Sesión 17 — 05/12/2026
+
+- **Hora:** 15:25 – 16:40
+- **Modalidad:** Trabajo técnico en repositorio local, pruebas de conformidad `servicio-ofertas`/AMQP y suite E2E contra Kong (`#7`)
+- **Presentes:** Heiner Ariel Zambrano Ronquillo
+
+### Temas tratados
+1. Implementación de `tests/test_conformidad_ofertas_y_eventos_qa.py` para verificar sin red externa los modelos Pydantic y serializadores de `servicio-ofertas`, las respuestas `ErrorResponse` en vivo (`400`, `401`, `403`, `404`, `405`, `409`, `500`, `503`), los constructores Outbox `oferta_aprobada` / `oferta_cerrada` contra `docs/eventos/*.schema.json` y el esquema SQL `src/servicio_ofertas/esquema.sql`.
+2. Implementación de la suite E2E `tests/test_integracion_stack_e2_qa.py` y del verificador CLI `scripts/verificar_stack_e2.py` para validar en vivo contra el stack contenerizado detrás de Kong (`http://localhost:8000`) el rechazo `401` sin token, `/.well-known/jwks.json`, rotación de `refreshToken`, el flujo RBAC completo (`403 GRADUADO` → `201 EMPRESA` → `201 ADMIN` → `200 listado` → `204 cierre`), propagación de `X-Correlation-ID` y rechazo `400` de payloads inválidos.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D31 | Integrar verificación contractual de `servicio-ofertas` + eventos Outbox AMQP (`test_conformidad_ofertas_y_eventos_qa.py`), pruebas E2E contra Kong (`test_integracion_stack_e2_qa.py`) y verificador CLI (`scripts/verificar_stack_e2.py`) con salida estructurada para las capturas obligatorias del API Gateway. | Heiner | `tests/test_conformidad_ofertas_y_eventos_qa.py`, `tests/test_integracion_stack_e2_qa.py`, `scripts/verificar_stack_e2.py` — issue `#7` |
+
+### Problemas resueltos
+- Se verificó la conformidad exacta entre `src/servicio_ofertas/` (`esquemas.py`, `errores.py`, `eventos.py`, `esquema.sql`), `api/openapi.yaml` y los esquemas JSON de eventos `oferta.aprobada` y `oferta.cerrada`.
+- Se levantó el stack Docker Compose completo y se validaron `5/5` pruebas E2E en vivo contra Kong (`test_integracion_stack_e2_qa.py`), generando las capturas fechadas `evidencias/captura_qa_gateway_sin_token.png`, `evidencias/captura_qa_gateway_con_token.png` y `evidencias/captura_pruebas_e2e_kong.png` (`hp\heiner`, `HP`, `2026-12-05`).
+
+### Pendientes para la próxima sesión
+- [ ] Consolidar evidencias y hoja SGA en el cierre documental de Entrega 2 (`#40`).
+
+---
+
 <!-- Plantilla para nuevas sesiones (copiar debajo)
 
 ## Sesión N — DD/MM/2026
