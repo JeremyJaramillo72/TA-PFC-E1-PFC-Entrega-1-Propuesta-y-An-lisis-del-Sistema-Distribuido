@@ -214,6 +214,99 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [Postulaciones]
+      operationId: actualizarEstadoPostulacion
+      summary: Cambiar el estado de una postulación
+      description: |
+        Solo la **EMPRESA** dueña de la oferta (RF-08). Cada cambio queda en el historial con fecha UTC (RF-06).
+
+        Transiciones permitidas:
+        - `ENVIADA` → `EN_REVISION` o `RECHAZADA`
+        - `EN_REVISION` → `SELECCIONADA` o `RECHAZADA`
+
+        Cualquier otra transición, o un cambio sobre una oferta `CERRADA`, responde 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostulacionActualizarEstado'
+            examples:
+              pasarARevision:
+                $ref: '#/components/examples/PostulacionActualizarEstado'
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              examples:
+                postulacionEnRevision:
+                  $ref: '#/components/examples/PostulacionEnRevision'
+        '400':
+          description: Estado no admitido o cuerpo inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                estadoInvalido:
+                  $ref: '#/components/examples/ErrorEstadoInvalido'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: La oferta pertenece a otra empresa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                ofertaAjena:
+                  $ref: '#/components/examples/ErrorOfertaAjena'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Transición no permitida o la oferta ya está cerrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                transicionNoPermitida:
+                  $ref: '#/components/examples/ErrorTransicionNoPermitida'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /postulaciones/{postulacionId}/historial:
+    parameters:
+      - $ref: '#/components/parameters/PostulacionId'
+    get:
+      tags: [Postulaciones]
+      operationId: obtenerHistorialPostulacion
+      summary: Consultar el historial de estados de una postulación
+      description: |
+        Devuelve las transiciones en orden cronológico, con estado anterior, estado nuevo y fecha UTC (RF-06).
+        Aplican las mismas reglas de visibilidad que en la consulta de la postulación.
+      responses:
+        '200':
+          description: Historial de la postulación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistorialPostulacion'
+              examples:
+                historial:
+                  $ref: '#/components/examples/HistorialPostulacion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
 components:
   securitySchemes:
@@ -754,3 +847,55 @@ components:
         path: /api/v1/postulaciones
         correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
         detalles: []
+    PostulacionActualizarEstado:
+      summary: Pasar la postulación a revisión
+      value:
+        estado: EN_REVISION
+        comentario: Perfil compatible; se agenda entrevista técnica.
+    ErrorEstadoInvalido:
+      summary: Estado que la empresa no puede asignar
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 400
+        codigo: SOLICITUD_INVALIDA
+        mensaje: La solicitud contiene datos inválidos.
+        path: /api/v1/postulaciones/c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles:
+          - campo: estado
+            mensaje: Debe ser EN_REVISION, SELECCIONADA o RECHAZADA.
+    ErrorOfertaAjena:
+      summary: La oferta es de otra empresa
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 403
+        codigo: ACCESO_DENEGADO
+        mensaje: Solo la empresa dueña de la oferta puede modificar sus postulaciones.
+        path: /api/v1/postulaciones/c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles: []
+    ErrorTransicionNoPermitida:
+      summary: De SELECCIONADA no se puede volver a EN_REVISION
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 409
+        codigo: TRANSICION_NO_PERMITIDA
+        mensaje: No se puede pasar de SELECCIONADA a EN_REVISION.
+        path: /api/v1/postulaciones/c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles: []
+    HistorialPostulacion:
+      summary: Postulación enviada y luego puesta en revisión
+      value:
+        postulacionId: c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
+        cambios:
+          - estadoAnterior: null
+            estadoNuevo: ENVIADA
+            comentario: null
+            cambiadoPor: 7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01
+            cambiadoEn: '2026-12-04T15:30:00Z'
+          - estadoAnterior: ENVIADA
+            estadoNuevo: EN_REVISION
+            comentario: Perfil compatible; se agenda entrevista técnica.
+            cambiadoPor: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+            cambiadoEn: '2026-12-05T14:00:00Z'
