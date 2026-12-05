@@ -17,6 +17,9 @@ info:
   contact:
     name: Kenny Isaías España Vera - Equipo EJPZ (ISR-701)
     url: https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
 
 servers:
   - url: http://localhost:8000/api/v1
@@ -523,13 +526,11 @@ components:
 
     CambioEstado:
       type: object
-      required: [estadoAnterior, estadoNuevo, comentario, cambiadoPor, cambiadoEn]
+      description: El primer registro, cuando se crea la postulación, no tiene estadoAnterior
+      required: [estadoNuevo, comentario, cambiadoPor, cambiadoEn]
       properties:
         estadoAnterior:
-          allOf:
-            - $ref: '#/components/schemas/EstadoPostulacion'
-          nullable: true
-          description: Nulo en el primer registro, cuando se crea la postulación
+          $ref: '#/components/schemas/EstadoPostulacion'
         estadoNuevo:
           $ref: '#/components/schemas/EstadoPostulacion'
         comentario:
@@ -889,8 +890,7 @@ components:
       value:
         postulacionId: c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
         cambios:
-          - estadoAnterior: null
-            estadoNuevo: ENVIADA
+          - estadoNuevo: ENVIADA
             comentario: null
             cambiadoPor: 7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01
             cambiadoEn: '2026-12-04T15:30:00Z'
