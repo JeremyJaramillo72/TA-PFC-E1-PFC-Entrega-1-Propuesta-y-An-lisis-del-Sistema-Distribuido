@@ -34,7 +34,379 @@ tags:
 security:
   - BearerAuth: []
 
-paths: {}
+paths:
+  /api/v1/ofertas:
+    parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags:
+        - Ofertas
+      operationId: listarOfertas
+      summary: Buscar vacantes con filtros y paginación
+      description: |
+        Cubre `RF-03` (búsqueda filtrada para graduados) y la consulta unificada de vacantes
+        internas y externas (`RF-10`). El rol `GRADUADO` solo visualiza ofertas en estado
+        `APROBADA` y vigentes; `EMPRESA` visualiza además sus propias ofertas en cualquier estado;
+        `ADMIN` visualiza todas las ofertas. Si no existen coincidencias, devuelve `200` con
+        `contenido` vacío. El código `404` aplica cuando el filtro referencia una categoría o
+        contexto inexistente.
+      x-roles:
+        - GRADUADO
+        - EMPRESA
+        - ADMIN
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: texto
+          in: query
+          description: Texto libre para buscar coincidencias en título y descripción.
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          example: backend
+        - name: carrera
+          in: query
+          description: Filtro por carrera profesional UTEQ.
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          example: Ingeniería en Software
+        - name: ubicacion
+          in: query
+          description: Ciudad o cantón de la vacante.
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          example: Quevedo
+        - name: modalidad
+          in: query
+          description: Modalidad de trabajo.
+          required: false
+          schema:
+            $ref: '#/components/schemas/Modalidad'
+          example: HIBRIDO
+        - name: origen
+          in: query
+          description: Origen interno o externo de la oferta.
+          required: false
+          schema:
+            $ref: '#/components/schemas/OrigenOferta'
+          example: INTERNA
+        - name: estado
+          in: query
+          description: Estado del ciclo de vida de la oferta.
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoOferta'
+          example: APROBADA
+        - name: salarioMinimo
+          in: query
+          description: Salario referencial mínimo en USD.
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 460
+          example: 600
+      responses:
+        '200':
+          description: Página de ofertas laborales encontrada.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaOfertas'
+              example:
+                contenido:
+                  - id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                    empresaId: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+                    titulo: Desarrollador Backend Junior
+                    descripcion: Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.
+                    carrera: Ingeniería en Software
+                    requisitos:
+                      - Python
+                      - FastAPI
+                      - PostgreSQL
+                      - Git
+                    ubicacion: Quevedo
+                    modalidad: HIBRIDO
+                    salarioReferencial: 850.0
+                    vacantesDisponibles: 2
+                    correoContacto: talento.humano@techquevedo.ec
+                    origen: INTERNA
+                    estado: APROBADA
+                    fechaCierre: '2027-01-15'
+                    fuente: null
+                    enlaceOriginal: null
+                    creadaEn: '2026-12-04T15:20:00Z'
+                    actualizadaEn: '2026-12-04T16:00:00Z'
+                pagina:
+                  page: 1
+                  size: 20
+                  totalElementos: 1
+                  totalPaginas: 1
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+    post:
+      tags:
+        - Ofertas
+      operationId: crearOferta
+      summary: Publicar una nueva vacante laboral
+      description: |
+        Cubre `RF-07`. Solo empresas autenticadas (`EMPRESA`) pueden registrar vacantes.
+        La oferta se crea en estado inicial `PENDIENTE_VALIDACION` hasta que un administrador
+        UTEQ registre su dictamen (`RF-09`).
+      x-roles:
+        - EMPRESA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfertaRequest'
+            example:
+              titulo: Desarrollador Backend Junior
+              descripcion: Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.
+              carrera: Ingeniería en Software
+              requisitos:
+                - Python
+                - FastAPI
+                - PostgreSQL
+                - Git
+              ubicacion: Quevedo
+              modalidad: HIBRIDO
+              salarioReferencial: 850.0
+              vacantesDisponibles: 2
+              correoContacto: talento.humano@techquevedo.ec
+              fechaCierre: '2027-01-15'
+      responses:
+        '201':
+          description: Vacante registrada en estado PENDIENTE_VALIDACION.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Oferta'
+              example:
+                id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                empresaId: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+                titulo: Desarrollador Backend Junior
+                descripcion: Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.
+                carrera: Ingeniería en Software
+                requisitos:
+                  - Python
+                  - FastAPI
+                  - PostgreSQL
+                  - Git
+                ubicacion: Quevedo
+                modalidad: HIBRIDO
+                salarioReferencial: 850.0
+                vacantesDisponibles: 2
+                correoContacto: talento.humano@techquevedo.ec
+                origen: INTERNA
+                estado: PENDIENTE_VALIDACION
+                fechaCierre: '2027-01-15'
+                fuente: null
+                enlaceOriginal: null
+                creadaEn: '2026-12-04T15:20:00Z'
+                actualizadaEn: '2026-12-04T15:20:00Z'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+  /api/v1/ofertas/{ofertaId}:
+    parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/OfertaId'
+    get:
+      tags:
+        - Ofertas
+      operationId: obtenerOferta
+      summary: Consultar el detalle de una vacante por identificador
+      description: |
+        Cubre `RF-03`. Retorna la ficha completa de una oferta laboral. Si el identificador no
+        existe o el rol `GRADUADO` solicita una oferta no aprobada, responde `404`.
+      x-roles:
+        - GRADUADO
+        - EMPRESA
+        - ADMIN
+      responses:
+        '200':
+          description: Detalle completo de la vacante laboral.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Oferta'
+              example:
+                id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                empresaId: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+                titulo: Desarrollador Backend Junior
+                descripcion: Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.
+                carrera: Ingeniería en Software
+                requisitos:
+                  - Python
+                  - FastAPI
+                  - PostgreSQL
+                  - Git
+                ubicacion: Quevedo
+                modalidad: HIBRIDO
+                salarioReferencial: 850.0
+                vacantesDisponibles: 2
+                correoContacto: talento.humano@techquevedo.ec
+                origen: INTERNA
+                estado: APROBADA
+                fechaCierre: '2027-01-15'
+                fuente: null
+                enlaceOriginal: null
+                creadaEn: '2026-12-04T15:20:00Z'
+                actualizadaEn: '2026-12-04T16:00:00Z'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+    put:
+      tags:
+        - Ofertas
+      operationId: actualizarOferta
+      summary: Actualizar una vacante propia
+      description: |
+        Cubre `RF-07`. Actualización integral de una oferta existente propiedad de la empresa
+        autenticada. Al modificarse, la oferta retorna a `PENDIENTE_VALIDACION` para nueva revisión
+        administrativa. Si la oferta ya se encuentra `CERRADA`, responde `409`.
+      x-roles:
+        - EMPRESA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfertaRequest'
+            example:
+              titulo: Desarrollador Backend Semi-Senior
+              descripcion: Desarrollo de APIs REST y servicios gRPC en Python con PostgreSQL y Docker para empresa tecnológica en Quevedo.
+              carrera: Ingeniería en Software
+              requisitos:
+                - Python
+                - FastAPI
+                - PostgreSQL
+                - Docker
+              ubicacion: Quevedo
+              modalidad: HIBRIDO
+              salarioReferencial: 1050.0
+              vacantesDisponibles: 3
+              correoContacto: seleccion@techquevedo.ec
+              fechaCierre: '2027-02-15'
+      responses:
+        '200':
+          description: Vacante actualizada y enviada a validación administrativa.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Oferta'
+              example:
+                id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                empresaId: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+                titulo: Desarrollador Backend Semi-Senior
+                descripcion: Desarrollo de APIs REST y servicios gRPC en Python con PostgreSQL y Docker para empresa tecnológica en Quevedo.
+                carrera: Ingeniería en Software
+                requisitos:
+                  - Python
+                  - FastAPI
+                  - PostgreSQL
+                  - Docker
+                ubicacion: Quevedo
+                modalidad: HIBRIDO
+                salarioReferencial: 1050.0
+                vacantesDisponibles: 3
+                correoContacto: seleccion@techquevedo.ec
+                origen: INTERNA
+                estado: PENDIENTE_VALIDACION
+                fechaCierre: '2027-02-15'
+                fuente: null
+                enlaceOriginal: null
+                creadaEn: '2026-12-04T15:20:00Z'
+                actualizadaEn: '2026-12-04T17:10:00Z'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+    delete:
+      tags:
+        - Ofertas
+      operationId: cerrarOferta
+      summary: Cerrar una vacante (borrado lógico)
+      description: |
+        Cubre `RF-07` y `RF-09`. Cambia el estado de la oferta a `CERRADA` y registra el evento
+        `oferta.cerrada` en la tabla `outbox_eventos` para su publicación asíncrona en RabbitMQ
+        (`ADR-004`). Operación idempotente: repetirla sobre una vacante ya cerrada responde `204`.
+      x-roles:
+        - EMPRESA
+        - ADMIN
+      responses:
+        '204':
+          description: Vacante cerrada lógicamente sin contenido en el cuerpo.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
 
 components:
   securitySchemes:
@@ -321,4 +693,155 @@ components:
       enum:
         - APROBADA
         - RECHAZADA
+
+    OfertaRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - titulo
+        - descripcion
+        - carrera
+        - requisitos
+        - ubicacion
+        - modalidad
+        - salarioReferencial
+        - vacantesDisponibles
+        - correoContacto
+        - fechaCierre
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 150
+        descripcion:
+          type: string
+          minLength: 20
+          maxLength: 4000
+        carrera:
+          type: string
+          minLength: 3
+          maxLength: 100
+        requisitos:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        ubicacion:
+          type: string
+          minLength: 2
+          maxLength: 100
+        modalidad:
+          $ref: '#/components/schemas/Modalidad'
+        salarioReferencial:
+          type: number
+          format: double
+          minimum: 460
+          maximum: 50000
+          description: Salario mensual referencial en dólares estadounidenses (USD).
+        vacantesDisponibles:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+        correoContacto:
+          type: string
+          format: email
+          maxLength: 150
+          description: Correo institucional o corporativo de contacto para seguimiento de la vacante.
+        fechaCierre:
+          type: string
+          format: date
+          description: Fecha límite de vigencia de la convocatoria (debe ser posterior a la fecha actual).
+
+    Oferta:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - empresaId
+        - titulo
+        - descripcion
+        - carrera
+        - requisitos
+        - ubicacion
+        - modalidad
+        - salarioReferencial
+        - vacantesDisponibles
+        - correoContacto
+        - origen
+        - estado
+        - fechaCierre
+        - fuente
+        - enlaceOriginal
+        - creadaEn
+        - actualizadaEn
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        descripcion:
+          type: string
+        carrera:
+          type: string
+        requisitos:
+          type: array
+          items:
+            type: string
+        ubicacion:
+          type: string
+        modalidad:
+          $ref: '#/components/schemas/Modalidad'
+        salarioReferencial:
+          type: number
+          format: double
+        vacantesDisponibles:
+          type: integer
+          format: int32
+        correoContacto:
+          type: string
+          format: email
+        origen:
+          $ref: '#/components/schemas/OrigenOferta'
+        estado:
+          $ref: '#/components/schemas/EstadoOferta'
+        fechaCierre:
+          type: string
+          format: date
+        fuente:
+          type: string
+          nullable: true
+          description: Nombre del portal externo si el origen es EXTERNA.
+        enlaceOriginal:
+          type: string
+          format: uri
+          nullable: true
+          description: URL original de la vacante cuando proviene de ingesta externa.
+        creadaEn:
+          type: string
+          format: date-time
+        actualizadaEn:
+          type: string
+          format: date-time
+
+    PaginaOfertas:
+      type: object
+      additionalProperties: false
+      required:
+        - contenido
+        - pagina
+      properties:
+        contenido:
+          type: array
+          items:
+            $ref: '#/components/schemas/Oferta'
+        pagina:
+          $ref: '#/components/schemas/Pagina'
 
