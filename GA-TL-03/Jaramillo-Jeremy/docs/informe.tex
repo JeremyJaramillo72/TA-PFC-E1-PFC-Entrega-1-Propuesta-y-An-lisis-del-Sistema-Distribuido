@@ -1,127 +1,123 @@
-\documentclass[10pt,a4paper]{article}
+\documentclass[10.5pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
-\usepackage[top=1.35cm,bottom=1.40cm,left=1.55cm,right=1.55cm]{geometry}
-\usepackage{newtxtext,newtxmath}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{csquotes}
+\usepackage[top=1.40cm,bottom=1.45cm,left=1.80cm,right=1.80cm]{geometry}
+\usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{enumitem}
-\usepackage{xcolor}
+\usepackage{titlesec}
 \usepackage{xurl}
-\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[hidelinks]{hyperref}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{referencias.bib}
 
-\definecolor{uteqBlue}{HTML}{0E3F7E}
-
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{2.5pt}
-\setlist[itemize]{leftmargin=1.25em,itemsep=1.8pt,topsep=1.8pt}
-
+\emergencystretch=1.8em
+\setlength{\parskip}{3pt}
+\titlespacing*{\section}{0pt}{7.5pt}{3pt}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.5em}{}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2.5pt,topsep=2.5pt,parsep=0.5pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand*{\bibfont}{\scriptsize}
+\setlength{\bibitemsep}{1.5pt}
 
 \begin{document}
 
 % =========================================================================
-% ENCABEZADO INSTITUCIONAL COMPACTO (TODO EL DOCUMENTO EN 2 PÁGINAS EXACTAS)
+% ENCABEZADO INSTITUCIONAL (SIN URL DE REPO — LA URL VA EN LA HOJA SGA)
 % =========================================================================
 \begin{center}
-    {\large \textbf{\color{uteqBlue} UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}}\\[0.04cm]
-    {\small Facultad de Ciencias de la Computación · Carrera de Ingeniería en Software}\\[0.08cm]
-    \rule{\linewidth}{0.45mm}\\[0.12cm]
-    {\Large \textbf{GA-TL-03 — SUM · Diseño y Documentación del API REST con OpenAPI 3}}\\[0.07cm]
-    {\small Aplicaciones Distribuidas (\texttt{ISR-701}) · Séptimo nivel ``A'' · SPA 2026--2027 · Docente: Gleiston C. Guerrero-Ulloa, PhD}\\[0.05cm]
-    {\small \textbf{Estudiante:} Luis Jeremy Jaramillo Acosta (\texttt{@JeremyJaramillo72}) · \textbf{Carpeta:} \texttt{GA-TL-03/Jaramillo-Jeremy/}}\\[0.05cm]
-    {\footnotesize \textbf{PFC:} Bolsa de Empleos para Graduados UTEQ (Equipo EJPZ) · \textbf{Microservicio principal (\texttt{FORM-TL-02} / \texttt{ADR-003}):} \texttt{servicio-ofertas}}\\[0.04cm]
-    {\footnotesize \textbf{Repositorio del PFC:} \url{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido}}\\[0.08cm]
+    {\large \textbf{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}}\\[0.04cm]
+    {\small Facultad de Ciencias de la Computación --- Carrera de Ingeniería en Software}\\[0.08cm]
+    \rule{\linewidth}{0.45mm}\\[0.11cm]
+    {\Large \textbf{GA-TL-03: Contrato OpenAPI 3 de \texttt{servicio-ofertas}}}\\[0.06cm]
+    {\small Aplicaciones Distribuidas (\texttt{ISR-701}) · Séptimo Nivel ``A'' · SPA 2026--2027 · Ing.~Gleiston C.~Guerrero Ulloa, PhD}\\[0.03cm]
+    {\small \textbf{Estudiante:} Luis Jeremy Jaramillo Acosta (\texttt{@JeremyJaramillo72}) · \textbf{Carpeta:} \texttt{GA-TL-03/Jaramillo-Jeremy/}}\\[0.03cm]
+    {\small \textbf{PFC:} Bolsa de Empleos UTEQ (Equipo EJPZ, Arquitecto) · \textbf{Microservicio:} \texttt{servicio-ofertas} (\texttt{FORM-TL-02})}\\[0.08cm]
     \rule{\linewidth}{0.45mm}
 \end{center}
-\vspace{-0.18cm}
-
-% --- 1. JUSTIFICACIÓN DE DECISIONES DE DISEÑO ---
-\section*{1. Justificación de las decisiones de diseño del API REST}
 \vspace{-0.14cm}
 
-Conforme al diagrama de componentes C4 Nivel~3 de \texttt{FORM-TL-02} y los registros \texttt{ADR-003}, \texttt{ADR-004} y \texttt{ADR-006}, el proceso central del negocio recae en el microservicio \texttt{servicio-ofertas}, expuesto tras Kong API Gateway. Su contrato \texttt{OpenAPI 3.0.3} (\path{docs/api/openapi.yaml}) y la colección de Postman (\path{docs/api/bolsa_uteq_ofertas.postman_collection.json}) se alinean con las convenciones del PFC bajo tres decisiones principales:
+\section{Decisiones de diseño REST y alternativas descartadas}
+
+Partiendo del diagrama C4 Nivel~3 (\texttt{FORM-TL-02}) y de los registros \texttt{ADR-003}, \texttt{ADR-004} y \texttt{ADR-006}, se especificó en \path{docs/api/openapi.yaml} (\texttt{OpenAPI 3.0.3}~\cite{openapi303}) la fachada REST de \texttt{servicio-ofertas} detrás de Kong API Gateway, acompañada de la colección \path{docs/api/jeremy_servicio_ofertas.postman_collection.json}. A continuación se justifican las decisiones adoptadas frente a sus alternativas:
 
 \begin{itemize}
-    \item \textbf{Nombres de recursos, versionado y paginación:} todas las rutas llevan el prefijo versionado \texttt{/api/v1} para evolucionar el contrato sin afectar a la SPA web ni a la aplicación móvil. Siguiendo REST, se emplean solo \textbf{sustantivos en plural} sin verbos en la URI: \texttt{/api/v1/ofertas} representa la colección de vacantes, \texttt{/api/v1/ofertas/\{ofertaId\}} identifica un recurso mediante \texttt{UUID} y \texttt{/api/v1/ofertas/\{ofertaId\}/revisiones} modela como subrecurso los dictámenes administrativos (\texttt{RF-09}), evitando rutas orientadas a acciones como \texttt{/crearOferta} o \texttt{/aprobarOferta}. El listado \texttt{GET /api/v1/ofertas} incorpora paginación mediante \texttt{page} (desde~1) y \texttt{size} (1 a 100, por defecto~20), devolviendo \texttt{contenido} junto al objeto \texttt{pagina} (\texttt{totalElementos}, \texttt{totalPaginas}) y filtros por \texttt{texto}, \texttt{carrera}, \texttt{ubicacion}, \texttt{modalidad}, \texttt{origen} y \texttt{estado} para sostener $p95 \le 300\text{ ms}$ (\texttt{RNF-01}).
-    \item \textbf{Verbos HTTP, autenticación Bearer JWT y códigos de estado:} cada operación usa su verbo semántico: \texttt{GET} para consultas sin efectos secundarios, \texttt{POST} para crear ofertas o revisiones, \texttt{PUT} para actualizar una vacante propia por \texttt{ofertaId} y \texttt{DELETE} para el cierre lógico (cambia a \texttt{CERRADA} y publica \texttt{oferta.cerrada} en RabbitMQ según \texttt{ADR-004}). Conforme a \texttt{ADR-006}, las rutas requieren \texttt{BearerAuth} (\texttt{JWT RS256} de 15~min emitido por \texttt{servicio-identidad} y verificado en Kong vía \texttt{/.well-known/jwks.json}), permitiendo filtrar visibilidad por rol en \texttt{GET} y restringir escritura a \texttt{EMPRESA}/\texttt{ADMIN}. Se emplea \texttt{200 OK} en lecturas, actualizaciones y cierres (devolviendo \texttt{CierreOfertaResponse} con fecha y motivo del cierre); \texttt{201 Created} (con cabecera \texttt{Location}) en ambos \texttt{POST}; \texttt{400 Bad Request} ante datos o formatos inválidos (\texttt{date}, \texttt{email}, \texttt{uuid}, \texttt{double}); \texttt{401 Unauthorized} si falta o expira el JWT; \texttt{403 Forbidden} cuando el rol no corresponde; \texttt{404 Not Found} ante UUID o página inexistente; y \texttt{500 Internal Server Error} para fallos internos no controlados.
-    \item \textbf{Formato único de mensajes de error:} los seis \textit{endpoints} utilizan el mismo esquema \texttt{ErrorResponse} definido en el PFC para cualquier fallo (\texttt{400}, \texttt{401}, \texttt{403}, \texttt{404} y \texttt{500}): \texttt{timestamp} (UTC ISO~8601), \texttt{status} (entero HTTP), \texttt{codigo} (constante en mayúsculas como \texttt{SOLICITUD\_INVALIDA}, \texttt{NO\_AUTENTICADO} o \texttt{RECURSO\_NO\_ENCONTRADO}), \texttt{mensaje}, \texttt{path} (ruta real invocada), \texttt{correlationId} (UUID propagado por \texttt{X-Correlation-ID}, \texttt{RNF-06}) y el arreglo \texttt{detalles} (\texttt{campo}, \texttt{mensaje}). Cada ruta aporta ejemplos propios de error, replicados 1:1 en Postman.
+    \item \textbf{Refactorización de rutas respecto a E1 (\path{docs/main.tex}):} en el borrador inicial del PFC (\path{docs/main.tex}, Tabla de trazabilidad), el cierre y la validación usaban rutas con verbo (\texttt{POST /ofertas/\{ofertaId\}/cerrar} y \texttt{POST /admin/ofertas/\{ofertaId\}/aprobar|rechazar}). Para ajustar el diseño al estilo REST~\cite{rfc9110}, se reemplazaron por sustantivos plurales versionados bajo \texttt{/api/v1}: \texttt{/api/v1/ofertas}, \texttt{/api/v1/ofertas/\{ofertaId\}} (con identificador \texttt{UUID}) y el subrecurso \texttt{/api/v1/ofertas/\{ofertaId\}/revisiones}, modelando la aprobación o el rechazo en el campo \texttt{decision} y preservando el historial auditable de dictámenes (\texttt{RF-09}).
+
+    \item \textbf{Elección de métodos HTTP y comparación de alternativas:} se eligió \texttt{PUT} frente a \texttt{PATCH} en \texttt{/api/v1/ofertas/\{ofertaId\}} porque cualquier edición empresarial devuelve la oferta a \texttt{PENDIENTE\_VALIDACION} para revisión íntegra; reenviar la representación completa evita estados parciales. Para la baja se prefirió \texttt{DELETE} lógico con parámetro opcional \texttt{motivoCierre} en \textit{query} frente a un recurso \texttt{POST /cierres}: conserva la integridad referencial de postulaciones previas pasando el estado a \texttt{CERRADA}, dispara el evento \texttt{oferta.cerrada} en RabbitMQ (\texttt{ADR-004}) y responde \texttt{200 OK} (\texttt{CierreOfertaResponse}) en lugar de \texttt{204} para confirmar fecha UTC y motivo al cliente.
+
+    \item \textbf{Autenticación \texttt{Bearer JWT} en las seis rutas e identidad derivada:} a diferencia de exponer el catálogo como público, los dos \texttt{GET} también exigen \texttt{BearerAuth} (\texttt{JWT RS256}~\cite{rfc7519}, \texttt{ADR-006}) porque el rol del token determina qué estados puede ver cada actor (\texttt{GRADUADO} solo \texttt{APROBADA}; \texttt{EMPRESA} añade sus vacantes; \texttt{ADMIN} todas), evitando duplicar filtros. Igualmente, en \texttt{POST .../revisiones} la identidad del revisor (\texttt{revisadaPor} y \texttt{revisorCorreo}) se toma exclusivamente del JWT en el servidor y no del cuerpo \texttt{RevisionRequest}, impidiendo suplantaciones entre administradores.
+
+    \item \textbf{Paginación, códigos HTTP y formato único de errores con Kong:} el listado pagina con \texttt{page} y \texttt{size} (1 a 100), devolviendo \texttt{contenido} y \texttt{pagina} para cumplir $p95 \le 300\text{ ms}$ (\texttt{RNF-01}). Aunque en REST es habitual responder \texttt{200} con lista vacía cuando \texttt{page} excede \texttt{totalPaginas}, aquí se documenta \texttt{404} (\texttt{PAGINA\_NO\_ENCONTRADA}) para cubrir explícitamente los códigos exigidos por la guía (\texttt{200}/\texttt{201} con \texttt{Location}, \texttt{400}, \texttt{401}, \texttt{403}, \texttt{404} y \texttt{500}). Todos los errores reutilizan el esquema \texttt{ErrorResponse} (\texttt{timestamp}, \texttt{status}, \texttt{codigo}, \texttt{mensaje}, \texttt{path}, \texttt{correlationId} vía \texttt{X-Correlation-ID} según \texttt{RNF-06}, y \texttt{detalles}), alineado exactamente con el \textit{plugin} Lua \texttt{bolsa-error-formatter} desarrollado en \path{gateway/} (\texttt{be9518e}).
 \end{itemize}
 
-% --- 2. TRAZABILIDAD ENDPOINTS vs RF ---
-\vspace{-0.10cm}
-\section*{2. Relación entre endpoints del API y requisitos funcionales del PFC}
-\vspace{-0.12cm}
+\section{Matriz de trazabilidad entre endpoints y requisitos del PFC}
 
 {\footnotesize
-\renewcommand{\arraystretch}{1.13}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{L{1.00cm} L{4.85cm} c L{2.10cm} X}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3.4pt}
+\noindent\begin{tabularx}{\textwidth}{L{1.22cm} L{5.45cm} c L{2.05cm} X}
 \toprule
 \textbf{Método} & \textbf{Ruta (\texttt{/api/v1/...})} & \textbf{JWT} & \textbf{Códigos HTTP} & \textbf{Requisito del PFC atendido} \\
 \midrule
-\texttt{GET} & {\scriptsize\texttt{/api/v1/ofertas}} & Sí & \texttt{200, 400, 401, 404, 500} & \textbf{RF-03} (catálogo filtrado y paginado \texttt{page}/\texttt{size}) y \textbf{RF-10} (vacantes externas con \texttt{fuente} y \texttt{enlaceOriginal}); \textbf{RNF-01} y \textbf{RNF-04}. \\
-\texttt{POST} & {\scriptsize\texttt{/api/v1/ofertas}} & Sí & \texttt{201, 400, 401, 403, 404, 500} & \textbf{RF-07} (publicación por \texttt{EMPRESA} con \texttt{correoContacto}, \texttt{vacantes} y \texttt{fechaCierre} en estado \texttt{PENDIENTE\_VALIDACION}); \textbf{RNF-04}. \\
-\texttt{GET} & {\scriptsize\texttt{/api/v1/ofertas/\{ofertaId\}}} & Sí & \texttt{200, 400, 401, 404, 500} & \textbf{RF-03} y \textbf{RF-10} (consulta detallada de una oferta por identificador \texttt{UUID}, requisitos, salario referencial y enlace externo). \\
-\texttt{PUT} & {\scriptsize\texttt{/api/v1/ofertas/\{ofertaId\}}} & Sí & \texttt{200, 400, 401, 403, 404, 500} & \textbf{RF-07} (actualización integral por \texttt{UUID} de la vacante propia, regresando a \texttt{PENDIENTE\_VALIDACION}); \textbf{RNF-04}. \\
-\texttt{DELETE} & {\scriptsize\texttt{/api/v1/ofertas/\{ofertaId\}}} & Sí & \texttt{200, 400, 401, 403, 404, 500} & \textbf{RF-07} y \textbf{RF-09} (cierre lógico a estado \texttt{CERRADA} y publicación de \texttt{oferta.cerrada} en RabbitMQ, \texttt{ADR-004}). \\
-\texttt{POST} & {\scriptsize\texttt{/api/v1/ofertas/\{ofertaId\}/revisiones}} & Sí & \texttt{201, 400, 401, 403, 404, 500} & \textbf{RF-09} (aprobación o rechazo por \texttt{ADMIN} con \texttt{motivo} obligatorio al rechazar); \textbf{RNF-06} (auditoría UTC y \texttt{X-Correlation-ID}). \\
+\texttt{GET} & {\scriptsize\texttt{/api/v1/ofertas}} & Sí & \texttt{200, 400, 401, 404, 500} & \textbf{RF-03} (búsqueda filtrada y paginada) y \textbf{RF-10} (vacantes externas con \texttt{fuente} y \texttt{enlaceOriginal}); \textbf{RNF-01}. \\
+\texttt{POST} & {\scriptsize\texttt{/api/v1/ofertas}} & Sí & \texttt{201, 400, 401, 403, 404, 500} & \textbf{RF-07} (registro por \texttt{EMPRESA} en estado \texttt{PENDIENTE\_VALIDACION}); \textbf{RNF-04}. \\
+\texttt{GET} & {\scriptsize\texttt{/api/v1/ofertas/\{ofertaId\}}} & Sí & \texttt{200, 400, 401, 404, 500} & \textbf{RF-03} y \textbf{RF-10} (detalle completo de vacante por \texttt{UUID}, salario y enlace). \\
+\texttt{PUT} & {\scriptsize\texttt{/api/v1/ofertas/\{ofertaId\}}} & Sí & \texttt{200, 400, 401, 403, 404, 500} & \textbf{RF-07} (reemplazo integral de oferta propia por \texttt{UUID}, vuelve a validación); \textbf{RNF-04}. \\
+\texttt{DELETE} & {\scriptsize\texttt{/api/v1/ofertas/\{ofertaId\}}} & Sí & \texttt{200, 400, 401, 403, 404, 500} & \textbf{RF-07} y \textbf{RF-09} (cierre lógico a \texttt{CERRADA} con \texttt{motivoCierre} y \texttt{oferta.cerrada}). \\
+\texttt{POST} & {\scriptsize\texttt{/api/v1/ofertas/\{ofertaId\}/revisiones}} & Sí & \texttt{201, 400, 401, 403, 404, 500} & \textbf{RF-09} (dictamen \texttt{ADMIN} con \texttt{motivo} al rechazar e identidad desde JWT); \textbf{RNF-06}. \\
 \bottomrule
 \end{tabularx}
 }
 
 \newpage
 
-% --- 3. TABLA DE APORTES ---
-\section*{3. Tabla de aportes de los integrantes y carpetas en el repositorio del PFC}
-\vspace{-0.10cm}
+\section{Aportes individuales y trazabilidad en GitHub}
 
-Por indicación del docente ante la entrega en modalidad individual dentro del repositorio del PFC, el taller \texttt{GA-TL-03} se organizó en \textbf{una carpeta por integrante} especificada en el \path{README.md} raíz (\path{GA-TL-03/<Apellido-Nombre>/}), evitando sobrescrituras y permitiendo evidenciar los \textit{commits} individuales de cada estudiante:
+Por indicación docente ante la modalidad individual en el repositorio del PFC, el taller \texttt{GA-TL-03} se organizó en una carpeta por estudiante declarada en el \path{README.md} raíz. Todos mis \textit{commits} de esta entrega llevan el prefijo \texttt{GA-TL-03 -} para identificarlos directamente en el historial:
 
-\vspace{0.08cm}
+\vspace{0.12cm}
 {\footnotesize
 \renewcommand{\arraystretch}{1.18}
-\setlength{\tabcolsep}{4.2pt}
-\begin{tabularx}{\textwidth}{L{3.55cm} L{2.25cm} L{3.10cm} X}
+\setlength{\tabcolsep}{4pt}
+\noindent\begin{tabularx}{\textwidth}{L{3.35cm} L{2.85cm} X L{3.35cm}}
 \toprule
-\textbf{Integrante (GitHub)} & \textbf{Rol en el PFC} & \textbf{Carpeta asignada} & \textbf{Alcance y evidencia individual en \texttt{GA-TL-03}} \\
+\textbf{Integrante (GitHub)} & \textbf{Carpeta asignada} & \textbf{Aporte realizado en \texttt{GA-TL-03}} & \textbf{Commits asociados} \\
 \midrule
-Luis Jeremy Jaramillo Acosta\newline (\texttt{@JeremyJaramillo72}) & Arquitecto & \scriptsize\texttt{GA-TL-03/}\newline\texttt{Jaramillo-Jeremy/} & Creación de carpetas del equipo e índice en \texttt{README.md}; especificación progresiva de \texttt{docs/api/openapi.yaml} (6~\textit{endpoints} de \texttt{servicio-ofertas}), colección y entorno Postman 1:1 (\texttt{\{\{baseUrl\}\}}, \texttt{\{\{token\}\}}), validación en \emph{Swagger Editor} y este informe en \LaTeX. \\
+Luis Jeremy Jaramillo Acosta\newline (\texttt{@JeremyJaramillo72}) & \scriptsize\texttt{GA-TL-03/}\newline\texttt{Jaramillo-Jeremy/} & Creación de carpetas del equipo y tabla en \texttt{README.md}; contrato \texttt{openapi.yaml} de \texttt{servicio-ofertas} en 4 entregas progresivas; colección y entorno Postman exportados (\texttt{jeremy\_*.json}); dos capturas fechadas en \emph{Swagger Editor} y este documento en \LaTeX. & \scriptsize\texttt{3c25f75} (\texttt{README})\newline\texttt{d799599}, \texttt{e8862a2},\newline\texttt{fba6201}, \texttt{8de13e8} (\texttt{openapi})\newline\texttt{fdcab45}, \texttt{ae6a9a2},\newline\texttt{3d967ba}, \texttt{42c3f33} (Postman y \LaTeX)\newline+ ajuste final y capturas \\
 \addlinespace
-Kenny Isaías España Vera\newline (\texttt{@kespanav}) & Líder de Desarrollo & \scriptsize\texttt{GA-TL-03/}\newline\texttt{Espana-Kenny/} & Entrega individual propia dentro de su carpeta asignada (\texttt{docs/api/}, captura fechada de validación e informe), registrada con sus propios \textit{commits}. \\
+Kenny Isaías España Vera\newline (\texttt{@kespanav}) & \scriptsize\texttt{GA-TL-03/}\newline\texttt{Espana-Kenny/} & Entrega individual propia en su carpeta asignada (\texttt{docs/api/}, evidencia de validación e informe). & \scriptsize Commits individuales propios en su carpeta \\
 \addlinespace
-Heiner Ariel Zambrano Ronquillo\newline (\texttt{@Heiner-ZZZ}) & Responsable de Calidad & \scriptsize\texttt{GA-TL-03/}\newline\texttt{Zambrano-Heiner/} & Entrega individual propia dentro de su carpeta asignada (\texttt{docs/api/}, captura fechada de validación e informe), registrada con sus propios \textit{commits}. \\
+Heiner Ariel Zambrano Ronquillo\newline (\texttt{@Heiner-ZZZ}) & \scriptsize\texttt{GA-TL-03/}\newline\texttt{Zambrano-Heiner/} & Entrega individual propia en su carpeta asignada (\texttt{docs/api/}, evidencia de validación e informe). & \scriptsize Commits individuales propios en su carpeta \\
 \addlinespace
-Luis Alberto Paca Pilataza\newline (\texttt{@Luis-paca}) & Responsable de Documentación & \scriptsize\texttt{GA-TL-03/}\newline\texttt{Paca-Luis/} & Entrega individual propia dentro de su carpeta asignada (\texttt{docs/api/}, captura fechada de validación e informe), registrada con sus propios \textit{commits}. \\
+Luis Alberto Paca Pilataza\newline (\texttt{@Luis-paca}) & \scriptsize\texttt{GA-TL-03/}\newline\texttt{Paca-Luis/} & Entrega individual propia en su carpeta asignada (\texttt{docs/api/}, evidencia de validación e informe). & \scriptsize Commits individuales propios en su carpeta \\
 \bottomrule
 \end{tabularx}
 }
 
-\vspace{0.10cm}
-{\footnotesize \textbf{Aporte de la presente carpeta (\texttt{GA-TL-03/Jaramillo-Jeremy/}):} 100\,\% desarrollado y comprometido progresivamente por \textbf{Luis Jeremy Jaramillo Acosta (\texttt{@JeremyJaramillo72})}, incluyendo contrato OpenAPI 3.0.3, colección/entorno Postman, evidencia fechada de \emph{Swagger Editor} y documentación \LaTeX.}
+\vspace{0.16cm}
+\noindent{\small \textbf{Nota de autoría:} el contenido de \path{GA-TL-03/Jaramillo-Jeremy/} fue diseñado, validado y comprometido progresivamente por Luis Jeremy Jaramillo Acosta (\texttt{@JeremyJaramillo72}), incluyendo el ajuste de seguridad en \texttt{RevisionRequest}, la reexportación desde Postman y las dos capturas limpias en \path{docs/evidencias/}.}
 
-\vspace{0.26cm}
+\vspace{0.20cm}
 
-% --- 4. DECLARACIÓN DE USO DE IA ---
-\section*{4. Declaración de uso de inteligencia artificial}
-\vspace{-0.08cm}
+\section{Declaración de uso de inteligencia artificial}
 
-En cumplimiento de las normas de integridad académica de la asignatura \texttt{ISR-701}, declaro que durante el desarrollo de mi entrega individual en \texttt{GA-TL-03} utilicé la herramienta \textbf{Google Gemini} (diciembre de 2026) como apoyo técnico puntual para:
-\begin{itemize}
-    \item revisar la sintaxis YAML, referencias \texttt{\$ref} y coherencia de \path{docs/api/openapi.yaml} con la especificación \texttt{OpenAPI 3.0.3} y con las convenciones del PFC (\texttt{ADR-003}, \texttt{ADR-004} y \texttt{ADR-006});
-    \item comprobar automáticamente la coincidencia 1:1 entre los ejemplos JSON de la colección de Postman y los ejemplos del contrato OpenAPI;
-    \item ajustar el espaciado de tablas y márgenes en \LaTeX\ para mantener este documento en exactamente dos páginas.
-\end{itemize}
+Para la elaboración de esta entrega se utilizó inteligencia artificial generativa únicamente como apoyo editorial, de formato y de revisión formal. Se empleó \textbf{Google Gemini} (interfaz web oficial de Google AI, consultada en diciembre de 2026) como herramienta complementaria, manteniendo el autor la autoría íntegra de las decisiones arquitectónicas, el contrato OpenAPI~3, la colección de Postman y las pruebas de validación.
 
-\textbf{Control y verificación personal:} la selección del microservicio \texttt{servicio-ofertas} desde \texttt{FORM-TL-02}, la definición de rutas, parámetros, formatos (\texttt{date}, \texttt{date-time}, \texttt{email}, \texttt{double}, \texttt{uuid}), seguridad \texttt{Bearer JWT}, códigos HTTP y trazabilidad hacia los requisitos funcionales del PFC fueron diseñados y revisados directamente por mí. Asimismo, validé el contrato con \texttt{swagger-cli} y en \emph{Swagger Editor} (\url{https://editor.swagger.io}) sin errores y registré mis \textit{commits} progresivos tras inspeccionar cada archivo.
+Google Gemini se utilizó exclusivamente para detectar faltas ortográficas, corregir puntuación, mejorar la claridad de redacción y revisar la estructura y alineación de tablas y bibliografía en \LaTeX{}. \textbf{Verificación humana:} cada sugerencia fue comprobada directamente por el autor validando \path{docs/api/openapi.yaml} sin errores en \emph{Swagger Editor} (\url{https://editor.swagger.io}) y con \texttt{swagger-cli}, contrastando las rutas refactorizadas frente a \path{docs/main.tex} y \path{api/openapi.yaml}, importando y reexportando la colección desde la aplicación Postman para verificar paridad 1:1, comprobando los identificadores DOI de los RFC en \url{https://doi.org} y compilando este documento localmente con \texttt{pdflatex} y \texttt{biber}.
+
+\vspace{0.18cm}
+\printbibliography[title={Referencias}]
 
 \vfill
 \begin{center}
-    \rule{0.72\linewidth}{0.3mm}\\[0.08cm]
-    {\footnotesize Quevedo, Los Ríos, Ecuador --- Semana 6 (diciembre de 2026) --- Actividad \texttt{GA-TL-03} (SUM, preparatoria para \texttt{PE-U2} y \texttt{TA-PFC-E2})}
+    \rule{0.68\linewidth}{0.3mm}\\[0.08cm]
+    {\footnotesize Quevedo, Los Ríos, Ecuador --- Semana 6 (diciembre de 2026) --- Taller \texttt{GA-TL-03} (\texttt{PE-U2} y \texttt{TA-PFC-E2})}
 \end{center}
 
 \end{document}
