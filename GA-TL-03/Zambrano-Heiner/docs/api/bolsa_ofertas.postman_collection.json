@@ -1,0 +1,787 @@
+{
+  "info": {
+    "_postman_id": "9c3d4e5f-1a2b-4c6d-8e7f-0a1b2c3d4e55",
+    "name": "Bolsa de Empleos UTEQ - API servicio-ofertas",
+    "description": "Colección Postman v2.1.0 sincronizada 1:1 con docs/api/openapi.yaml para el microservicio principal servicio-ofertas (Bolsa de Empleos para Graduados UTEQ, GA-TL-03). Autor: Heiner Zambrano.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Ofertas",
+      "description": "Ciclo de vida de vacantes laborales del catálogo UTEQ (RF-03, RF-07, RF-09, RF-10).",
+      "item": [
+        {
+          "name": "Buscar vacantes con filtros y paginación",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página (inicia en 1)."
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Cantidad de elementos por página (1 a 100)."
+                },
+                {
+                  "key": "texto",
+                  "value": "backend",
+                  "disabled": true
+                },
+                {
+                  "key": "carrera",
+                  "value": "Ingeniería en Software",
+                  "disabled": true
+                },
+                {
+                  "key": "ubicacion",
+                  "value": "Quevedo",
+                  "disabled": true
+                },
+                {
+                  "key": "modalidad",
+                  "value": "HIBRIDO",
+                  "disabled": true
+                },
+                {
+                  "key": "origen",
+                  "value": "INTERNA",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "APROBADA",
+                  "disabled": true
+                },
+                {
+                  "key": "salarioMinimo",
+                  "value": "600",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "RF-03 y RF-10. Roles autorizados: GRADUADO, EMPRESA, ADMIN."
+          },
+          "response": [
+            {
+              "name": "200 OK - Página de ofertas",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"contenido\": [\n    {\n      \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n      \"empresaId\": \"b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06\",\n      \"titulo\": \"Desarrollador Backend Junior\",\n      \"descripcion\": \"Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.\",\n      \"carrera\": \"Ingeniería en Software\",\n      \"requisitos\": [\n        \"Python\",\n        \"FastAPI\",\n        \"PostgreSQL\",\n        \"Git\"\n      ],\n      \"ubicacion\": \"Quevedo\",\n      \"modalidad\": \"HIBRIDO\",\n      \"salarioReferencial\": 850.0,\n      \"vacantesDisponibles\": 2,\n      \"correoContacto\": \"talento.humano@techquevedo.ec\",\n      \"origen\": \"INTERNA\",\n      \"estado\": \"APROBADA\",\n      \"fechaCierre\": \"2027-01-15\",\n      \"fuente\": null,\n      \"enlaceOriginal\": null,\n      \"creadaEn\": \"2026-12-04T15:20:00Z\",\n      \"actualizadaEn\": \"2026-12-04T16:00:00Z\"\n    }\n  ],\n  \"pagina\": {\n    \"page\": 1,\n    \"size\": 20,\n    \"totalElementos\": 1,\n    \"totalPaginas\": 1\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request - Parámetros inválidos",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas?page=0&size=200",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "200"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene campos inválidos.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"correoContacto\",\n      \"mensaje\": \"Debe proporcionar una dirección de correo electrónico válida.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized - Token ausente o inválido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido para acceder al recurso.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 Forbidden - Permisos insuficientes",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 403,\n  \"codigo\": \"PROHIBIDO\",\n  \"mensaje\": \"No posee permisos suficientes para ejecutar esta operación.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 Not Found - Contexto no encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 404,\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"La oferta laboral solicitada no fue encontrada.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Internal Server Error - Error interno",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Publicar una nueva vacante laboral",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Junior\",\n  \"descripcion\": \"Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Git\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 850.0,\n  \"vacantesDisponibles\": 2,\n  \"correoContacto\": \"talento.humano@techquevedo.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "description": "RF-07. Solo rol EMPRESA. Se registra en estado inicial PENDIENTE_VALIDACION."
+          },
+          "response": [
+            {
+              "name": "201 Created - Vacante creada en PENDIENTE_VALIDACION",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Desarrollador Backend Junior\",\n  \"descripcion\": \"Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Git\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 850.0,\n  \"vacantesDisponibles\": 2,\n  \"correoContacto\": \"talento.humano@techquevedo.ec\",\n  \"fechaCierre\": \"2027-01-15\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"empresaId\": \"b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06\",\n  \"titulo\": \"Desarrollador Backend Junior\",\n  \"descripcion\": \"Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Git\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 850.0,\n  \"vacantesDisponibles\": 2,\n  \"correoContacto\": \"talento.humano@techquevedo.ec\",\n  \"origen\": \"INTERNA\",\n  \"estado\": \"PENDIENTE_VALIDACION\",\n  \"fechaCierre\": \"2027-01-15\",\n  \"fuente\": null,\n  \"enlaceOriginal\": null,\n  \"creadaEn\": \"2026-12-04T15:20:00Z\",\n  \"actualizadaEn\": \"2026-12-04T15:20:00Z\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Campos inválidos",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Desarrollador Backend Junior\",\n  \"correoContacto\": \"correo-invalido\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene campos inválidos.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"correoContacto\",\n      \"mensaje\": \"Debe proporcionar una dirección de correo electrónico válida.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized - Token ausente o inválido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT válido para acceder al recurso.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 Forbidden - Solo rol EMPRESA",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 403,\n  \"codigo\": \"PROHIBIDO\",\n  \"mensaje\": \"No posee permisos suficientes para ejecutar esta operación.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 Not Found - Empresa no registrada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 404,\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"La oferta laboral solicitada no fue encontrada.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "409 Conflict - Vacante duplicada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 409,\n  \"codigo\": \"CONFLICTO\",\n  \"mensaje\": \"La transición solicitada no es válida para el estado actual de la oferta.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Internal Server Error - Error interno",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/ofertas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "ofertas"
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Correlation-ID",
+                  "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-04T16:30:00Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al procesar la solicitud. Intente nuevamente.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
