@@ -241,6 +241,173 @@ paths:
         '500':
           $ref: '#/components/responses/ErrorInterno'
 
+  /api/v1/ofertas/{ofertaId}:
+    parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/OfertaId'
+    get:
+      tags:
+        - Ofertas
+      operationId: obtenerOferta
+      summary: Consultar el detalle de una vacante por identificador
+      description: |
+        Cubre `RF-03`. Retorna la ficha completa de una oferta laboral. Si el identificador no
+        existe o el rol `GRADUADO` solicita una oferta no aprobada, responde `404`.
+      x-roles:
+        - GRADUADO
+        - EMPRESA
+        - ADMIN
+      responses:
+        '200':
+          description: Detalle completo de la vacante laboral.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Oferta'
+              example:
+                id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                empresaId: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+                titulo: Desarrollador Backend Junior
+                descripcion: Desarrollo y mantenimiento de microservicios REST en Python y PostgreSQL para plataforma logística en Quevedo.
+                carrera: Ingeniería en Software
+                requisitos:
+                  - Python
+                  - FastAPI
+                  - PostgreSQL
+                  - Git
+                ubicacion: Quevedo
+                modalidad: HIBRIDO
+                salarioReferencial: 850.0
+                vacantesDisponibles: 2
+                correoContacto: talento.humano@techquevedo.ec
+                origen: INTERNA
+                estado: APROBADA
+                fechaCierre: '2027-01-15'
+                fuente: null
+                enlaceOriginal: null
+                creadaEn: '2026-12-04T15:20:00Z'
+                actualizadaEn: '2026-12-04T16:00:00Z'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+    put:
+      tags:
+        - Ofertas
+      operationId: actualizarOferta
+      summary: Actualizar una vacante propia
+      description: |
+        Cubre `RF-07`. Actualización integral de una oferta existente propiedad de la empresa
+        autenticada. Al modificarse, la oferta retorna a `PENDIENTE_VALIDACION` para nueva revisión
+        administrativa. Si la oferta ya se encuentra `CERRADA`, responde `409`.
+      x-roles:
+        - EMPRESA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfertaRequest'
+            example:
+              titulo: Desarrollador Backend Semi-Senior
+              descripcion: Desarrollo de APIs REST y servicios gRPC en Python con PostgreSQL y Docker para empresa tecnológica en Quevedo.
+              carrera: Ingeniería en Software
+              requisitos:
+                - Python
+                - FastAPI
+                - PostgreSQL
+                - Docker
+              ubicacion: Quevedo
+              modalidad: HIBRIDO
+              salarioReferencial: 1050.0
+              vacantesDisponibles: 3
+              correoContacto: seleccion@techquevedo.ec
+              fechaCierre: '2027-02-15'
+      responses:
+        '200':
+          description: Vacante actualizada y enviada a validación administrativa.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Oferta'
+              example:
+                id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+                empresaId: b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06
+                titulo: Desarrollador Backend Semi-Senior
+                descripcion: Desarrollo de APIs REST y servicios gRPC en Python con PostgreSQL y Docker para empresa tecnológica en Quevedo.
+                carrera: Ingeniería en Software
+                requisitos:
+                  - Python
+                  - FastAPI
+                  - PostgreSQL
+                  - Docker
+                ubicacion: Quevedo
+                modalidad: HIBRIDO
+                salarioReferencial: 1050.0
+                vacantesDisponibles: 3
+                correoContacto: seleccion@techquevedo.ec
+                origen: INTERNA
+                estado: PENDIENTE_VALIDACION
+                fechaCierre: '2027-02-15'
+                fuente: null
+                enlaceOriginal: null
+                creadaEn: '2026-12-04T15:20:00Z'
+                actualizadaEn: '2026-12-04T17:10:00Z'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
+    delete:
+      tags:
+        - Ofertas
+      operationId: cerrarOferta
+      summary: Cerrar una vacante (borrado lógico)
+      description: |
+        Cubre `RF-07` y `RF-09`. Cambia el estado de la oferta a `CERRADA` y registra el evento
+        `oferta.cerrada` en la tabla `outbox_eventos` para su publicación asíncrona en RabbitMQ
+        (`ADR-004`). Operación idempotente: repetirla sobre una vacante ya cerrada responde `204`.
+      x-roles:
+        - EMPRESA
+        - ADMIN
+      responses:
+        '204':
+          description: Vacante cerrada lógicamente sin contenido en el cuerpo.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+
 components:
   securitySchemes:
     BearerAuth:
