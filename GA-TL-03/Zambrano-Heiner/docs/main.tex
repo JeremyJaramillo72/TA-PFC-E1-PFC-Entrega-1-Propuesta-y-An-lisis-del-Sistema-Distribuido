@@ -24,6 +24,7 @@
 \titlespacing*{\section}{0pt}{1.2ex}{0.6ex}
 
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\ghcommit}[1]{\href{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido/commit/#1}{\texttt{#1}}}
 
 \begin{document}
 
@@ -72,26 +73,26 @@ El contrato se especificó en \path{docs/api/openapi.yaml} bajo OpenAPI~3.0.3 \c
 
 \section{Validación del contrato, reglas de estilo y colección de Postman}
 
-El contrato \path{docs/api/openapi.yaml} incluye esquemas con tipos, campos obligatorios y formatos explícitos de fecha (\texttt{date}, \texttt{date-time}), correo (\texttt{email}), número (\texttt{double}, \texttt{int32}), \texttt{uuid} y \texttt{uri}, superando la validación estructural OpenAPI~3.0.3 en Swagger Editor (captura fechada en \path{evidencias/}) y las reglas de estilo definidas en \path{docs/api/redocly.yaml}. La colección \path{docs/api/bolsa_ofertas.postman_collection.json} y el entorno \path{docs/api/bolsa_ofertas.postman_environment.json} (\texttt{Bolsa-UTEQ-Local}) agrupan los 6 endpoints con \texttt{\{\{baseUrl\}\}}, \texttt{\{\{token\}\}}, aserciones automatizadas \texttt{pm.test} (código HTTP, \texttt{X-Correlation-ID}, latencia $\le 300$\,ms y \texttt{ErrorResponse}) y 40 ejemplos de respuesta sincronizados al 100\,\% con el contrato; adicionalmente, el auditor \path{scripts/validar_taller_ga_tl_03.py} verifica de forma reproducible los 43 ejemplos OpenAPI y la paridad exacta con Postman.
+El contrato \path{docs/api/openapi.yaml} incluye esquemas con tipos, campos obligatorios y formatos explícitos de fecha (\texttt{date}, \texttt{date-time}), correo (\texttt{email}), número (\texttt{double}, \texttt{int32}), \texttt{uuid} y \texttt{uri}, validado sin errores en Swagger Editor con tres capturas fechadas (\texttt{04/12/2026}) en \path{evidencias/} (\path{01-validacion-swagger.png}, \path{02-validacion-swagger-endpoints.png} y \path{03-validacion-swagger-schemas.png}) y reglas de estilo en \path{docs/api/redocly.yaml}. La colección \path{docs/api/bolsa_ofertas.postman_collection.json} y el entorno \path{docs/api/bolsa_ofertas.postman_environment.json} (\texttt{Bolsa-UTEQ-Local}) agrupan los 6 endpoints con \texttt{\{\{baseUrl\}\}}, \texttt{\{\{token\}\}}, aserciones \texttt{pm.test} (código HTTP, \texttt{X-Correlation-ID}, latencia $\le 300$\,ms y \texttt{ErrorResponse}), \texttt{3/3} cuerpos de solicitud y \texttt{40/40} respuestas sincronizadas al 100\,\% con el contrato mediante \path{scripts/validar_taller_ga_tl_03.py} (\texttt{43/43} ejemplos OpenAPI válidos).
 
 \section{Tabla de aportes}
 
 \begin{table}[H]
 \centering
-\caption{Aporte individual desarrollado en el taller GA-TL-03 (carpeta \texttt{GA-TL-03/Zambrano-Heiner/}).}
+\caption{Aporte individual y trazabilidad de \textit{commits} en \texttt{GA-TL-03/Zambrano-Heiner/}.}
 \small
-\begin{tabularx}{\textwidth}{@{}p{4.1cm} Y@{}}
+\begin{tabularx}{\textwidth}{@{}p{3.9cm} Y@{}}
 \toprule
-\textbf{Integrante} & \textbf{Aportes realizados} \\
+\textbf{Integrante} & \textbf{Aportes realizados y \textit{commits} verificables en GitHub} \\
 \midrule
-Heiner Ariel Zambrano Ronquillo (\texttt{@Heiner-ZZZ}) & Análisis de los requisitos funcionales del PFC (\texttt{RF-03}, \texttt{RF-07}, \texttt{RF-09}, \texttt{RF-10}) y decisiones \texttt{ADR-003}/\texttt{ADR-004}/\texttt{ADR-006}; diseño del contrato OpenAPI~3.0.3 (\path{openapi.yaml}) y configuración \path{redocly.yaml}; colección Postman con 40 ejemplos y aserciones \texttt{pm.test}; auditor automatizado \path{validar_taller_ga_tl_03.py}; redacción del informe técnico y hoja SGA en \LaTeX. \\
+Heiner Ariel Zambrano Ronquillo (\texttt{@Heiner-ZZZ}) & Estructura y guía (\ghcommit{b0b84b1}); diseño progresivo de \path{openapi.yaml} y \path{redocly.yaml} (\ghcommit{e901a8d}, \ghcommit{0d9572e}, \ghcommit{f9da972}, \ghcommit{c9a2338}, \ghcommit{6353112}); entorno y colección Postman con 40 ejemplos y \texttt{pm.test} (\ghcommit{d9124d8}, \ghcommit{533f49a}, \ghcommit{cc239d0}, \ghcommit{06ced13}, \ghcommit{6eccbea}); auditor QA \path{validar_taller_ga_tl_03.py} (\ghcommit{07b7698}); capturas Swagger Editor (\ghcommit{29cb786}) e informe \LaTeX\ (\ghcommit{1499880}). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Declaración de uso de inteligencia artificial}
 
-En cumplimiento del Encuadre Académico de \texttt{ISR-701}, se declara el uso de un asistente de inteligencia artificial generativa (diciembre de 2026) como apoyo para la estructuración inicial del contrato OpenAPI~3.0.3, la generación de scripts \texttt{pm.test} en Postman, el auditor QA en Python y la maquetación en \LaTeX. Todo el material fue revisado, validado y verificado por el estudiante mediante Swagger Editor, Postman, \path{validar_taller_ga_tl_03.py} (\texttt{43/43} ejemplos OpenAPI y \texttt{40/40} ejemplos Postman conformes) y compilación local con \texttt{pdflatex} + \texttt{biber}.
+En cumplimiento del Encuadre Académico de \texttt{ISR-701}, se declara el uso de \textbf{Google Gemini / Antigravity} (diciembre de 2026) como apoyo técnico para estructurar iterativamente \path{openapi.yaml}, generar los scripts \texttt{pm.test} en Postman, redactar el auditor QA en Python y ajustar la maquetación en \LaTeX. Todas las decisiones de negocio (\texttt{RF-03}, \texttt{RF-07}, \texttt{RF-09}, \texttt{RF-10}), reglas anti-suplantación JWT y evidencias fueron verificadas directamente por el autor mediante validación sin errores en Swagger Editor (\texttt{04/12/2026}), pruebas con \path{validar_taller_ga_tl_03.py}, consulta de DOIs en Crossref y compilación local con \texttt{pdflatex} + \texttt{biber}.
 
 \printbibliography[title={Referencias}]
 

@@ -7,7 +7,7 @@ Entrega individual del contrato OpenAPI 3.0.3, colección Postman con pruebas au
 - **Rol en el PFC:** Responsable de Calidad
 - **Modalidad:** Individual
 
-## Estructura del paquete
+## Estructura en el repositorio
 
 ```text
 GA-TL-03/Zambrano-Heiner/
@@ -22,14 +22,16 @@ GA-TL-03/Zambrano-Heiner/
 │   ├── referencias/
 │   │   └── referencias.bib                        # Bibliografía IEEE (Biber)
 │   ├── main.tex                                   # Informe técnico breve (2 páginas)
-│   ├── main.pdf                                   # Informe técnico compilado
-│   ├── hoja_sga.tex                               # Hoja de entrega SGA (1 sola página)
-│   └── hoja_sga.pdf                               # Hoja de entrega SGA compilada
+│   └── main.pdf                                   # Informe técnico compilado
 ├── scripts/
-│   └── validar_taller_ga_tl_03.py                 # Auditor QA reproducible (OpenAPI + Postman + PDFs)
+│   └── validar_taller_ga_tl_03.py                 # Auditor QA reproducible (OpenAPI + Postman + PDF + evidencias)
 └── evidencias/
-    └── .gitkeep                                   # Captura fechada de validación en Swagger Editor
+    ├── 01-validacion-swagger.png                  # Validación OpenAPI 3.0 en Swagger Editor (con fecha/hora del sistema)
+    ├── 02-validacion-swagger-endpoints.png        # Vista de los 6 endpoints en Swagger Editor (con fecha/hora del sistema)
+    └── 03-validacion-swagger-schemas.png          # Vista de esquemas y formatos en Swagger Editor (con fecha/hora del sistema)
 ```
+
+> **Nota sobre la hoja del SGA:** el PDF de una sola página con los datos del equipo y la URL completa del repositorio en una línea se entrega directamente en la plataforma SGA conforme a la guía de `GA-TL-03`.
 
 ## Endpoints documentados (`servicio-ofertas`)
 
@@ -42,6 +44,17 @@ GA-TL-03/Zambrano-Heiner/
 | `DELETE` | `/api/v1/ofertas/{ofertaId}` | `cerrarOferta` | `EMPRESA`, `ADMIN` | `RF-07`, `RF-09` |
 | `POST` | `/api/v1/ofertas/{ofertaId}/revisiones` | `revisarOferta` | `ADMIN` | `RF-09` |
 
+## Compilación del informe LaTeX (`docs/main.pdf`)
+
+Requiere `pdflatex` y `biber` (MiKTeX o TeX Live; o compilar en Overleaf seleccionando **pdfLaTeX**). Desde `GA-TL-03/Zambrano-Heiner/docs/`:
+
+```powershell
+pdflatex main.tex
+biber main
+pdflatex main.tex
+pdflatex main.tex
+```
+
 ## Verificación automatizada QA
 
 Desde la raíz del repositorio:
@@ -50,4 +63,4 @@ Desde la raíz del repositorio:
 py -3.12 GA-TL-03/Zambrano-Heiner/scripts/validar_taller_ga_tl_03.py
 ```
 
-Valida `openapi.yaml` (`0` errores OpenAPI 3.0.3, `43/43` ejemplos JSON válidos), reglas REST (`/api/v1/`, plural, paginación, `BearerAuth`, `ErrorResponse`), `redocly.yaml`, paridad `40/40` de ejemplos con Postman, presencia de aserciones `pm.test` en los 6 endpoints y existencia de `docs/main.pdf` y `docs/hoja_sga.pdf`.
+Comprueba `openapi.yaml` (`0` errores OpenAPI 3.0.3, `43/43` ejemplos JSON válidos), reglas REST (`/api/v1/`, plural, paginación, `BearerAuth`, `ErrorResponse`), `redocly.yaml`, paridad de `3/3` cuerpos de solicitud y `40/40` respuestas entre OpenAPI y Postman, aserciones `pm.test` en los 6 endpoints, existencia de `docs/main.pdf` y capturas en `evidencias/`.
