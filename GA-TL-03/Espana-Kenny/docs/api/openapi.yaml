@@ -29,7 +29,97 @@ tags:
 security:
   - bearerAuth: []
 
-paths: {}
+paths:
+  /postulaciones:
+    get:
+      tags: [Postulaciones]
+      operationId: listarPostulaciones
+      summary: Listar postulaciones con paginación y filtros
+      description: |
+        - **GRADUADO:** solo recibe sus propias postulaciones (RF-06).
+        - **EMPRESA:** solo recibe postulaciones a sus ofertas (RF-08).
+        - **ADMIN:** recibe todas.
+
+        Responde **404** cuando `page` supera el total de páginas de un resultado que no está vacío.
+        Una consulta sin resultados responde 200 con `contenido` vacío.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Sort'
+        - name: ofertaId
+          in: query
+          description: Filtra las postulaciones de una oferta
+          schema:
+            type: string
+            format: uuid
+          example: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+        - name: estado
+          in: query
+          description: Filtra por estado actual
+          schema:
+            $ref: '#/components/schemas/EstadoPostulacion'
+          example: ENVIADA
+      responses:
+        '200':
+          description: Página de postulaciones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaPostulaciones'
+              examples:
+                paginaPostulaciones:
+                  $ref: '#/components/examples/PaginaPostulaciones'
+        '400':
+          description: Parámetros de consulta inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                sizeFueraDeRango:
+                  $ref: '#/components/examples/ErrorSizeFueraDeRango'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: La página solicitada está fuera de rango
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                paginaFueraDeRango:
+                  $ref: '#/components/examples/ErrorPaginaFueraDeRango'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /postulaciones/{postulacionId}:
+    parameters:
+      - $ref: '#/components/parameters/PostulacionId'
+    get:
+      tags: [Postulaciones]
+      operationId: obtenerPostulacion
+      summary: Consultar una postulación
+      description: |
+        El GRADUADO solo consulta las suyas y la EMPRESA solo las de sus ofertas (RF-06, RF-08).
+        Una postulación ajena responde 404 para no revelar que existe.
+      responses:
+        '200':
+          description: Detalle de la postulación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              examples:
+                postulacionEnRevision:
+                  $ref: '#/components/examples/PostulacionEnRevision'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
 components:
   securitySchemes:
@@ -38,6 +128,51 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: JWT RS256 emitido por servicio-identidad y verificado en Kong API Gateway
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: Número de página, empieza en 1
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        default: 1
+      example: 1
+    Size:
+      name: size
+      in: query
+      description: Cantidad de elementos por página
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+      example: 20
+    Sort:
+      name: sort
+      in: query
+      description: Campo y dirección de orden
+      schema:
+        type: string
+        enum:
+          - 'creadaEn,desc'
+          - 'creadaEn,asc'
+          - 'actualizadaEn,desc'
+          - 'actualizadaEn,asc'
+        default: 'creadaEn,desc'
+      example: 'creadaEn,desc'
+    PostulacionId:
+      name: postulacionId
+      in: path
+      required: true
+      description: Identificador de la postulación
+      schema:
+        type: string
+        format: uuid
+      example: c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
 
   schemas:
     ErrorResponse:
@@ -338,3 +473,73 @@ components:
         path: /api/v1/postulaciones
         correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
         detalles: []
+    ErrorSizeFueraDeRango:
+      summary: Tamaño de página mayor que 100
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 400
+        codigo: SOLICITUD_INVALIDA
+        mensaje: La solicitud contiene datos inválidos.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles:
+          - campo: size
+            mensaje: Debe estar entre 1 y 100.
+    ErrorPaginaFueraDeRango:
+      summary: Página mayor que el total de páginas
+      value:
+        timestamp: '2026-12-04T15:40:00Z'
+        status: 404
+        codigo: PAGINA_FUERA_DE_RANGO
+        mensaje: La página 5 no existe; el resultado tiene 1 página.
+        path: /api/v1/postulaciones
+        correlationId: 1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11
+        detalles:
+          - campo: page
+            mensaje: Debe estar entre 1 y 1.
+    PaginaPostulaciones:
+      summary: Primera página con una postulación
+      value:
+        contenido:
+          - id: c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
+            oferta:
+              id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+              titulo: Desarrollador Backend Junior
+              empresa: Agroindustrial del Litoral S.A.
+              ciudad: Quevedo
+              fechaCierre: '2027-01-15'
+            graduado:
+              id: 7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01
+              nombreCompleto: Andrea Torres Mendoza
+              correo: graduado.demo@uteq.edu.ec
+              carrera: INGENIERIA_SOFTWARE
+            estado: ENVIADA
+            cartaPresentacion: Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.
+            aspiracionSalarial: 875.5
+            creadaEn: '2026-12-04T15:30:00Z'
+            actualizadaEn: '2026-12-04T15:30:00Z'
+        pagina:
+          page: 1
+          size: 20
+          totalElementos: 1
+          totalPaginas: 1
+    PostulacionEnRevision:
+      summary: Postulación que la empresa está revisando
+      value:
+        id: c4d5e6f7-8a9b-4c0d-9e1f-2a3b4c5d6e07
+        oferta:
+          id: 3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05
+          titulo: Desarrollador Backend Junior
+          empresa: Agroindustrial del Litoral S.A.
+          ciudad: Quevedo
+          fechaCierre: '2027-01-15'
+        graduado:
+          id: 7c1f0a52-6f0b-4f0e-9b57-2a4f5d1c8e01
+          nombreCompleto: Andrea Torres Mendoza
+          correo: graduado.demo@uteq.edu.ec
+          carrera: INGENIERIA_SOFTWARE
+        estado: EN_REVISION
+        cartaPresentacion: Soy graduada de Ingeniería en Software de la UTEQ y tengo experiencia con APIs REST en Python y PostgreSQL.
+        aspiracionSalarial: 875.5
+        creadaEn: '2026-12-04T15:30:00Z'
+        actualizadaEn: '2026-12-05T14:00:00Z'
