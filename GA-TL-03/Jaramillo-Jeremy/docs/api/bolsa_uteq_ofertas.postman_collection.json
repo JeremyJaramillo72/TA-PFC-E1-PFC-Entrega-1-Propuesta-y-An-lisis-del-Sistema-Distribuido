@@ -860,6 +860,828 @@
           "body": "{\n  \"timestamp\": \"2026-12-04T10:17:20Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al registrar la nueva oferta laboral.\",\n  \"path\": \"/api/v1/ofertas\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
         }
       ]
+    },
+    {
+      "name": "3. Consultar detalle de oferta por UUID (GET /api/v1/ofertas/{ofertaId})",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas",
+            ":ofertaId"
+          ],
+          "variable": [
+            {
+              "key": "ofertaId",
+              "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+              "description": "Identificador único UUID de la oferta laboral."
+            }
+          ]
+        },
+        "description": "Recupera la ficha completa de una oferta laboral identificada por `ofertaId` (**RF-03**, **RF-10**), incluyendo requisitos, salario referencial, correo de contacto y enlace original cuando proviene de un portal externo. Si la oferta no existe o el rol autenticado no tiene visibilidad sobre su estado, devuelve `404`."
+      },
+      "response": [
+        {
+          "name": "200 OK - Detalle de la oferta laboral encontrado correctamente",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"empresaId\": \"b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06\",\n  \"titulo\": \"Desarrollador Backend Python Junior\",\n  \"descripcion\": \"Desarrollo de APIs REST y microservicios en Python con FastAPI y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Manejo de Python 3.10+ y SQL\",\n    \"Conocimientos básicos de Docker y Git\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 950,\n  \"vacantes\": 2,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"origen\": \"INTERNA\",\n  \"estado\": \"APROBADA\",\n  \"fechaCierre\": \"2027-01-15\",\n  \"fuente\": null,\n  \"enlaceOriginal\": null,\n  \"creadaEn\": \"2026-12-03T15:20:00Z\",\n  \"actualizadaEn\": \"2026-12-03T16:00:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - El parámetro de ruta `ofertaId` no es un UUID válido",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "id-no-valido"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:17:40Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"El identificador ofertaId en la ruta no cumple el formato UUID v4.\",\n  \"path\": \"/api/v1/ofertas/id-no-valido\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"ofertaId\",\n      \"mensaje\": \"Debe corresponder a un identificador UUID válido.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Falta el token Bearer JWT, expiró o su firma RS256 no es válida",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:17:55Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT vigente para consultar el detalle de la oferta.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "404 Not Found - La oferta laboral no existe o no es visible para el rol autenticado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "00000000-0000-4000-8000-000000000999"
+                }
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:18:10Z\",\n  \"status\": 404,\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró la oferta laboral solicitada.\",\n  \"path\": \"/api/v1/ofertas/00000000-0000-4000-8000-000000000999\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno no controlado al consultar la vacante",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:18:25Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al recuperar el detalle de la oferta laboral.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "4. Actualizar oferta laboral por UUID (PUT /api/v1/ofertas/{ofertaId})",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Correlation-ID",
+            "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ofertas",
+            ":ofertaId"
+          ],
+          "variable": [
+            {
+              "key": "ofertaId",
+              "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05",
+              "description": "Identificador único UUID de la oferta laboral."
+            }
+          ]
+        },
+        "description": "Permite a la empresa propietaria (`rol = EMPRESA`) reemplazar los datos editables de su oferta (**RF-07**). Tras modificarse, la oferta regresa al estado `PENDIENTE_VALIDACION` para garantizar control institucional (**RF-09**).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Oferta laboral actualizada correctamente y devuelta a `PENDIENTE_VALIDACION`",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"empresaId\": \"b0d4e6f8-2a3c-4e5f-9a7b-1c2d3e4f5a06\",\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"origen\": \"INTERNA\",\n  \"estado\": \"PENDIENTE_VALIDACION\",\n  \"fechaCierre\": \"2027-01-31\",\n  \"fuente\": null,\n  \"enlaceOriginal\": null,\n  \"creadaEn\": \"2026-12-03T15:20:00Z\",\n  \"actualizadaEn\": \"2026-12-04T09:45:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Datos de actualización inválidos o que incumplen las reglas del esquema",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"correo-invalido\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:18:45Z\",\n  \"status\": 400,\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Los datos enviados para actualizar la vacante contienen errores de validación.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": [\n    {\n      \"campo\": \"correoContacto\",\n      \"mensaje\": \"Debe proporcionar una dirección de correo electrónico válida.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Falta el token Bearer JWT, expiró o su firma RS256 no es válida",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:19:00Z\",\n  \"status\": 401,\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer JWT vigente para actualizar la oferta laboral.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "403 Forbidden - El usuario autenticado no es la empresa propietaria de la oferta",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:19:15Z\",\n  \"status\": 403,\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"Solo la empresa propietaria puede modificar esta vacante laboral.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "404 Not Found - No existe una oferta laboral con el `ofertaId` indicado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "00000000-0000-4000-8000-000000000999"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:19:30Z\",\n  \"status\": 404,\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró la oferta laboral indicada para actualización.\",\n  \"path\": \"/api/v1/ofertas/00000000-0000-4000-8000-000000000999\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        },
+        {
+          "name": "500 Internal Server Error - Error interno no controlado al actualizar la oferta laboral",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/:ofertaId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                ":ofertaId"
+              ],
+              "variable": [
+                {
+                  "key": "ofertaId",
+                  "value": "3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python Semi-Senior\",\n  \"descripcion\": \"Diseño y mantenimiento de microservicios en Python, FastAPI, gRPC, RabbitMQ y PostgreSQL en Quevedo.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Título de Ingeniería en Software o Sistemas\",\n    \"Experiencia práctica en Python 3.10+, gRPC y PostgreSQL\",\n    \"Manejo de Docker Compose y pruebas automatizadas\"\n  ],\n  \"ubicacion\": \"Quevedo, Los Ríos\",\n  \"modalidad\": \"HIBRIDO\",\n  \"salarioReferencial\": 1150,\n  \"vacantes\": 3,\n  \"correoContacto\": \"talento.humano@agroindustrialitoral.ec\",\n  \"fechaCierre\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-ID",
+              "value": "1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-04T10:19:45Z\",\n  \"status\": 500,\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error interno al guardar los cambios de la oferta laboral.\",\n  \"path\": \"/api/v1/ofertas/3f2a9c10-1b7e-4c55-8f0d-6a1e2b3c4d05\",\n  \"correlationId\": \"1d2c3b4a-5f6e-4d7c-8b9a-0f1e2d3c4b11\",\n  \"detalles\": []\n}"
+        }
+      ]
     }
   ],
   "variable": [
