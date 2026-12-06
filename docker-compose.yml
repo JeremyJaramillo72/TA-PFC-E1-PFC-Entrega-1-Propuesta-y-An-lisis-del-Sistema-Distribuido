@@ -283,6 +283,8 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      servicio-identidad:
+        condition: service_healthy
 
   servicio-ofertas:
     build:
@@ -369,8 +371,10 @@ services:
         condition: service_healthy
       servicio-ofertas:
         condition: service_healthy
+      servicio-identidad:
+        condition: service_healthy
 
-  # Servicios asíncronos y CQRS (perfil completo / E3)
+  # Contenedores placeholder multi-stage preparados para E3 (perfil completo; en E2 exponen /health PLACEHOLDER_E3)
   servicio-ingesta:
     profiles: ["completo"]
     build:
