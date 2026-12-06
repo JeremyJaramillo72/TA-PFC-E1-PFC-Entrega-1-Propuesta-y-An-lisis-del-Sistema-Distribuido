@@ -1,6 +1,6 @@
 # Bolsa de Empleos para Graduados UTEQ — Sistema Distribuido (PFC)
 
-Proyecto Fin de Curso — Entrega 1 (`TA-PFC-E1`), asignatura **Aplicaciones Distribuidas (`ISR-701`)**, Universidad Técnica Estatal de Quevedo (UTEQ), SPA 2026-2027.
+Proyecto Fin de Curso — Entregas 1 y 2 (`TA-PFC-E1` / `TA-PFC-E2`), asignatura **Aplicaciones Distribuidas (`ISR-701`)**, Universidad Técnica Estatal de Quevedo (UTEQ), SPA 2026-2027.
 
 ## Entregables del Taller `GA-TL-03` — Diseño y Documentación del API REST con OpenAPI 3
 
@@ -28,7 +28,15 @@ Plataforma distribuida basada en microservicios para gestionar la inserción lab
 
 > **Nota de autoría en GitHub:** la cuenta principal de **Luis Alberto Paca Pilataza** es `@Luis-paca`. El commit `395b1ad` (19/11/2026, Issue `#16`) también corresponde a su autoría y se registró puntualmente bajo su cuenta personal secundaria `@Luispaca2002` debido a una configuración previa en el `.gitconfig` local, corregida posteriormente a `@Luis-paca`.
 
-## Video de presentación
+## Videos de presentación
+
+### Entrega 2 (`TA-PFC-E2`) — Arquitectura de microservicios, API REST y Docker
+Video de presentación del equipo **EJPZ** (5–7 min) demostrando la arquitectura de siete microservicios, Kong API Gateway, el contrato OpenAPI 3 y la prueba de concepto con `docker compose up`.
+
+- **Enlace (YouTube):** https://youtu.be/HctNI_bXYZE
+- **Fecha de grabación:** 5 de diciembre de 2026.
+
+### Entrega 1 (`TA-PFC-E1`) — Propuesta, análisis distribuido y esqueleto gRPC
 Video de presentación del proyecto (5–7 min) correspondiente a la entrega `TA-PFC-E1` de **Aplicaciones Distribuidas (`ISR-701`)**.
 
 - **Enlace (YouTube):** https://youtu.be/5rmrwwglcD4
