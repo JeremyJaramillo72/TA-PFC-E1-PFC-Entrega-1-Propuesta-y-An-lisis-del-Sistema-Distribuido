@@ -419,7 +419,7 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 ### Pendientes para la próxima sesión
 - [x] Incorporar la figura exportada `docs/figuras/c4-nivel3-componentes.png` (`#28`), verificar alineación con `gateway/kong.yml` (`#29`) y cerrar el Issue `#39`.
 - [x] Documentar estrategia de contenerización (`Dockerfile` *multi-stage*, `docker-compose.yml`, redes, volúmenes, `.env.example`, *healthchecks*), comunicación asíncrona (RabbitMQ/Outbox/DLQ) y seguridad entre servicios (Issue `#20`).
-- [ ] Consolidar evidencias finales de la PoC, sesiones de diseño, tabla de aportes E1+E2, hoja SGA de 1 página y compilación final de `docs/main.pdf` (Issue `#40`).
+- [x] Consolidar evidencias finales de la PoC, sesiones de diseño, tabla de aportes E1+E2, hoja SGA de 1 página y compilación final de `docs/main.pdf` (Issue `#40`).
 
 ---
 
@@ -470,8 +470,8 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 - Se reemplazaron tokens monolíticos largos por `\path{...}` en las nuevas secciones de `docs/main.tex`, conservando `0` errores, `0` `Overfull \hbox` y `18/18` citas IEEE resueltas.
 
 ### Pendientes para la próxima sesión
-- [ ] Actualizar `docs/hoja_sga.tex` a versión 2.0 (1 sola página, URL sin `.git`) e integrar en `docs/main.tex` la sección de Prueba de Concepto Funcional con las 2 fotografías de diseño, las 4 capturas obligatorias y el tablero GitHub Projects actualizado (`#40`).
-- [ ] Consolidar tabla de aportes E1+E2, declaración de uso de IA, verificación final de compilación (`docs/main.pdf` y `docs/hoja_sga.pdf`) y cierre de `BITACORA.md` (`Closes #40`).
+- [x] Actualizar `docs/hoja_sga.tex` a versión 2.0 (1 sola página, URL sin `.git`) e integrar en `docs/main.tex` la sección de Prueba de Concepto Funcional con las 2 fotografías de diseño, las 4 capturas obligatorias y el tablero GitHub Projects actualizado (`#40`).
+- [x] Consolidar tabla de aportes E1+E2, declaración de uso de IA, verificación final de compilación (`docs/main.pdf` y `docs/hoja_sga.pdf`) y cierre de `BITACORA.md` (`Closes #40`).
 
 ---
 
@@ -495,7 +495,34 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 - Se levantó el stack Docker Compose completo y se validaron `5/5` pruebas E2E en vivo contra Kong (`test_integracion_stack_e2_qa.py`), generando las capturas fechadas `evidencias/captura_qa_gateway_sin_token.png`, `evidencias/captura_qa_gateway_con_token.png` y `evidencias/captura_pruebas_e2e_kong.png` (`hp\heiner`, `HP`, `2026-12-05`).
 
 ### Pendientes para la próxima sesión
-- [ ] Consolidar evidencias y hoja SGA en el cierre documental de Entrega 2 (`#40`).
+- [x] Consolidar evidencias y hoja SGA en el cierre documental de Entrega 2 (`#40`).
+
+---
+
+## Sesión 18 — 05/12/2026
+
+- **Hora:** 07:25 – 21:05
+- **Modalidad:** Cierre documental, integración de evidencias E2 y compilación final (`Closes #40`)
+- **Presentes:** Luis Alberto Paca Pilataza (coordinación síncrona con Luis Jeremy Jaramillo Acosta, Kenny Isaías España Vera y Heiner Ariel Zambrano Ronquillo)
+
+### Temas tratados
+1. Actualización y compilación verificada de `docs/hoja_sga.tex` y `docs/hoja_sga.pdf` a Entrega 2 (`TA-PFC-E2`, versión 2.0, docente y paralelo "A", exactamente 1 sola página y URL completa sin `.git` en una línea, `1eec404`).
+2. Integración en `docs/main.tex` de la sección **Prueba de concepto funcional y evidencias de ejecución (Entrega 2)**: bosquejo a mano (`e2_sesion_diseno_01.jpeg`), segunda sesión colaborativa en Discord con los 4 integrantes (`e2_sesion_diseno_02.jpeg`), despliegue `docker compose up` con `13/13` contenedores `healthy` (`captura_docker_healthy.png`), llamadas reales vía Kong con JWT `RS256` (`200`) y sin token (`401 ErrorResponse`), suite E2E en vivo (`captura_pruebas_e2e_kong.png`) y enlace al video oficial de E2 (`https://youtu.be/HctNI_bXYZE`, `a8527e2`).
+3. Auditoría integral de coherencia y tipografía de `docs/main.tex` (`359188e`): actualización del Resumen ejecutivo, `OE-02`, `tab:comunicacion` (`ADR-004`) y `tab:cronograma` (Semana 6), corrección de 10 verbos HTTP en `\path{...}`, ajustes de cortes con `\allowbreak` en `tab:descomposicion-microservicios`, `tab:comunicacion` y `tab:eventos-amqp`, URL en una sola línea en la portada y eliminación de muletillas residuales.
+4. Actualización de `evidencias/tablero_github_projects.png` con los issues E1 y E2 en `Done` y la planificación de E3 (`#41`–`#43`) en `Todo`, adición de `tab:aportes-e2` con todos los commits e issues reales de E2 de los cuatro integrantes, actualización de la Declaración de uso de IA y compilación limpia definitiva de `docs/main.pdf`.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D32 | Cerrar la Entrega 2 (`TA-PFC-E2`, versión 2.0) con `docs/main.pdf` compilado en limpio (`pdflatex -> biber -> pdflatex -> pdflatex`, `0` errores, `0 Overfull \hbox`, `18/18` citas IEEE, +29 páginas nuevas sobre E1), `docs/hoja_sga.pdf` de 1 página (subido por un único integrante al SGA) y tablero actualizado en `evidencias/tablero_github_projects.png`. | Luis Paca / Equipo EJPZ | `docs/main.tex`, `docs/main.pdf`, `docs/hoja_sga.pdf`, `evidencias/tablero_github_projects.png`, `BITACORA.md` — `Closes #40` |
+
+### Problemas resueltos
+- Se eliminaron todas las discrepancias residuales de E1 en el documento acumulativo (Resumen ejecutivo, `OE-02`, protocolo Kong→FastAPI en `tab:comunicacion` y fechas de Semana 6 en `tab:cronograma`), garantizando consistencia total con `ADR-003`–`ADR-006`, `gateway/kong.yml` y `docker-compose.yml`.
+- Se confirmó la compilación reproducible desde cero con `0` errores, `0` citas indefinidas y `0` desbordes horizontales (`Overfull \hbox`), así como el cumplimiento de `tests/test_referencias_bib.py`.
+
+### Pendientes para la próxima entrega (E3)
+- [ ] Ejecutar la implementación completa de la Semana 7 (`PE-U2`) y activar los microservicios restantes del perfil `completo` (`#9`).
+- [ ] Iniciar las tareas de Entrega 3 asignadas en `Todo` en GitHub Projects (`#41`, `#42` y `#43`).
 
 ---
 
