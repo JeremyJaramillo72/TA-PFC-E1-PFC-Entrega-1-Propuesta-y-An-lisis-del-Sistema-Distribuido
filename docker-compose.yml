@@ -263,6 +263,8 @@ services:
       PERFILES_DB_NAME: ${PERFILES_DB_NAME:?Defina PERFILES_DB_NAME en .env}
       PERFILES_DB_USER: ${PERFILES_DB_USER:?Defina PERFILES_DB_USER en .env}
       PERFILES_DB_PASSWORD: ${PERFILES_DB_PASSWORD:?Defina PERFILES_DB_PASSWORD en .env}
+      # Solo en development: agrega la cuenta de demostración al padrón ficticio de graduados.
+      DEMO_GRAD_EMAIL: ${DEMO_GRAD_EMAIL:-}
       JWT_ISSUER: ${JWT_ISSUER:?Defina JWT_ISSUER en .env}
       JWT_AUDIENCE: ${JWT_AUDIENCE:?Defina JWT_AUDIENCE en .env}
       JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/var/run/bolsa-secrets/jwt_public.pem}
@@ -320,9 +322,8 @@ services:
       servicio-identidad:
         condition: service_healthy
 
-  # Activar en arranque por defecto al integrar src/servicio_postulaciones/app.py (#9)
+  # Postulaciones: REST + clientes gRPC (perfiles/ofertas) + outbox y saga de oferta.cerrada (#9)
   servicio-postulaciones:
-    profiles: ["completo"]
     build:
       context: .
       dockerfile: src/servicio_postulaciones/Dockerfile

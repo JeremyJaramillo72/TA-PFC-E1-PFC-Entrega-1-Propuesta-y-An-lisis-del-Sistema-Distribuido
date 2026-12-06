@@ -187,17 +187,17 @@ Desde la raíz del repositorio:
 docker compose up -d --build
 ```
 La primera vez descarga las imágenes base y construye los servicios (varios minutos según la conexión).
-Se levantan 13 contenedores:
+Se levantan 14 contenedores:
 
 | Capa | Contenedores |
 | :--- | :--- |
 | Borde | `bolsa-kong-gateway`, `bolsa-redis-gateway` |
 | Mensajería | `bolsa-rabbitmq` |
-| Microservicios | `bolsa-servicio-identidad`, `bolsa-servicio-perfiles`, `bolsa-servicio-ofertas` |
+| Microservicios | `bolsa-servicio-identidad`, `bolsa-servicio-perfiles`, `bolsa-servicio-ofertas`, `bolsa-servicio-postulaciones` |
 | Datos (PostgreSQL 16) | `bolsa-bd-identidad`, `bolsa-bd-perfiles`, `bolsa-bd-ofertas`, `bolsa-bd-postulaciones`, `bolsa-bd-ingesta`, `bolsa-bd-notificaciones`, `bolsa-bd-reportes` |
 
-Los servicios que aún están en desarrollo (`postulaciones`, `ingesta`, `notificaciones` y `reportes`)
-pertenecen al perfil `completo` y se agregan con `docker compose --profile completo up -d --build`.
+Los servicios que aún están en desarrollo (`ingesta`, `notificaciones` y `reportes`) pertenecen al
+perfil `completo` y se agregan con `docker compose --profile completo up -d --build`.
 
 ### 3. Verificar que todo esté saludable
 ```bash
@@ -242,6 +242,25 @@ TOKEN=$(curl -s -X POST http://localhost:8000/api/v1/auth/login \
 curl -i http://localhost:8000/api/v1/ofertas -H "Authorization: Bearer $TOKEN"
 ```
 
+**c) Registro, perfil y postulación.** Todas las rutas pasan por Kong (`http://localhost:8000`) con el
+`accessToken` de la cuenta correspondiente; el detalle de cada cuerpo y respuesta está en
+[`api/openapi.yaml`](api/openapi.yaml).
+
+| Paso | Endpoint | Rol | Resultado esperado |
+| :--- | :--- | :--- | :--- |
+| 1 | `POST /api/v1/auth/registro` | Público | `201` con la cuenta creada; `409` si el correo ya existe |
+| 2 | `PUT /api/v1/perfiles/me` | `GRADUADO` | `200`; el nombre y la carrera salen del padrón ficticio de graduados |
+| 3 | `PUT /api/v1/perfiles/me/cv` (`application/pdf`, máx. 5 MB) | `GRADUADO` | `204`; `413` si supera el tamaño |
+| 4 | `POST /api/v1/postulaciones` con `Idempotency-Key` | `GRADUADO` | `201`; repetir la misma clave devuelve `200` con la misma postulación |
+| 5 | `GET /api/v1/perfiles/{graduadoId}` | `EMPRESA` | `200` solo si el graduado postuló a una de sus ofertas; `403` en otro caso |
+| 6 | `PUT /api/v1/postulaciones/{id}/estado` | `EMPRESA` | `200`; una transición no permitida responde `409` |
+| 7 | `DELETE /api/v1/ofertas/{id}` | `EMPRESA` | `204`; la saga de `oferta.cerrada` pasa a `CERRADA` las postulaciones abiertas |
+
+En el paso 4, `servicio-postulaciones` consulta por gRPC a `servicio-perfiles` (`VerificarElegibilidad`) y a
+`servicio-ofertas` (`VerificarVacante`) con plazo de 2 s, reintentos y *circuit breaker*; si alguno no
+responde, la API devuelve `503` con `Retry-After`. El evento `postulacion.registrada` es el que habilita a la
+empresa para ver el perfil y el CV del postulante (paso 5).
+
 ### Evidencias de autenticación en el API Gateway
 Capturas tomadas con el entorno levantado con `docker compose up -d --build`; en cada una se ven el usuario
 (`whoami`), el equipo (`hostname`) y la fecha y hora del sistema.
@@ -265,6 +284,7 @@ docker compose down -v     # además borra los volúmenes (bases de datos y clav
 | `dependency failed to start: container bolsa-rabbitmq is unhealthy` | RabbitMQ tardó más que su chequeo de salud (equipos con poca RAM): esperar a que quede `healthy` y repetir `docker compose up -d` |
 | Kong queda en `starting` o se reinicia | `servicio-identidad` aún no generó la clave pública: revisar `docker compose logs servicio-identidad` |
 | `401` aun enviando un token | El token venció (15 min) o se generó antes de recrear el volumen de claves: volver a iniciar sesión |
+| `502` de Kong justo después de reconstruir un servicio | Kong conserva la dirección del contenedor anterior: ejecutar `docker compose restart kong-gateway` |
 | `429 LIMITE_EXCEDIDO` en el login | Se superaron 10 intentos por minuto: esperar el tiempo indicado en `Retry-After` |
 
 ## Compilación del informe técnico (LaTeX)
