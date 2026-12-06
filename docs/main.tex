@@ -9,6 +9,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{longtable}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \usepackage[backend=biber,style=ieee]{biblatex}
@@ -1042,16 +1043,25 @@ El diseño de la \textbf{Bolsa de Empleos para Graduados UTEQ} contempla diez ri
 
 Los riesgos \textbf{R4}, \textbf{R5} y \textbf{R6} cubren fallos propios del dominio universitario (duplicación de postulaciones, particiones contra el padrón y exposición de datos personales), mientras que \textbf{R7}--\textbf{R10} abordan riesgos introducidos en la Entrega~2: pérdida de eventos sin \textit{Outbox}, desincronización de claves \texttt{RS256} en Kong, fallos de \textit{rate limiting} en Redis y saturación de memoria al orquestar las siete bases de datos en contenedor. La Tabla~\ref{tab:riesgos} resume para cada riesgo su origen, probabilidad, impacto, modelo formal de fallo, medida de mitigación y verificación técnica concreta.
 
-\begin{table}[htbp]
-\centering
-\caption{Matriz de riesgos técnicos, modelos de fallo, mitigación y verificación.}
-\label{tab:riesgos}
-\footnotesize
+{\footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.75cm} >{\raggedright\arraybackslash}p{2.65cm} >{\centering\arraybackslash}p{1.25cm} >{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.80cm}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.75cm} >{\raggedright\arraybackslash}p{2.70cm} >{\centering\arraybackslash}p{1.25cm} >{\raggedright\arraybackslash}p{2.10cm} >{\raggedright\arraybackslash}p{4.10cm} >{\raggedright\arraybackslash}p{2.80cm}}
+\caption{Matriz de riesgos técnicos, modelos de fallo, mitigación y verificación.}
+\label{tab:riesgos} \\
 \toprule
 \textbf{Riesgo / Origen} & \textbf{Descripción técnica} & \textbf{Prob. / Imp.} & \textbf{Modelo de fallo} & \textbf{Medida de mitigación} & \textbf{Verificación concreta} \\
 \midrule
+\endfirsthead
+\multicolumn{6}{l}{\footnotesize\textit{(Continuación de la Tabla~\ref{tab:riesgos})}} \\
+\toprule
+\textbf{Riesgo / Origen} & \textbf{Descripción técnica} & \textbf{Prob. / Imp.} & \textbf{Modelo de fallo} & \textbf{Medida de mitigación} & \textbf{Verificación concreta} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{\footnotesize\textit{(Continúa en la página siguiente)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
 \textbf{R1}\newline FORM-AC-01\newline (Rama~B) & Acoplamiento con el \textit{web scraping}: portales externos lentos o caídos saturan hilos o la BD y propagan el fallo en cascada \cite{janardhan2021outage,zheng2026tolerance}. & Alta /\newline Alto & Temporización y omisión en cascada & Contenedor aislado, cola RabbitMQ/\texttt{AMQP}, \textit{timeouts} estrictos y patrón \textit{Circuit Breaker} (\texttt{RNF-02}). & Inyectar retardo o caída al recolector bajo carga y medir $p95 \le 300\text{ ms}$ con 0 errores en Postulaciones. \\
 \addlinespace
 \textbf{R2}\newline FORM-AC-01\newline (Rama~C) & Dependencia circular entre 2FA/alertas y SMTP externo: una caída de correo bloquea el acceso de administradores UTEQ (análogo al bloqueo \textit{out-of-band} de Meta) \cite{janardhan2021outage}. & Media /\newline Alto & Omisión de mensajes & Despacho asíncrono vía \texttt{AMQP} con \textit{exponential backoff} y respaldo \textit{out-of-band} (códigos de recuperación o TOTP) para administradores. & Desconectar el SMTP simulado y confirmar acceso administrativo por respaldo y retención intacta de eventos en cola. \\
@@ -1071,9 +1081,8 @@ Los riesgos \textbf{R4}, \textbf{R5} y \textbf{R6} cubren fallos propios del dom
 \textbf{R9}\newline Propio E2\newline (\texttt{ADR-006}) & Indisponibilidad temporal de \path{redis-gateway} bloqueando el tráfico legítimo en la pasarela API. & Baja /\newline Medio & \textit{Crash-stop} de dependencia & Política \texttt{fault\_tolerant: true} y \texttt{redis\_timeout: 1000 ms} en Kong para permitir continuidad degradada ante fallo de Redis. & Detener \path{redis-gateway} en pruebas de integración y comprobar que las rutas autenticadas no retornan \texttt{500}. \\
 \addlinespace
 \textbf{R10}\newline Propio E2\newline (\texttt{ADR-005}) & Saturación de RAM o fallos de arranque en frío al levantar siete PostgreSQL y contenedores en un entorno local limitado. & Media /\newline Medio & Agotamiento de recursos & Límites \texttt{shared\_buffers=32MB} y \texttt{max\_connections=30} en \path{docker-compose.yml}, perfil \texttt{completo} opcional y \textit{healthchecks} escalonados \cite{ramasamy2023hacm}. & Validar \texttt{docker compose config}, redes \texttt{internal: true} y \textit{healthchecks} mediante \path{test_coherencia_arquitectura_e2.py}. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\end{longtable}
+}
 
 \section{Plan del proyecto}
 
@@ -1088,12 +1097,12 @@ El seguimiento de tareas se realiza mediante el tablero público \texttt{TA-PFC-
     \item \textbf{Responsable de Documentación (Luis Alberto Paca Pilataza):} contrato de interfaz inicial, consolidación del informe LaTeX en formato IEEE, gestión de \texttt{BITACORA.md} y documentación técnica.
 \end{itemize}
 
-La Figura~\ref{fig:tablero-projects} evidencia el estado del tablero en GitHub Projects con las tareas de \texttt{E1} asignadas y cerradas por rol y los cuatro \textit{issues} de planificación de \texttt{E2} (\texttt{\#6}, \texttt{\#7}, \texttt{\#9} y \texttt{\#20}).
+La Figura~\ref{fig:tablero-projects} evidencia el estado actualizado del tablero público en GitHub Projects al cierre de la Entrega~2 (\texttt{05/12/2026}), mostrando las tareas cerradas en \texttt{Done} de \texttt{E1} y \texttt{E2} (\texttt{\#6}, \texttt{\#7}, \texttt{\#20} y \texttt{\#28}--\texttt{\#39}), el cierre documental en curso (\texttt{\#40}) y la planificación abierta en \texttt{Todo} para la Entrega~3 (\texttt{\#41}, \texttt{\#42} y \texttt{\#43}).
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.96\textwidth]{../evidencias/tablero_github_projects.png}
-    \caption{Tablero público \texttt{TA-PFC-E1 - Bolsa de Empleos UTEQ} en GitHub Projects con los \textit{issues} de E1 y la planificación inicial de E2 asignados por integrante.}
+    \includegraphics[width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{../evidencias/tablero_github_projects.png}
+    \caption{Tablero público \texttt{TA-PFC-E1 - Bolsa de Empleos UTEQ} en GitHub Projects actualizado al 5 de diciembre de 2026 con los \textit{issues} de E1 y E2 completados en \texttt{Done} y la planificación de E3 (\texttt{\#41}--\texttt{\#43}) en \texttt{Todo}.}
     \label{fig:tablero-projects}
 \end{figure}
 
@@ -1225,7 +1234,7 @@ Con el objetivo de demostrar que el diseño de microservicios, API Gateway, segu
 
 \subsection{Sesiones de diseño y bosquejo manual de la arquitectura E2}
 
-Antes de codificar \path{gateway/kong.yml} y los manifiestos de contenedores, el equipo consolidó en papel la partición definitiva en siete microservicios, las rutas externas \path{/api/v1/*}, los puertos internos (\texttt{:8001}--\texttt{:8005} HTTP y \texttt{:50051}/\texttt{:50052} gRPC), el control de tasa en Redis y el bus de eventos \texttt{bolsa.eventos} con cola muerta \texttt{DLQ}. La Figura~\ref{fig:e2-bosquejo-mano} muestra el bosquejo a mano fechado el 5 de diciembre de 2026 correspondiente a esta definición arquitectónica.
+Antes de consolidar \path{gateway/kong.yml} y los manifiestos de contenedores, el equipo documentó el diseño de la Entrega~2 mediante dos evidencias complementarias. En primer lugar, la Figura~\ref{fig:e2-bosquejo-mano} recoge el bosquejo a mano fechado el 5 de diciembre de 2026 con la partición definitiva en siete microservicios, las rutas externas \path{/api/v1/*}, los puertos internos (\texttt{:8001}--\texttt{:8005} HTTP y \texttt{:50051}/\texttt{:50052} gRPC), el control de tasa en Redis y el bus de eventos \texttt{bolsa.eventos} con cola muerta \texttt{DLQ}. En segundo lugar, la Figura~\ref{fig:e2-sesion-equipo} muestra la sesión de trabajo colaborativa realizada por los cuatro integrantes en Discord el 4 de diciembre de 2026 (\texttt{20:14}), revisando conjuntamente las reglas de \path{gateway/kong.yml} y la orquestación de \path{docker-compose.yml}.
 
 \begin{figure}[htbp]
     \centering
@@ -1234,7 +1243,12 @@ Antes de codificar \path{gateway/kong.yml} y los manifiestos de contenedores, el
     \label{fig:e2-bosquejo-mano}
 \end{figure}
 
-% Pendiente (#40): incorporar segunda fotografía de sesión de trabajo del equipo (e2_sesion_diseno_02) al cierre de evidencias.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../evidencias/e2_sesion_diseno_02.jpeg}
+    \caption{Sesión de diseño y revisión conjunta en Discord con los cuatro integrantes visibles (\texttt{04/12/2026 20:14}), validando la configuración declarativa de \texttt{gateway/kong.yml} (\textit{rate limiting} y código \texttt{429}) y \texttt{docker-compose.yml}.}
+    \label{fig:e2-sesion-equipo}
+\end{figure}
 
 \subsection{Despliegue saludable con \texttt{docker compose up}}
 
@@ -1281,16 +1295,18 @@ De forma complementaria, la suite \path{tests/test_integracion_stack_e2_qa.py} s
     \label{fig:e2-pruebas-e2e}
 \end{figure}
 
+La demostración completa de esta prueba de concepto desde \texttt{docker compose up}, junto con la exposición por rol de los cuatro integrantes, se encuentra publicada en el video oficial de la Entrega~2 (5 de diciembre de 2026, enlazado en \path{README.md}): \url{https://youtu.be/HctNI_bXYZE}.
+
 \section{Tabla de aportes individuales}
 
-La Tabla~\ref{tab:aportes} consolida la participación verificable de cada integrante en el repositorio público durante la Entrega~1 (\texttt{TA-PFC-E1}), con enlaces directos a los \textit{commits} e \textit{issues} registrados en GitHub.
+Las Tablas~\ref{tab:aportes} y~\ref{tab:aportes-e2} consolidan la participación verificable de cada integrante en el repositorio público durante la Entrega~1 (\texttt{TA-PFC-E1}) y la Entrega~2 (\texttt{TA-PFC-E2}), con enlaces directos a sus \textit{commits} e \textit{issues} en GitHub.
 
 \begin{table}[htbp]
 \newcommand{\ghrepo}{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido}
 \newcommand{\ghcommit}[1]{\href{\ghrepo/commit/#1}{\texttt{#1}}}
 \newcommand{\ghissue}[1]{\href{\ghrepo/issues/#1}{\texttt{\##1}}}
 \centering
-\caption{Aportes individuales verificables por integrante (commits e issues en GitHub).}
+\caption{Aportes individuales verificables por integrante en la Entrega~1 (\texttt{TA-PFC-E1}).}
 \label{tab:aportes}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -1309,13 +1325,39 @@ Luis Alberto Paca Pilataza\newline (\texttt{@Luis-paca}) & Responsable de Docume
 \end{tabularx}
 \end{table}
 
+\begin{table}[htbp]
+\newcommand{\ghrepo}{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido}
+\newcommand{\ghcommit}[1]{\href{\ghrepo/commit/#1}{\texttt{#1}}}
+\newcommand{\ghissue}[1]{\href{\ghrepo/issues/#1}{\texttt{\##1}}}
+\centering
+\caption{Aportes individuales verificables por integrante en la Entrega~2 (\texttt{TA-PFC-E2}, commits e issues en GitHub).}
+\label{tab:aportes-e2}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.95cm} >{\raggedright\arraybackslash}p{1.70cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.25cm} >{\raggedright\arraybackslash}p{1.85cm}}
+\toprule
+\textbf{Integrante (GitHub)} & \textbf{Rol} & \textbf{Principales entregables en E2} & \textbf{Commits verificables} & \textbf{Issues} \\
+\midrule
+Luis Jeremy Jaramillo Acosta\newline (\texttt{@JeremyJaramillo72}) & Arquitecto & \texttt{ADR-003} a \texttt{ADR-006}, \path{.env.example}, diagrama C4 Nivel~3 (\texttt{.drawio} y PNG HD), Kong Gateway (\path{kong.yml}, \path{entrypoint.sh}, \path{bolsa-error-formatter}), 7 \texttt{Dockerfile} \textit{multi-stage}, \path{docker-compose.yml} con 7 redes \texttt{internal: true}, bosquejo a mano, sesión de diseño, captura \texttt{13/13 healthy} y enlace del video E2 en \texttt{README.md}. & \ghcommit{b9b01d5}, \ghcommit{dea8391}, \ghcommit{4e323dd}, \ghcommit{002777b}, \ghcommit{2e8763c}, \ghcommit{b0607b6}, \ghcommit{be9518e}, \ghcommit{897c239}, \ghcommit{044ed34}, \ghcommit{c455c1d}, \ghcommit{feaf3e4}, \ghcommit{ac772e0}, \ghcommit{a8527e2} & E2: \ghissue{6}, \ghissue{27}, \ghissue{28}, \ghissue{29}, \ghissue{30}\newline E3: \ghissue{42} \\
+\addlinespace[4pt]
+Kenny Isaías España Vera\newline (\texttt{@kespanav}) & Líder de Desarrollo & \texttt{OfertaService.\allowbreak VerificarVacante} en \path{bolsa_uteq.proto}, contrato \path{api/openapi.yaml} (18 rutas, 24 operaciones) y pruebas, implementación de \path{servicio-identidad} (Argon2id, JWT \texttt{RS256}, JWKS, \textit{refresh}) y \path{servicio-ofertas} (REST, gRPC, \textit{Outbox} AMQP y pruebas PostgreSQL), \path{probar_gateway.ps1}, capturas JWT/\texttt{401} y guía Docker en \texttt{README.md}. & \ghcommit{9203f25}, \ghcommit{192a383}, \ghcommit{3b2d1eb}, \ghcommit{fcbda79}, \ghcommit{022a42b}, \ghcommit{de3a6b2}, \ghcommit{2f6823f}, \ghcommit{442dad5}, \ghcommit{dcb2164}, \ghcommit{dc84c13}, \ghcommit{820ac83}, \ghcommit{cb39fdf}, \ghcommit{022a416}, \ghcommit{0bcb28a}, \ghcommit{8175590}, \ghcommit{d84b7df}, \ghcommit{d350a1c}, \ghcommit{0cefb7d}, \ghcommit{aa48079}, \ghcommit{8b9261e} & E2: \ghissue{9}, \ghissue{31}, \ghissue{32}, \ghissue{33}, \ghissue{34} \\
+\addlinespace[4pt]
+Heiner Ariel Zambrano Ronquillo\newline (\texttt{@Heiner-ZZZ}) & Responsable de Calidad & 5 artículos IEEE y verificador Crossref (\texttt{18/18}), cifras \texttt{SPA 2026--2027} y criterios RF/RNF, auditoría y captura OpenAPI (\texttt{0} errores), suite QA de coherencia E2, secciones de resiliencia, matriz de trazabilidad, CAP/PACELC (7 servicios) y riesgos \texttt{R7}--\texttt{R10}, conformidad \path{servicio-ofertas}/\textit{Outbox}, suite E2E en vivo contra Kong y Sesión~17. & \ghcommit{7415e10}, \ghcommit{21111c8}, \ghcommit{1b952da}, \ghcommit{5d1e775}, \ghcommit{c0d6f45}, \ghcommit{bfac19c}, \ghcommit{927b03f}, \ghcommit{69de1a5}, \ghcommit{e5b7432}, \ghcommit{90375cd}, \ghcommit{0c7fa7f}, \ghcommit{3e09079} & E2: \ghissue{7}, \ghissue{35}, \ghissue{36}, \ghissue{37}\newline E3: \ghissue{43} \\
+\addlinespace[4pt]
+Luis Alberto Paca Pilataza\newline (\texttt{@Luis-paca}) & Responsable de Documentación & Portada v2.0, registro de cambios, costos de distribuir, trazabilidad entrevista/minuto en \texttt{RF-01}--\texttt{RF-10}, secciones de 7 microservicios/C4-N3, Kong, OpenAPI~3, \texttt{ADR-003}--\texttt{ADR-006}, 6 esquemas JSON Schema en \path{docs/eventos/}, RabbitMQ/\textit{Outbox}/DLQ, seguridad \texttt{RS256}, Docker, PoC E2, \path{hoja_sga.tex}/\texttt{.pdf} v2.0, \texttt{BITACORA.md} y compilación sin desbordes. & \ghcommit{83c2f13}, \ghcommit{66678cb}, \ghcommit{5383c32}, \ghcommit{487033a}, \ghcommit{a632f45}, \ghcommit{b616e81}, \ghcommit{58a20ef}, \ghcommit{1eec404}, \ghcommit{b6d31df}, \ghcommit{d7b8a4f}, \ghcommit{359188e} & E2: \ghissue{20}, \ghissue{38}, \ghissue{39}, \ghissue{40}\newline E3: \ghissue{41} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+
 \section{Declaración de uso de inteligencia artificial}
 
-Para la elaboración de esta entrega, el equipo utilizó herramientas de inteligencia artificial generativa únicamente como apoyo editorial y de formato. Se empleó el modelo Google Gemini (versión Gemini~4, noviembre de 2026) como apoyo complementario, manteniendo el equipo la autoría de las decisiones arquitectónicas, la implementación y las pruebas.
+Para la elaboración de las Entregas~1 y~2, el equipo utilizó herramientas de inteligencia artificial generativa únicamente como apoyo editorial y de formato. Se empleó el modelo Google Gemini (versión Gemini~4, noviembre--diciembre de 2026) como apoyo complementario, manteniendo el equipo la autoría de las decisiones arquitectónicas, la implementación de microservicios y las pruebas automatizadas.
 
-Google Gemini~4 se utilizó exclusivamente para detectar faltas ortográficas, identificar puntos y comas omitidos o mal ubicados y sugerir ajustes para mejorar la claridad de la redacción. También se empleó para revisar la estructura del documento en \LaTeX, identificar posibles errores de sintaxis y sugerir ajustes en la alineación y distribución de las filas y columnas de las tablas y matrices.
+Google Gemini~4 se utilizó exclusivamente para detectar faltas ortográficas, corregir puntuación, mejorar la claridad de redacción técnica y revisar la estructura del documento en \LaTeX\ —incluyendo sintaxis, saltos de línea y distribución de columnas en tablas y matrices para mantener cero desbordes horizontales (\texttt{Overfull \textbackslash hbox}).
 
-\textbf{Verificación realizada por el equipo:} cada sugerencia de ortografía, puntuación y formato en \LaTeX\ propuesta por Google Gemini~4 fue revisada manualmente por los integrantes antes de aplicarla al repositorio, comprobando que se mantuviera íntegro el sentido técnico de cada sección; posteriormente, el equipo validó la estructura final compilando \path{docs/main.tex} con \texttt{pdflatex} y \texttt{biber} para verificar cero errores de sintaxis, cero citas sin resolver y la correcta alineación visual de tablas, figuras y referencias en el documento PDF.
+\textbf{Verificación realizada por el equipo:} cada sugerencia de ortografía, puntuación y formato en \LaTeX\ propuesta por Google Gemini~4 fue revisada manualmente por los integrantes antes de aplicarla al repositorio, comprobando la correspondencia exacta con los artefactos reales (\texttt{api/\allowbreak openapi.yaml}, \texttt{gateway/\allowbreak kong.yml}, \texttt{docker-\allowbreak compose.yml}, \texttt{docs/\allowbreak eventos/} y \texttt{docs/\allowbreak adr/}). Finalmente, el equipo validó la compilación completa de \texttt{docs/\allowbreak main.tex} y \texttt{docs/\allowbreak hoja\_sga.tex} mediante \texttt{pdflatex} y \texttt{biber} (cero errores, cero citas sin resolver y cero \texttt{Overfull \textbackslash hbox}), complementada con \texttt{openapi\_spec\_validator}, \texttt{jsonschema} y las suites \texttt{unittest} del repositorio.
 
 \printbibliography[title={Referencias}]
 
