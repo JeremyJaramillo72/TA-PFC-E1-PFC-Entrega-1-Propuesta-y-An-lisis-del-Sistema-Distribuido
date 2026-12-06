@@ -507,7 +507,7 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 
 ### Temas tratados
 1. Actualización y compilación verificada de `docs/hoja_sga.tex` y `docs/hoja_sga.pdf` a Entrega 2 (`TA-PFC-E2`, versión 2.0, docente y paralelo "A", exactamente 1 sola página y URL completa sin `.git` en una línea, `1eec404`).
-2. Integración en `docs/main.tex` de la sección **Prueba de concepto funcional y evidencias de ejecución (Entrega 2)**: bosquejo a mano (`e2_sesion_diseno_01.jpeg`), segunda sesión colaborativa en Discord con los 4 integrantes (`e2_sesion_diseno_02.jpeg`), despliegue `docker compose up` con `13/13` contenedores `healthy` (`captura_docker_healthy.png`), llamadas reales vía Kong con JWT `RS256` (`200`) y sin token (`401 ErrorResponse`), suite E2E en vivo (`captura_pruebas_e2e_kong.png`) y enlace al video oficial de E2 (`https://youtu.be/HctNI_bXYZE`, `a8527e2`).
+2. Integración en `docs/main.tex` de la sección **Prueba de concepto funcional y evidencias de ejecución (Entrega 2)**: bosquejo a mano (`e2_sesion_diseno_01.jpeg`), segunda sesión colaborativa en Discord con los 4 integrantes (`e2_sesion_diseno_02.jpeg`), despliegue `docker compose up` con `14/14` contenedores `healthy` incluyendo `servicio-identidad`, `servicio-perfiles`, `servicio-ofertas` y `servicio-postulaciones` (`captura_docker_healthy.png`), llamadas reales vía Kong con JWT `RS256` (`200`) y sin token (`401 ErrorResponse`), suite E2E en vivo (`captura_pruebas_e2e_kong.png`) y enlace al video oficial de E2 (`https://youtu.be/HctNI_bXYZE`, `a8527e2`).
 3. Auditoría integral de coherencia y tipografía de `docs/main.tex` (`359188e`): actualización del Resumen ejecutivo, `OE-02`, `tab:comunicacion` (`ADR-004`) y `tab:cronograma` (Semana 6), corrección de 10 verbos HTTP en `\path{...}`, ajustes de cortes con `\allowbreak` en `tab:descomposicion-microservicios`, `tab:comunicacion` y `tab:eventos-amqp`, URL en una sola línea en la portada y eliminación de muletillas residuales.
 4. Actualización de `evidencias/tablero_github_projects.png` con los issues E1 y E2 en `Done` y la planificación de E3 (`#41`–`#43`) en `Todo`, adición de `tab:aportes-e2` con todos los commits e issues reales de E2 de los cuatro integrantes, actualización de la Declaración de uso de IA y compilación limpia definitiva de `docs/main.pdf`.
 
@@ -521,30 +521,5 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 - Se confirmó la compilación reproducible desde cero con `0` errores, `0` citas indefinidas y `0` desbordes horizontales (`Overfull \hbox`), así como el cumplimiento de `tests/test_referencias_bib.py`.
 
 ### Pendientes para la próxima entrega (E3)
-- [ ] Ejecutar la implementación completa de la Semana 7 (`PE-U2`) y activar los microservicios restantes del perfil `completo` (`#9`).
+- [ ] Implementar la lógica de negocio de los tres servicios reservados en modo `PLACEHOLDER_E3` bajo `--profile completo` (`servicio-ingesta`, `servicio-notificaciones` y `servicio-reportes`).
 - [ ] Iniciar las tareas de Entrega 3 asignadas en `Todo` en GitHub Projects (`#41`, `#42` y `#43`).
-
----
-
-<!-- Plantilla para nuevas sesiones (copiar debajo)
-
-## Sesión N — DD/MM/2026
-
-- **Hora:**
-- **Modalidad:**
-- **Presentes:**
-
-### Temas tratados
-1.
-
-### Decisiones tomadas
-| # | Decisión | Responsable | Evidencia |
-| :--- | :--- | :--- | :--- |
-
-### Problemas resueltos
--
-
-### Pendientes para la próxima sesión
-- [ ]
-
--->
