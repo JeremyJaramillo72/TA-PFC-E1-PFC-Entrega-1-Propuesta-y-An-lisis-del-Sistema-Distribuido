@@ -15,12 +15,17 @@ ERRORES = {
     401: ("NO_AUTENTICADO", "Credenciales o token no válidos."),
     404: ("RECURSO_NO_ENCONTRADO", "El recurso solicitado no existe."),
     405: ("METODO_NO_PERMITIDO", "El método HTTP no está permitido para este recurso."),
+    409: ("CONFLICTO", "La operación no es posible en el estado actual del recurso."),
     500: ("ERROR_INTERNO", "Ocurrió un error inesperado."),
     503: ("SERVICIO_NO_DISPONIBLE", "El servicio no está disponible temporalmente."),
 }
 
 
 class NoAutenticado(Exception):
+    pass
+
+
+class CorreoRegistrado(Exception):
     pass
 
 
@@ -59,6 +64,12 @@ def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(NoAutenticado)
     async def no_autenticado(request, error):
         return respuesta_error(request, 401)
+
+    @app.exception_handler(CorreoRegistrado)
+    async def correo_registrado(request, error):
+        return respuesta_error(
+            request, 409, [{"campo": "correo", "mensaje": "Ya existe una cuenta con este correo."}]
+        )
 
     @app.exception_handler(HTTPException)
     async def error_http(request, error):

@@ -77,7 +77,9 @@ class TestIdentidadPostgres(unittest.TestCase):
         return self.cliente.post("/api/v1/auth/refresh", json={"refreshToken": token})
 
     def cumple(self, respuesta, esquema):
-        validador = OAS30Validator(self.esquemas[esquema], format_checker=oas30_format_checker)
+        # Raíz con components para resolver $ref internos como Rol.
+        raiz = {"$ref": f"#/components/schemas/{esquema}", "components": {"schemas": self.esquemas}}
+        validador = OAS30Validator(raiz, format_checker=oas30_format_checker)
         self.assertEqual([e.message for e in validador.iter_errors(respuesta.json())], [])
         self.assertIn("X-Correlation-ID", respuesta.headers)
 
@@ -140,6 +142,41 @@ class TestIdentidadPostgres(unittest.TestCase):
         with ThreadPoolExecutor(5) as hilos:
             codigos = list(hilos.map(lambda _: self.refresh(token).status_code, range(5)))
         self.assertEqual(sorted(codigos), [200, 401, 401, 401, 401])
+
+    def registro(self, correo="empresa.nueva@ejemplo.com", contrasena="Otra-Clave-Segura-1", rol="EMPRESA"):
+        return self.cliente.post(
+            "/api/v1/auth/registro", json={"correo": correo, "contrasena": contrasena, "rol": rol}
+        )
+
+    def test_registro_crea_cuenta_y_permite_login(self):
+        respuesta = self.registro("Empresa.Nueva@Ejemplo.com")
+        self.assertEqual(respuesta.status_code, 201)
+        self.cumple(respuesta, "Cuenta")
+        cuenta = respuesta.json()
+        self.assertEqual((cuenta["correo"], cuenta["rol"]), ("empresa.nueva@ejemplo.com", "EMPRESA"))
+        self.assertEqual(respuesta.headers["Location"], f"/api/v1/cuentas/{cuenta['id']}")
+        sesion = self.login("empresa.nueva@ejemplo.com", "Otra-Clave-Segura-1")
+        self.assertEqual(sesion.status_code, 200)
+        publica = cargar_claves(self.config).publica
+        datos = tokens.verificar_access(self.config, publica, sesion.json()["accessToken"])
+        self.assertEqual((datos["sub"], datos["email"]), (cuenta["id"], "empresa.nueva@ejemplo.com"))
+
+    def test_registro_duplicado_409(self):
+        respuesta = self.registro(CORREO.upper(), rol="GRADUADO")
+        self.assertEqual(respuesta.status_code, 409)
+        self.cumple(respuesta, "ErrorResponse")
+        self.assertEqual(respuesta.json()["detalles"][0]["campo"], "correo")
+
+    def test_registro_invalido_400_sin_eco_de_la_clave(self):
+        for cuerpo in (
+            {"correo": "x@uteq.edu.ec", "contrasena": "corta", "rol": "GRADUADO"},
+            {"correo": "x@uteq.edu.ec", "contrasena": "Clave-Larga-Valida", "rol": "ADMIN"},
+            {"correo": "no-es-correo", "contrasena": "Clave-Larga-Valida", "rol": "EMPRESA"},
+        ):
+            respuesta = self.cliente.post("/api/v1/auth/registro", json=cuerpo)
+            self.assertEqual(respuesta.status_code, 400)
+            self.assertNotIn(cuerpo["contrasena"], respuesta.text)
+        self.assertEqual(self.ejecutar("SELECT count(*) FROM cuentas"), [(1,)])
 
     def test_reiniciar_conserva_cuentas_y_sesiones(self):
         token = self.login().json()["refreshToken"]

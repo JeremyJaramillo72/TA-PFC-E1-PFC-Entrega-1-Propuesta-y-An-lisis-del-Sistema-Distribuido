@@ -12,13 +12,15 @@ from .config import Configuracion
 ALGORITMO = "RS256"
 
 
-def emitir_access(config: Configuracion, claves: ParClaves, cuenta_id, rol: str) -> str:
+def emitir_access(config: Configuracion, claves: ParClaves, cuenta_id, correo: str, rol: str) -> str:
     ahora = datetime.now(timezone.utc)
     datos = {
         "sub": str(cuenta_id),
         "iss": config.jwt_issuer,
         "aud": config.jwt_audience,
         "role": rol,
+        # servicio-perfiles cruza este correo con el padrón de graduados de la UTEQ.
+        "email": correo,
         "iat": ahora,
         "exp": ahora + timedelta(minutes=config.jwt_access_ttl_min),
         "jti": str(uuid.uuid4()),

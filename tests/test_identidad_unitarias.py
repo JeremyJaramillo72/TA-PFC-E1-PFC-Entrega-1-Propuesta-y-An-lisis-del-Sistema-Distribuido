@@ -109,11 +109,12 @@ class TestClavesYTokens(CasoConCarpeta):
     def test_access_token_verificable_con_jwks(self):
         config = self.config()
         claves = cargar_claves(config)
-        token = tokens.emitir_access(config, claves, "cuenta-1", "GRADUADO")
+        token = tokens.emitir_access(config, claves, "cuenta-1", "grad@uteq.edu.ec", "GRADUADO")
         self.assertEqual(jwt.get_unverified_header(token)["kid"], "kid-prueba")
         jwk = jwt.PyJWKSet.from_dict(claves.jwks()).keys[0]
         datos = tokens.verificar_access(config, jwk.key, token)
         self.assertEqual((datos["sub"], datos["role"]), ("cuenta-1", "GRADUADO"))
+        self.assertEqual(datos["email"], "grad@uteq.edu.ec")
         self.assertEqual(datos["exp"] - datos["iat"], 15 * 60)
 
     def test_rechaza_tokens_manipulados(self):

@@ -1,4 +1,4 @@
-"""Casos de uso: iniciar sesión y renovar tokens."""
+"""Casos de uso: registrar cuentas, iniciar sesión y renovar tokens."""
 import uuid
 
 from psycopg_pool import ConnectionPool
@@ -6,8 +6,8 @@ from psycopg_pool import ConnectionPool
 from . import base_datos, contrasenas, tokens
 from .claves import ParClaves
 from .config import Configuracion
-from .errores import NoAutenticado
-from .esquemas import TokenResponse
+from .errores import CorreoRegistrado, NoAutenticado
+from .esquemas import Cuenta, TokenResponse
 
 
 class ServicioIdentidad:
@@ -15,6 +15,20 @@ class ServicioIdentidad:
         self.config = config
         self.pool = pool
         self.claves = claves
+
+    def registrar(self, correo: str, contrasena: str, rol: str) -> Cuenta:
+        # El hash Argon2 se calcula antes de pedir conexión, igual que en el login.
+        contrasena_hash = contrasenas.generar_hash(contrasena)
+        with self.pool.connection() as con:
+            fila = base_datos.crear_cuenta(con, correo.lower(), contrasena_hash, rol)
+        if fila is None:
+            raise CorreoRegistrado()
+        return Cuenta(
+            id=str(fila["id"]),
+            correo=fila["correo"],
+            rol=fila["rol"],
+            creadaEn=fila["creada_en"].isoformat().replace("+00:00", "Z"),
+        )
 
     def iniciar_sesion(self, correo: str, contrasena: str) -> TokenResponse:
         # El hash se verifica fuera de la conexión para no ocupar el pool mientras calcula.
@@ -31,7 +45,7 @@ class ServicioIdentidad:
         with self.pool.connection() as con:
             if nuevo_hash:
                 base_datos.actualizar_hash(con, cuenta["id"], nuevo_hash)
-            return self._emitir(con, cuenta["id"], cuenta["rol"], uuid.uuid4())
+            return self._emitir(con, cuenta["id"], cuenta["correo"], cuenta["rol"], uuid.uuid4())
 
     def renovar(self, refresh_token: str) -> TokenResponse:
         with self.pool.connection() as con:
@@ -44,19 +58,21 @@ class ServicioIdentidad:
                 base_datos.revocar_familia(con, actual["familia"])
             elif not actual["vencido"] and actual["activa"]:
                 base_datos.revocar_refresh(con, actual["id"])
-                respuesta = self._emitir(con, actual["cuenta_id"], actual["rol"], actual["familia"])
+                respuesta = self._emitir(
+                    con, actual["cuenta_id"], actual["correo"], actual["rol"], actual["familia"]
+                )
         # Se lanza fuera del bloque: una excepción adentro desharía la revocación.
         if respuesta is None:
             raise NoAutenticado()
         return respuesta
 
-    def _emitir(self, con, cuenta_id, rol: str, familia) -> TokenResponse:
+    def _emitir(self, con, cuenta_id, correo: str, rol: str, familia) -> TokenResponse:
         refresh = tokens.generar_refresh()
         base_datos.guardar_refresh(
             con, cuenta_id, familia, tokens.hash_refresh(refresh), self.config.jwt_refresh_ttl_dias
         )
         return TokenResponse(
-            accessToken=tokens.emitir_access(self.config, self.claves, cuenta_id, rol),
+            accessToken=tokens.emitir_access(self.config, self.claves, cuenta_id, correo, rol),
             refreshToken=refresh,
             expiresIn=self.config.jwt_access_ttl_min * 60,
         )

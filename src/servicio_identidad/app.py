@@ -13,7 +13,7 @@ from . import base_datos
 from .claves import cargar_claves
 from .config import Configuracion, cargar_configuracion
 from .errores import registrar_manejadores, respuesta_error
-from .esquemas import LoginRequest, RefreshRequest, TokenResponse
+from .esquemas import Cuenta, LoginRequest, RefreshRequest, RegistroRequest, TokenResponse
 from .servicio import ServicioIdentidad
 
 logger = logging.getLogger("servicio_identidad")
@@ -58,6 +58,12 @@ def crear_app(config: Configuracion | None = None) -> FastAPI:
         return respuesta
 
     # Los endpoints son síncronos: FastAPI los ejecuta en hilos y Argon2 no bloquea el servidor.
+    @app.post("/api/v1/auth/registro", status_code=201)
+    def registrar(datos: RegistroRequest, response: Response) -> Cuenta:
+        cuenta = servicio.registrar(datos.correo, datos.contrasena, datos.rol)
+        response.headers["Location"] = f"/api/v1/cuentas/{cuenta.id}"
+        return cuenta
+
     @app.post("/api/v1/auth/login")
     def iniciar_sesion(datos: LoginRequest, response: Response) -> TokenResponse:
         response.headers["Cache-Control"] = "no-store"

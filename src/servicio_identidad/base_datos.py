@@ -53,7 +53,16 @@ def comprobar(pool: ConnectionPool) -> None:
 
 def buscar_cuenta(con, correo: str):
     return con.execute(
-        "SELECT id, contrasena_hash, rol, activa FROM cuentas WHERE correo = %s", (correo,)
+        "SELECT id, correo, contrasena_hash, rol, activa FROM cuentas WHERE correo = %s", (correo,)
+    ).fetchone()
+
+
+def crear_cuenta(con, correo: str, contrasena_hash: str, rol: str):
+    """Inserta la cuenta; devuelve None si el correo ya estaba registrado."""
+    return con.execute(
+        "INSERT INTO cuentas (correo, contrasena_hash, rol) VALUES (%s, %s, %s) "
+        "ON CONFLICT (correo) DO NOTHING RETURNING id, correo, rol, creada_en",
+        (correo, contrasena_hash, rol),
     ).fetchone()
 
 
@@ -73,7 +82,7 @@ def bloquear_refresh(con, token_hash: str):
     """Lee el token con FOR UPDATE: dos renovaciones simultáneas no pueden usarlo a la vez."""
     return con.execute(
         "SELECT r.id, r.cuenta_id, r.familia, r.revocado_en IS NOT NULL AS revocado, "
-        "r.expira_en <= now() AS vencido, c.rol, c.activa "
+        "r.expira_en <= now() AS vencido, c.correo, c.rol, c.activa "
         "FROM refresh_tokens r JOIN cuentas c ON c.id = r.cuenta_id "
         "WHERE r.token_hash = %s FOR UPDATE OF r",
         (token_hash,),
