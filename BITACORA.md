@@ -523,3 +523,32 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 ### Pendientes para la próxima entrega (E3)
 - [ ] Implementar la lógica de negocio de los tres servicios reservados en modo `PLACEHOLDER_E3` bajo `--profile completo` (`servicio-ingesta`, `servicio-notificaciones` y `servicio-reportes`).
 - [ ] Iniciar las tareas de Entrega 3 asignadas en `Todo` en GitHub Projects (`#41`, `#42` y `#43`).
+
+---
+
+## Sesión 19 — 08/12/2026 (Inicio de Práctica Experimental `GA-SUM-03 / PE-U2`)
+
+- **Hora:** 21:55 – 23:10
+- **Modalidad:** Reunión virtual de planificación del equipo y trabajo técnico en repositorio local
+- **Presentes:** Luis Jeremy Jaramillo Acosta, Kenny Isaías España Vera, Heiner Ariel Zambrano Ronquillo y Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. Revisión de las observaciones del docente en `TA-PFC-E2` y planificación de la práctica `GA-SUM-03 / PE-U2` sobre el repositorio oficial del PFC, acordando trabajo diario progresivo desde hoy martes `08/12` y registro en esta bitácora al cierre de cada jornada.
+2. Definición de `servicio-ofertas` como microservicio principal para la demostración y los experimentos, y acuerdo de las columnas exactas de `data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv` para su procesamiento automático en `analysis/`.
+3. Optimización de `src/servicio_ofertas/Dockerfile` (imagen oficial con versión fija `python:3.12.8-slim-bookworm`, copia previa de `requirements.txt` para conservar la caché de capas, usuario `appuser` `10001` y verificación de salud), creación de `src/servicio_ofertas/Dockerfile.single` para el experimento B1 y actualización de `.dockerignore` (commit `8d14970`).
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D33 | Distribuir sin traslape de archivos los tres experimentos y el análisis reproducible: B1 e infraestructura Docker/Portainer (Jeremy), B2 y manejo `503` del servicio con contrato en `docs/api/` (Kenny), B3 y colección de Postman automatizada (Heiner), y scripts de `analysis/`, `SHA256SUMS`, diagrama e informe en `docs/` (Luis Paca). | Todo el equipo | `BITACORA.md` |
+| D34 | Separar la copia de `requirements.txt` del código fuente en `src/servicio_ofertas/Dockerfile` e incorporar `Dockerfile.single` sobre `python:3.12.8-bookworm` para comparar construcción en una y varias etapas en igualdad de condiciones. | Jeremy | `src/servicio_ofertas/Dockerfile`, `src/servicio_ofertas/Dockerfile.single`, `src/servicio_ofertas/.dockerignore` — commit `8d14970` |
+
+### Problemas resueltos
+- En el `Dockerfile` previo de `servicio-ofertas` se copiaba toda la carpeta del servicio antes de ejecutar `pip install`, lo que invalidaba la capa de dependencias ante cualquier cambio de una línea en `app.py`; al copiar primero solo `requirements.txt` quedó corregida la reutilización de caché para B1.
+- Se verificó con `docker build` local el arranque e importación de ambas variantes bajo `UID 10001` (`appuser`), pasando el tamaño de `1,59 GB` en una etapa a `305 MB` en varias etapas con un contexto de construcción de `44,86 kB`.
+
+### Pendientes para la próxima sesión (09/12/2026)
+- [ ] Integrar `portainer` en `docker-compose.yml`, retirar `container_name` de `servicio-ofertas` para habilitar `--scale servicio-ofertas=3` y ajustar la resolución DNS en Kong (Jeremy).
+- [ ] Ajustar la captura de `PoolTimeout` hacia respuesta `503` en `servicio-ofertas`, sincronizar `docs/api/openapi.yaml` y revisar `.env.example` (Kenny).
+- [ ] Publicar en `docs/api/` la colección de Postman actualizada con pruebas automáticas y verificación de rechazo `401` sin token (Heiner).
+- [ ] Formular objetivos e hipótesis previas en `docs/informe_pe_u2.tex` y programar `analysis/generar_resultados.py` junto con `experimentos/auditar_entorno_hashes.py` (Luis Paca).
