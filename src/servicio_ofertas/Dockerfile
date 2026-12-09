@@ -1,18 +1,17 @@
 # ==============================================================================
-# Dockerfile multi-stage — servicio-ofertas (ADR-003, ADR-004, ADR-005)
-# Responsabilidad: ciclo de vida de vacantes, validación UTEQ y gRPC OfertaService.
+# Dockerfile en varias etapas — servicio-ofertas (GA-SUM-03 / PE-U2, ADR-005)
 # Contexto de construcción: raíz del repositorio (`.`)
 # ==============================================================================
 
-# --- Etapa 1: compilación de stubs Protobuf y entorno virtual descartable ---
-FROM python:3.12-slim AS builder
+# --- Etapa 1: compilación de contratos Protobuf e instalación de dependencias ---
+FROM python:3.12.8-slim-bookworm AS compilador
 
 WORKDIR /build
 
-# Compilar proto/bolsa_uteq.proto en un venv temporal para no arrastrar grpcio-tools a runtime
+# 1. Compilar proto/bolsa_uteq.proto en un entorno temporal que no pasa a ejecución
 COPY proto/bolsa_uteq.proto /build/proto/bolsa_uteq.proto
 RUN python -m venv /tmp/protoc-venv \
-    && /tmp/protoc-venv/bin/pip install --no-cache-dir "grpcio-tools>=1.68.1" "protobuf>=5.29.1" \
+    && /tmp/protoc-venv/bin/pip install --no-cache-dir "grpcio-tools==1.68.1" "protobuf==5.29.2" \
     && mkdir -p /build/generated \
     && /tmp/protoc-venv/bin/python -m grpc_tools.protoc \
        -I/build/proto \
@@ -21,28 +20,16 @@ RUN python -m venv /tmp/protoc-venv \
        /build/proto/bolsa_uteq.proto \
     && touch /build/generated/__init__.py
 
-RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+# 2. Copiar primero solo el archivo de dependencias para aprovechar la caché de capas
+COPY src/servicio_ofertas/requirements.txt /build/requirements.txt
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir -r /build/requirements.txt
 
-COPY src/servicio_ofertas/ /build/servicio_src/
-RUN if [ -f /build/servicio_src/requirements.txt ]; then \
-      pip install --no-cache-dir -r /build/servicio_src/requirements.txt; \
-    else \
-      pip install --no-cache-dir \
-        "fastapi>=0.115" \
-        "uvicorn>=0.30" \
-        "psycopg[binary,pool]>=3.2" \
-        "PyJWT[crypto]>=2.9" \
-        "grpcio>=1.68.1" \
-        "protobuf>=5.29.1" \
-        "pika>=1.3.2"; \
-    fi
-
-# --- Etapa 2: imagen de ejecución liviana sin usuario root ---
-FROM python:3.12-slim AS runtime
+# --- Etapa 2: imagen liviana de ejecución con usuario sin privilegios ---
+FROM python:3.12.8-slim-bookworm AS ejecucion
 
 LABEL org.opencontainers.image.title="bolsa-uteq-servicio-ofertas" \
-      org.opencontainers.image.description="Microservicio de ofertas laborales, validación UTEQ y gRPC OfertaService"
+      org.opencontainers.image.description="Microservicio principal de ofertas laborales UTEQ"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -59,8 +46,9 @@ RUN groupadd --gid 10001 appuser \
 
 WORKDIR /app
 
-COPY --from=builder /opt/venv /opt/venv
-COPY --from=builder /build/generated ./src/generated
+# Se copian los artefactos ya preparados antes del código para no invalidar capas previas
+COPY --from=compilador /opt/venv /opt/venv
+COPY --from=compilador /build/generated ./src/generated
 COPY src/servicio_ofertas ./src/servicio_ofertas
 
 USER appuser

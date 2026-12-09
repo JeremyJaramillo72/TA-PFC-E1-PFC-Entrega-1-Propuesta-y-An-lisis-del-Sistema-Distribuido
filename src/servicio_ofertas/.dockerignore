@@ -1,0 +1,29 @@
+# ==============================================================================
+# .dockerignore — Exclusiones específicas de src/servicio_ofertas (PE-U2)
+# Evita incorporar cachés locales, pruebas, secretos o archivos auxiliares.
+# ==============================================================================
+
+# Cachés de Python y compilación local
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Variables de entorno y claves privadas
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Archivos de configuración de imagen y respaldos de editor
+Dockerfile*
+.dockerignore
+*.swp
+*.bak
+Thumbs.db
+.DS_Store

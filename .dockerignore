@@ -37,14 +37,18 @@ env/
 dist/
 build/
 
-# Documentación, informes, evidencias, talleres y pruebas (fuera de imágenes)
+# Documentación, informes, evidencias, experimentos y pruebas (fuera de imágenes)
 docs/
 evidencias/
+experimentos/
+data/
+analysis/
 GA-TL-03/
 tests/
 gateway/
 BITACORA.md
 README.md
 docker-compose.yml
-**/Dockerfile
+**/Dockerfile*
+**/.dockerignore
 

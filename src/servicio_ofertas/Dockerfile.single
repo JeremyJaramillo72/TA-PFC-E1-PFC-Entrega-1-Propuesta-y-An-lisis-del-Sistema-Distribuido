@@ -1,0 +1,48 @@
+# ==============================================================================
+# Dockerfile de una sola etapa — servicio-ofertas (Experimento B1 de PE-U2)
+# Variante de comparación: compila contratos y ejecuta sobre la misma imagen base.
+# Contexto de construcción: raíz del repositorio (`.`)
+# ==============================================================================
+
+FROM python:3.12.8-bookworm
+
+LABEL org.opencontainers.image.title="bolsa-uteq-servicio-ofertas-una-etapa" \
+      org.opencontainers.image.description="Variante de una sola etapa para medición experimental B1"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH="/app/src:/app/src/generated" \
+    PORT=8003 \
+    GRPC_PORT=50052
+
+RUN groupadd --gid 10001 appuser \
+    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin appuser \
+    && mkdir -p /var/run/bolsa-secrets \
+    && chown appuser:appuser /var/run/bolsa-secrets \
+    && chmod 755 /var/run/bolsa-secrets
+
+WORKDIR /app
+
+# En una sola etapa las herramientas de compilación gRPC permanecen en la imagen final
+COPY src/servicio_ofertas/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir "grpcio-tools==1.68.1" "protobuf==5.29.2" -r /app/requirements.txt
+
+COPY proto/bolsa_uteq.proto /app/proto/bolsa_uteq.proto
+RUN mkdir -p /app/src/generated \
+    && python -m grpc_tools.protoc \
+       -I/app/proto \
+       --python_out=/app/src/generated \
+       --grpc_python_out=/app/src/generated \
+       /app/proto/bolsa_uteq.proto \
+    && touch /app/src/generated/__init__.py
+
+COPY src/servicio_ofertas ./src/servicio_ofertas
+
+USER appuser
+
+EXPOSE 8003 50052
+
+HEALTHCHECK --interval=10s --timeout=4s --retries=6 --start-period=15s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=3).read()" || exit 1
+
+CMD ["python", "-m", "uvicorn", "servicio_ofertas.app:crear_app", "--factory", "--app-dir", "/app/src", "--host", "0.0.0.0", "--port", "8003"]
