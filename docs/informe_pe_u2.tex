@@ -10,6 +10,11 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{placeins}
+\usepackage{pdflscape}
+\usepackage{afterpage}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \usepackage[backend=biber,style=ieee]{biblatex}
@@ -19,6 +24,33 @@
 \appto{\bibsetup}{\emergencystretch=2.5em}
 \DefineBibliographyStrings{spanish}{
   artno = {art. n.\textsuperscript{o}},
+}
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  frame=single,
+  rulecolor=\color{black!25},
+  backgroundcolor=\color{black!2},
+  numbers=left,
+  numberstyle=\tiny\color{black!55},
+  numbersep=6pt,
+  xleftmargin=1.8em,
+  framexleftmargin=1.4em,
+  aboveskip=6pt,
+  belowskip=6pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {—}{{---}}1 {–}{{--}}1
 }
 
 \addbibresource{referencias_pe_u2.bib}
@@ -31,6 +63,7 @@
 % ==============================================================================
 % 1. CARÁTULA OFICIAL
 % ==============================================================================
+\hypersetup{pageanchor=false}
 \begin{titlepage}
     \centering
     \vspace*{0.5cm}
@@ -42,7 +75,7 @@
     {\LARGE \textbf{Bolsa de Empleos para Graduados UTEQ}}\\[0.25cm]
     {\large Práctica Experimental de la Unidad 2 (\texttt{GA-SUM-03 / PE-U2}):\\
     Contenerización Multi-Etapa, Tolerancia a Fallos y Escalado Horizontal en Arquitectura de Microservicios}\\[0.25cm]
-    {\normalsize \textbf{Estado del documento:} Versión 0.1 (Estructura base, objetivos e hipótesis aprobados y protocolo experimental — pendiente de ejecución B1--B3)}\\[0.15cm]
+    {\normalsize \textbf{Estado del documento:} Versión 0.2 (Arquitectura desplegada, implementación, correspondencia OpenAPI y protocolo experimental auditado — pendiente de ejecución B1--B3)}\\[0.15cm]
     \rule{\linewidth}{0.5mm}\\[0.8cm]
 
     \textbf{Asignatura:} Aplicaciones Distribuidas (\texttt{ISR-701})\\[0.15cm]
@@ -66,8 +99,9 @@
     {\scriptsize\url{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido}}\\[0.8cm]
 
     \vfill
-    {\large Quevedo, Los Ríos, Ecuador --- 9 de diciembre de 2026}
+    {\large Quevedo, Los Ríos, Ecuador --- 10 de diciembre de 2026}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 \tableofcontents
 \newpage
@@ -77,7 +111,7 @@
 % ==============================================================================
 \section{Objetivos e hipótesis}
 
-\noindent\textit{Nota de estado: los objetivos, hipótesis (\textbf{H1}--\textbf{H3}) y diseño experimental de esta sección fueron revisados y aprobados el 9 de diciembre de 2026 antes de ejecutar las corridas experimentales formales de B1, B2 y B3, en estricta compatibilidad con los encabezados CSV acordados por el equipo.}
+\noindent\textit{Nota de estado: los objetivos, hipótesis (\textbf{H1}--\textbf{H3}) y umbrales cuantificados de esta sección fueron revisados y aprobados el 9 de diciembre de 2026 (commit \ghcommit{c2ba9fd}) antes de ejecutar las corridas experimentales formales de B1, B2 y B3, en estricta compatibilidad con los encabezados CSV acordados por el equipo.}
 
 \subsection{Objetivo general}
 Evaluar experimentalmente, mediante mediciones reproducibles y verificables sobre el microservicio principal \texttt{servicio-ofertas} del proyecto \textbf{Bolsa de Empleos para Graduados UTEQ}, el impacto técnico de la construcción de contenedores en varias etapas (B1), los mecanismos de contención y recuperación ante fallos de infraestructura y proceso (B2), y el escalado horizontal de réplicas detrás de Kong API Gateway bajo carga concurrente (B3) \cite{rosa2025docker,ramasamy2023hacm,blinowski2022}.
@@ -102,18 +136,18 @@ Se mantienen íntegros los umbrales cuantificados definidos inicialmente para la
 
 \subsection{Cronología documental y amenaza a la validez en B1}
 \begin{enumerate}
-    \item \textbf{Distinción cronológica respecto a la Sesión~19:} el 8 de diciembre de 2026 (Sesión~19 en \path{BITACORA.md}, commits \ghcommit{8d14970} y \ghcommit{d705370}), durante la refactorización de \path{src/servicio_ofertas/Dockerfile} y la creación de \path{Dockerfile.single}, el Arquitecto ejecutó una comprobación preliminar de compilación y arranque local bajo \texttt{UID 10001} registrando tamaños puntuales (\texttt{1,59 GB} en una etapa frente a \texttt{305 MB} en varias etapas, contexto \texttt{44,86 kB}). Por rigor, \textbf{no se afirma} que el componente de tamaño de \textbf{H1} haya precedido a toda comprobación preliminar; no obstante, esa verificación puntual \textbf{no equivale a las corridas experimentales formales de B1} (repeticiones con medición de \texttt{tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak arranque\_\allowbreak healthy\_s} y registro en \path{data/b1_multistage.csv}, aún inexistente). En \textbf{B2} y \textbf{B3} no existe ninguna medición previa.
+    \item \textbf{Distinción cronológica respecto a la Sesión~19:} el 8 de diciembre de 2026 (Sesión~19 en \path{BITACORA.md}, commits \ghcommit{8d14970} y \ghcommit{d705370}), durante la refactorización de \path{src/servicio_ofertas/Dockerfile} y la creación de \path{Dockerfile.single}, el Arquitecto ejecutó una comprobación preliminar de compilación y arranque local bajo \texttt{UID 10001} registrando tamaños puntuales (\texttt{1,59 GB} en una etapa frente a \texttt{305 MB} en varias etapas, contexto \texttt{44,86 kB}). Por rigor, \textbf{no se afirma} que el componente de tamaño de \textbf{H1} haya precedido a toda comprobación preliminar; no obstante, esa verificación puntual \textbf{no equivale a las corridas experimentales formales de B1} (repeticiones con medición de \texttt{tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak arranque\_\allowbreak healthy\_s} y registro en \path{data/b1_multistage.csv}, aún inexistente al 10 de diciembre de 2026). En \textbf{B2} y \textbf{B3} no existe ninguna medición previa.
     \item \textbf{Amenaza a la validez interna en B1 (imágenes base distintas):} \texttt{src/\allowbreak servicio\_\allowbreak ofertas/\allowbreak Dockerfile} utiliza la imagen base \texttt{python:3.12.8-\allowbreak slim-\allowbreak bookworm}, mientras que \texttt{Dockerfile.\allowbreak single} parte de \texttt{python:3.12.8-\allowbreak bookworm}. Como evidencia la literatura empírica sobre optimización de \texttt{Dockerfile} \cite{rosa2025docker}, el cambio de imagen base constituye uno de los factores con mayor impacto en la reducción de tamaño y presenta compromisos con el tiempo de construcción; en consecuencia, cualquier variación observada en \texttt{tamano\_mb} reflejará el efecto combinado de la base \texttt{slim} y de la construcción \textit{multi-stage}, por lo que el análisis de B1 \textbf{no atribuirá la totalidad de la reducción de tamaño únicamente al \textit{multi-stage build}}.
 \end{enumerate}
 
-\subsection{Puntos pendientes de coordinación y evaluabilidad de H2 y H3}
-La inspección estática del repositorio en \ghcommit{f8b59e9} frente a los encabezados CSV acordados identificó cinco puntos técnicos pendientes de coordinación y verificación experimental con el equipo (sin alterar unilateralmente los esquemas de los CSV):
+\subsection{Estado de puntos técnicos de coordinación y evaluabilidad de H2 y H3}
+La auditoría estática actualizada al commit \ghcommit{000440c} (10 de diciembre de 2026) constata avances concretos de los integrantes sobre dos de las cinco alertas formuladas el 9 de diciembre, manteniendo tres puntos activos de coordinación antes de ejecutar B2 y B3 (sin alterar unilateralmente los esquemas CSV):
 \begin{itemize}
-    \item \textbf{Captura de \texttt{PoolTimeout} hacia \texttt{503} (H2):} en \path{src/servicio_ofertas/errores.py} actualmente solo se captura \texttt{psycopg.OperationalError} como \texttt{503}; el agotamiento del \textit{pool} (\texttt{timeout=2~s} en \path{base_datos.py}) puede lanzar \texttt{psycopg\_pool.PoolTimeout} y retornar \texttt{500} mientras no se integre el ajuste asignado en Sesión~19.
-    \item \textbf{Política de reinicio y ventana de \texttt{HEALTHCHECK} (H2):} \path{src/servicio_ofertas/Dockerfile} define \texttt{HEALTHCHECK} con \texttt{{-}{-}interval=10s}, lo que acota el margen frente al umbral de \texttt{15 s} para alcanzar \texttt{healthy}; además, \texttt{restart: unless-stopped} exige inyección mediante muerte abrupta (\texttt{docker kill} o \texttt{SIGKILL}), no \texttt{docker stop}.
-    \item \textbf{Evidencia complementaria para el umbral \texttt{503} de H2:} el esquema acordado de \path{data/b2_fallos.csv} registra \texttt{http\_\allowbreak status\_\allowbreak api}, \texttt{codigo\_\allowbreak error\_\allowbreak body}, \texttt{estado\_\allowbreak healthcheck} y \texttt{tiempo\_\allowbreak recuperacion\_ms}, pero no incluye una columna exclusiva para la latencia de respuesta \texttt{HTTP 503} ni una validación booleana de los siete campos de \texttt{ErrorResponse}. Como \textit{propuesta de coordinación} (sin alterar el CSV), se recomienda conservar los registros HTTP fechados del script de B2 (latencia en milisegundos, cuerpo JSON completo y cabecera \texttt{Retry-After}) y el estado de los servicios vecinos.
-    \item \textbf{Límite de tasa y balanceo en Kong (H3):} \path{gateway/kong.yml} aplica \texttt{rate-limiting} por cabecera \texttt{Authorization} con valor por defecto \texttt{RATE\_\allowbreak LIMIT\_\allowbreak AUTH\_\allowbreak PER\_\allowbreak MIN=100} en \path{docker-compose.yml}, lo cual devolvería \texttt{HTTP 429} ante 600 solicitudes en menos de un minuto con un mismo token; asimismo, conviene verificar que \path{http://servicio-ofertas:8003} distribuya efectivamente tráfico entre las 3 réplicas.
-    \item \textbf{Definición de \texttt{errores\_pct} y evidencia complementaria para \texttt{5xx} en H3:} el esquema acordado de \path{data/b3_escalado.csv} reporta el agregado \texttt{errores\_pct}, que \textbf{no debe interpretarse como porcentaje exclusivo de errores \texttt{HTTP 5xx}} sin verificar su definición exacta en el script de carga. Si \texttt{errores\_pct} resulta mayor a 0\,\%, comprobar el criterio \texttt{0\,\% de errores HTTP 5xx} exigirá evidencia complementaria (desglose por clase de código \texttt{2xx}/\texttt{429}/\texttt{4xx}/\texttt{5xx} y registros de reparto por réplica, planteado como \textit{propuesta de coordinación}). Si una hipótesis o subcriterio no resulta comprobable con los datos y evidencias disponibles, se declarará explícitamente dicha limitación.
+    \item \textbf{Captura de \texttt{PoolError}/\texttt{PoolTimeout} hacia \texttt{503} (H2 — resuelto en código):} en el commit \ghcommit{7945fa4}, \path{src/servicio_ofertas/errores.py} incorporó el manejador de \texttt{psycopg\_pool.PoolError} (clase base de \texttt{PoolTimeout}) hacia \texttt{HTTP 503} con \texttt{Retry-After: 30} y esquema \texttt{ErrorResponse}, mientras \path{app.py} captura \texttt{(OperationalError, PoolError)} en \texttt{/health} retornando \texttt{503} (\texttt{status: DOWN}). Resta confirmar este comportamiento en ejecución real durante B2.
+    \item \textbf{Balanceo \textit{round-robin} en Kong (H3 — configurado en código):} en el commit \ghcommit{b18d9b6}, \path{gateway/kong.yml} definió el objeto \texttt{upstreams} (\texttt{upstream-ofertas}, \texttt{algorithm: round-robin}) y \path{gateway/Dockerfile} redujo el TTL de caché DNS (\texttt{KONG\_DNS\_STALE\_TTL="4"}). En paralelo, \ghcommit{7945fa4} añadió la cabecera \texttt{X-Replica-Host} en \path{src/servicio_ofertas/app.py} para verificar la distribución entre réplicas en B3 (pendiente de prueba en vivo).
+    \item \textbf{Límite de tasa en Kong (H3 — pendiente de ajuste en \path{.env}):} \path{gateway/kong.yml} aplica \texttt{rate-limiting} por cabecera \texttt{Authorization} con valor por defecto \texttt{RATE\_\allowbreak LIMIT\_\allowbreak AUTH\_\allowbreak PER\_\allowbreak MIN=100} en \path{.env.example} y \path{docker-compose.yml}, lo cual induciría \texttt{HTTP 429} ante 600 solicitudes en menos de un minuto con un mismo token; para B3 deberá elevarse temporalmente ese parámetro en \path{.env} y registrarlo como variable controlada.
+    \item \textbf{Política de reinicio y ventana de \texttt{HEALTHCHECK} (H2 — activo):} \path{src/servicio_ofertas/Dockerfile} mantiene \texttt{HEALTHCHECK} con \texttt{{-}{-}interval=10s}, lo que acota el margen frente al umbral de \texttt{15 s} para alcanzar \texttt{healthy}; además, \texttt{restart: unless-stopped} exige inyección mediante muerte abrupta (\texttt{docker kill} o \texttt{SIGKILL}), no \texttt{docker stop}.
+    \item \textbf{Evidencias complementarias para H2 y H3 (propuestas de coordinación):} el esquema acordado de \path{data/b2_fallos.csv} no incluye una columna dedicada a la latencia de respuesta \texttt{HTTP 503} ni una validación booleana de los siete campos de \texttt{ErrorResponse}, por lo que se propone conservar los registros HTTP fechados del script de B2 (latencia en ms, cuerpo JSON y \texttt{Retry-After}). En B3, \texttt{errores\_pct} en \path{data/b3_escalado.csv} \textbf{no debe equipararse a errores exclusivamente \texttt{HTTP 5xx}} sin verificar su definición y adjuntar el desglose \texttt{2xx}/\texttt{429}/\texttt{4xx}/\texttt{5xx} junto con el conteo de \texttt{X-Replica-Host}. Si un subcriterio no resultara comprobable con los datos disponibles, se declarará explícitamente dicha limitación.
 \end{itemize}
 
 % ==============================================================================
@@ -121,89 +155,437 @@ La inspección estática del repositorio en \ghcommit{f8b59e9} frente a los enca
 % ==============================================================================
 \section{Arquitectura desplegada}
 
-La arquitectura evaluada en \texttt{GA-SUM-03 / PE-U2} se sustenta en los artefactos aprobados de \texttt{FORM-TL-02} (\texttt{ADR-001} a \texttt{ADR-006} y diagramas C4 Niveles~1 a~3 en \path{docs/diagramas/}) y en el contrato REST de \texttt{FORM-TL-03} (\path{api/openapi.yaml} y entregas individuales en \path{GA-TL-03/}) \cite{ramasamy2023hacm,haindl2024security}. El sistema aplica el patrón \textit{database per service} con siete redes privadas (\texttt{internal: true}), fachada pública única mediante Kong Gateway 3.7 en modo declarativo (\textit{DB-less}) y mensajería asíncrona sobre RabbitMQ 3.13.
+\subsection{Relación con la arquitectura de siete microservicios (FORM-TL-02 y Entrega 2)}
+La topología desplegada en \texttt{GA-SUM-03 / PE-U2} materializa un subconjunto operativo de la arquitectura de siete microservicios definida en \texttt{FORM-TL-02} (\texttt{ADR-001} a \texttt{ADR-006}, diagramas C4 en \path{docs/diagramas/}) y consolidada en la Entrega~2 (\path{docs/main.tex}) \cite{ramasamy2023hacm,haindl2024security}. De forma precisa, el archivo \path{docker-compose.yml} (commit \ghcommit{000440c}) distingue tres niveles de madurez e instrumentación:
 
-A partir del commit \ghcommit{f8b59e9} en \path{docker-compose.yml}, el despliegue por defecto activa cuatro microservicios operativos (\texttt{servicio-identidad}, \texttt{servicio-perfiles}, \texttt{servicio-ofertas} y \texttt{servicio-postulaciones}), sus siete instancias \texttt{PostgreSQL 16}, el almacén de contadores \texttt{redis-gateway}, el bróker \texttt{rabbitmq}, la pasarela \texttt{kong-gateway} y el panel de monitoreo \textbf{Portainer CE} (\texttt{portainer/portainer-ce:2.21.5-alpine}). Los tres microservicios restantes (\texttt{servicio-ingesta}, \texttt{servicio-notificaciones} y \texttt{servicio-reportes}) permanecen bajo el perfil opcional \texttt{completo} en estado \texttt{PLACEHOLDER\_E3}. La Tabla~\ref{tab:arquitectura-pe-u2} resume los componentes verificados en \path{docker-compose.yml}.
+\begin{enumerate}
+    \item \textbf{Subconjunto focal de \texttt{PE-U2}:} integrado por el cliente REST/Postman, la pasarela \texttt{kong-gateway} (\texttt{:8000}), el almacén de cuotas \texttt{redis-gateway} (\texttt{:6379}), el emisor de identidad \texttt{servicio-identidad} (\texttt{:8001}) con \texttt{bd-identidad}, el sistema bajo prueba (\textit{SUT}) \texttt{servicio-ofertas} (\texttt{:8003} REST / \texttt{:50052} gRPC, escalable entre 1 y 3 réplicas) con \texttt{bd-ofertas}, el bróker \texttt{rabbitmq} (\texttt{:5672}/\texttt{:15672}) y la consola de observabilidad \texttt{portainer} (\texttt{:9000}).
+    \item \textbf{Otros microservicios implementados y activos por defecto en Entrega~2:} \texttt{servicio-perfiles} (\texttt{:8002} REST / \texttt{:50051} gRPC) y \texttt{servicio-postulaciones} (\texttt{:8004} REST, cliente gRPC hacia \texttt{servicio-perfiles:50051} y \texttt{servicio-ofertas:50052} con \textit{circuit breaker} y saga de \texttt{oferta.cerrada}), acompañados de sus bases de datos dedicadas \texttt{bd-perfiles} y \texttt{bd-postulaciones}. En el despliegue estándar (\texttt{docker compose up -d}), las siete instancias \texttt{PostgreSQL 16} también se inician —incluyendo \texttt{bd-ingesta}, \texttt{bd-notificaciones} y \texttt{bd-reportes}—, totalizando \textbf{15 contenedores activos} con una réplica de \texttt{servicio-ofertas} y \textbf{17 contenedores} al escalar con \texttt{{-}{-}scale servicio-ofertas=3}.
+    \item \textbf{Servicios pendientes reservados para Entrega~3 (\texttt{PLACEHOLDER\_\allowbreak E3}):} \texttt{servicio-\allowbreak ingesta}, \texttt{servicio-\allowbreak notificaciones} y \texttt{servicio-\allowbreak reportes} permanecen bajo \texttt{profiles:} \texttt{[\textquotedbl completo\textquotedbl]}, inactivos en el arranque estándar y exponiendo únicamente un \textit{endpoint} \texttt{/health} de marcador de posición.
+\end{enumerate}
+
+\noindent\textbf{Distinción entre inspección estática y funcionamiento en vivo:} toda la topología, puertos, redes, volúmenes y políticas descritas en esta sección fueron contrastados directamente por inspección estática de \path{docker-compose.yml}, \path{gateway/kong.yml}, \path{gateway/Dockerfile} y \path{src/servicio_ofertas/} en el commit \ghcommit{000440c}. Dado que el \textit{daemon} de Docker se encontraba detenido en la estación local de documentación el 10 de diciembre de 2026 y las corridas formales B1--B3 aún no se ejecutan, \textbf{no se presenta como comprobado en vivo} el balanceo de 3 réplicas ni las capturas de Portainer de esta práctica hasta realizar la ejecución experimental correspondiente.
+
+\subsection{Diagrama de arquitectura desplegada}
+La Figura~\ref{fig:arquitectura-pe-u2} (presentada en página horizontal para preservar la lectura nítida de puertos, redes y etiquetas) corresponde a la exportación manual en alta resolución (\texttt{4084 $\times$ 2972 px}, modo claro) del diagrama editable \path{docs/diagramas/arquitectura_pe_u2.drawio}. El esquema utiliza una paleta simplificada de cinco categorías —acceso externo/\textit{gateway}, microservicios y mensajería implementados, subconjunto experimental \texttt{PE-U2} (\texttt{servicio-ofertas} en 1 y 3 réplicas), servicios pendientes \texttt{PLACEHOLDER\_\allowbreak E3} y bases de datos/volúmenes— conservando íntegras las 27 conexiones ortogonales, las nueve redes (\texttt{net\_edge}, \texttt{net\_servicios} y siete redes \texttt{internal: true}) y los modos de montaje (\texttt{rw} y \texttt{:ro}).
+
+\afterpage{%
+\clearpage
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{figuras/arquitectura_pe_u2.png}
+\caption{Arquitectura de contenedores, redes Docker, volúmenes y flujos de comunicación del despliegue de \texttt{GA-SUM-03 / PE-U2} (fuente editable: \texttt{docs/diagramas/arquitectura\_pe\_u2.drawio}; exportación manual en \texttt{docs/figuras/arquitectura\_pe\_u2.png}, contrastado estáticamente con commit \texttt{000440c}).}
+\label{fig:arquitectura-pe-u2}
+\end{figure}
+\clearpage
+\end{landscape}%
+}
+
+\subsection{Función de contenedores, comunicaciones y mecanismos de plataforma}
+La Tabla~\ref{tab:arquitectura-pe-u2} resume la función de cada contenedor, sus puertos, redes y pruebas de salud. Sobre esta topología operan los siguientes mecanismos transversales:
+\begin{itemize}
+    \item \textbf{Kong API Gateway (\textit{DB-less}) y Redis:} único punto de entrada HTTP (\texttt{8000:8000}). Valida la firma \texttt{RS256} y expiración (\texttt{exp}) de los tokens JWT mediante la clave pública montada en solo lectura (\texttt{vol\_jwt\_keys:/var/run/bolsa-secrets:ro}), genera o propaga \texttt{X-Correlation-ID}, normaliza errores perimetrales (\texttt{401}, \texttt{403}, \texttt{429}, \texttt{502}, \texttt{503}, \texttt{504}) mediante el complemento Lua \texttt{bolsa-error-formatter} \cite{haindl2024security} y delega los contadores de \textit{rate limiting} a \texttt{redis-gateway:6379} con \texttt{fault\_tolerant: true} para evitar bloqueos en cascada si Redis falla.
+    \item \textbf{Autenticación JWT \texttt{RS256}:} \texttt{servicio-identidad} (\texttt{:8001}) cifra contraseñas con \texttt{Argon2id}, almacena su clave privada en el volumen exclusivo \texttt{vol\_jwt\_private} y publica la clave pública en \texttt{vol\_jwt\_keys} además de exponer \texttt{/.well-known/jwks.json}. Tanto Kong como los microservicios de dominio validan firmas localmente sin consultar en cada petición a \texttt{servicio-identidad}, reduciendo el acoplamiento temporal.
+    \item \textbf{Comunicaciones REST, gRPC y eventos AMQP:} el tráfico externo entra vía REST/JSON por Kong hacia \texttt{:8001}--\texttt{:8004}. Internamente, \texttt{servicio-postulaciones} invoca de forma síncrona por gRPC a \texttt{servicio-perfiles:50051} y \texttt{servicio-ofertas:50052} (\texttt{OfertaService.VerificarVacante}) con \textit{deadline} de \texttt{2,0 s}, hasta 2 reintentos y \textit{circuit breaker} (\texttt{5} fallos, \texttt{30 s}). Las transiciones de negocio (\texttt{oferta.aprobada}, \texttt{oferta.cerrada}) se persisten transaccionalmente en una tabla \textit{Outbox} dentro de \texttt{bd-ofertas} y un publicador en segundo plano con bloqueo cooperativo \texttt{FOR UPDATE SKIP LOCKED} las despacha hacia el intercambio \texttt{bolsa.eventos} en \texttt{rabbitmq:5672}.
+    \item \textbf{Balanceo de carga y escalado horizontal:} en \path{docker-compose.yml}, el servicio \texttt{servicio-\allowbreak ofertas} omite \texttt{container\_\allowbreak name} para habilitar el comando \texttt{docker compose up -d} \texttt{{-}{-}scale} \texttt{servicio-\allowbreak ofertas=3}. En \path{gateway/kong.yml}, el servicio apunta al \textit{upstream} \texttt{upstream-ofertas} con algoritmo \texttt{round-robin} sobre el objetivo DNS \texttt{servicio-ofertas:8003}, respaldado por una vigencia reducida de caché DNS en \path{gateway/Dockerfile} (\texttt{KONG\_\allowbreak DNS\_\allowbreak STALE\_\allowbreak TTL="4"}) y por la cabecera de respuesta \texttt{X-Replica-Host} emitida desde cada réplica \cite{blinowski2022,xie2024pbscaler}.
+    \item \textbf{Observabilidad con Portainer CE:} el contenedor \texttt{portainer} (\path{portainer/portainer-ce:2.21.5-alpine}) expone la interfaz web en el puerto \texttt{9000} y monta el socket del motor Docker en modo de solo lectura (\path{/var/run/docker.sock:ro}), permitiendo inspeccionar estados \texttt{healthy}/\texttt{unhealthy}, conteo de réplicas y uso de memoria/CPU durante B2 y B3 sin otorgar permisos de escritura al socket desde la configuración del despliegue \cite{zhang2026failure,monteiro2023observability}.
+\end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption{Componentes desplegados en \texttt{docker-compose.yml} (commit \texttt{f8b59e9}) para los experimentos de \texttt{PE-U2}.}
+\caption{Componentes desplegados en \texttt{docker-compose.yml} (commit \texttt{000440c}) y clasificación por alcance de \texttt{PE-U2}.}
 \label{tab:arquitectura-pe-u2}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.85cm} >{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}p{2.45cm} >{\raggedright\arraybackslash}X}
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.75cm} >{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Componente} & \textbf{Imagen / Base} & \textbf{Puertos / Redes} & \textbf{Rol en PE-U2 y control de salud} \\
+\textbf{Componente} & \textbf{Imagen / Base} & \textbf{Puertos / Redes} & \textbf{Alcance, función y verificación de salud} \\
 \midrule
-\texttt{kong-gateway} & Kong OSS 3.7 (\textit{DB-less}) & \texttt{8000:8000}; \texttt{net\_edge}, \texttt{net\_\allowbreak servicios} & Punto de entrada único, validación JWT \texttt{RS256}, \texttt{X-Correlation-ID}, \texttt{bolsa-error-formatter} y límite de tasa (\texttt{kong health}, \texttt{10 s}). \\
+\texttt{kong-gateway} & \texttt{kong:3.7.1} (\textit{DB-less}) & \texttt{8000:8000}; \texttt{net\_edge}, \texttt{net\_\allowbreak servicios} & \textbf{Foco PE-U2.} Fachada única, JWT \texttt{RS256}, \texttt{X-Correlation-ID}, \texttt{bolsa-\allowbreak error-\allowbreak formatter}, \textit{rate limiting} y \texttt{upstream-ofertas} (\textit{round-robin}). Salud: \texttt{kong health} (\texttt{10 s}). \\
 \addlinespace[3pt]
-\texttt{redis-gateway} & \texttt{redis:7-alpine} & Interna \texttt{6379}; \texttt{net\_edge} & Almacén de contadores de \textit{rate limiting} para Kong con política \texttt{fault\_tolerant: true} (\texttt{redis-cli ping}, \texttt{10 s}). \\
+\texttt{redis-gateway} & \texttt{redis:7-alpine} & Interno \texttt{6379}; \texttt{net\_edge} & \textbf{Foco PE-U2.} Contadores de límite de tasa para Kong (\texttt{maxmemory 64mb}, \texttt{fault\_\allowbreak tolerant: true}). Salud: \texttt{redis-cli ping} (\texttt{10 s}). \\
 \addlinespace[3pt]
-\texttt{servicio-\allowbreak ofertas} (SUT) & \texttt{python:3.12.8-\allowbreak slim-bookworm} & Interna \texttt{8003}/\texttt{50052}; \texttt{net\_\allowbreak servicios}, \texttt{net\_db\_\allowbreak ofertas} & Microservicio objeto de B1, B2 y B3; sin \texttt{container\_name} para escalar con \texttt{{-}{-}scale servicio-ofertas=3} (\texttt{/health}, \texttt{10 s}). \\
+\texttt{servicio-\allowbreak ofertas} (SUT) & \texttt{python:3.12.8-\allowbreak slim-bookworm} & Internos \texttt{8003}/\texttt{50052}; \texttt{net\_\allowbreak servicios}, \texttt{net\_db\_\allowbreak ofertas} & \textbf{SUT PE-U2 (B1, B2, B3).} Sin \texttt{container\_\allowbreak name} para escalar \texttt{1}$\leftrightarrow$\texttt{3} réplicas; \texttt{X-Replica-Host}; Outbox \texttt{SKIP LOCKED}. Salud: \texttt{GET /health} (\texttt{10 s}). \\
 \addlinespace[3pt]
-\texttt{bd-ofertas} (+ 6 BDs) & \texttt{postgres:\allowbreak 16-alpine} & Interna \texttt{5432}; \texttt{net\_db\_*} (\texttt{internal: true}) & Persistencia aislada por servicio (\texttt{max\_connections=80}, \texttt{shared\_buffers=32MB}, \texttt{pg\_isready}, \texttt{10 s}). \\
+\texttt{servicio-\allowbreak identidad} & \texttt{python:3.12-\allowbreak slim} (multi-etapa) & Interno \texttt{8001}; \texttt{net\_\allowbreak servicios}, \texttt{net\_db\_\allowbreak identidad} & \textbf{Foco PE-U2.} Emisión de JWT \texttt{RS256} y \texttt{JWKS}; verifica aislamiento ante fallo de \texttt{bd-ofertas} \cite{haindl2024security}. \\
 \addlinespace[3pt]
-\texttt{servicio-\allowbreak identidad}, \texttt{perfiles}, \texttt{postulaciones} & \texttt{python:3.12-\allowbreak slim} (multi-etapa) & Internos \texttt{8001}, \texttt{8002/50051}, \texttt{8004}; redes aisladas & Emisión de JWT \texttt{RS256}/JWKS y verificación de no propagación de fallos durante B2 \cite{haindl2024security,zheng2026tolerance}. \\
+\texttt{bd-ofertas}, \texttt{bd-identidad} (+5 BDs) & \texttt{postgres:\allowbreak 16-alpine} & Interno \texttt{5432}; \texttt{net\_db\_*} (\texttt{internal: true}) & \textbf{Persistencia aislada.} Siete instancias independientes (\texttt{shared\_\allowbreak buffers=32MB}, \texttt{max\_\allowbreak connections=80}). Salud: \texttt{pg\_isready} (\texttt{10 s}). \\
 \addlinespace[3pt]
-\texttt{rabbitmq} & \texttt{rabbitmq:3.13-\allowbreak management-\allowbreak alpine} & \texttt{5672}, \texttt{15672}; \texttt{net\_\allowbreak servicios} & Bróker AMQP (\texttt{bolsa.eventos}) para publicación desde la tabla \textit{Outbox} (\texttt{rabbitmq-diagnostics ping}, \texttt{15 s}). \\
+\texttt{rabbitmq} & \texttt{rabbitmq:3.13-\allowbreak management-\allowbreak alpine} & \texttt{5672:5672}, \texttt{15672:15672}; \texttt{net\_\allowbreak servicios} & \textbf{Foco PE-U2.} Bróker AMQP (\texttt{bolsa.eventos}) para eventos de ofertas y sagas. Salud: \texttt{rabbitmq-\allowbreak diagnostics ping} (\texttt{15 s}). \\
 \addlinespace[3pt]
-\texttt{portainer} & \texttt{portainer-ce:\allowbreak 2.21.5-alpine} & \texttt{9000:9000}; \texttt{net\_edge}, socket \texttt{:ro} & Observabilidad visual de contenedores, estados \texttt{healthy}, réplicas y consumo de recursos (\texttt{/api/system/status}, \texttt{10 s}) \cite{zhang2026failure,monteiro2023observability}. \\
+\texttt{portainer} & \texttt{portainer-ce:\allowbreak 2.21.5-alpine} & \texttt{9000:9000}; \texttt{net\_edge}, socket \texttt{:ro} & \textbf{Foco PE-U2.} Monitoreo visual de contenedores, estado \texttt{healthy} y réplicas. Salud: \path{/api/system/status} (\texttt{10 s}) \cite{monteiro2023observability}. \\
+\addlinespace[3pt]
+\texttt{servicio-\allowbreak perfiles}, \texttt{postulaciones} & \texttt{python:3.12-\allowbreak slim} (multi-etapa) & Internos \texttt{8002/50051}, \texttt{8004}; redes aisladas & \textbf{Activos por defecto (E2).} Dominios vecinos y clientes gRPC hacia \texttt{servicio-\allowbreak ofertas:50052}; validan no propagación en B2 \cite{zheng2026tolerance}. \\
+\addlinespace[3pt]
+\texttt{servicio-\allowbreak ingesta}, \texttt{notif.}, \texttt{reportes} & \texttt{python:3.12-\allowbreak slim} (\texttt{PLACEHOLDER\_\allowbreak E3}) & Perfil \texttt{completo}; redes aisladas & \textbf{Pendientes E3 (inactivos por defecto).} Contenedores esqueleto reservados para la Entrega~3. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\noindent\textit{[Pendiente: incorporar el diagrama específico de arquitectura desplegada para PE-U2 con flujo Kong $\to$ réplicas de \texttt{servicio-ofertas} $\to$ \texttt{bd-ofertas} y captura fechada de Portainer en ejecución.]}
+\subsection{Segmentación de redes Docker y gestión de volúmenes}
+El aislamiento de red (Tabla~\ref{tab:redes-pe-u2}) impide que un microservicio o el API Gateway alcance bases de datos ajenas: ninguna instancia PostgreSQL expone puertos al anfitrión ni se conecta a \texttt{net\_servicios} o \texttt{net\_edge}, y las siete redes de datos declaran explícitamente \texttt{internal: true} (sin enrutamiento saliente hacia Internet). Complementariamente, la Tabla~\ref{tab:volumenes-pe-u2} detalla los once volúmenes nombrados y el montaje de solo lectura del socket Docker verificados en \path{docker-compose.yml}.
 
+\begin{table}[htbp]
+\centering
+\caption{Redes Docker configuradas en \texttt{docker-compose.yml} (líneas 507--532, commit \texttt{000440c}).}
+\label{tab:redes-pe-u2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.35cm} >{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Red Docker} & \textbf{Tipo / Aislamiento} & \textbf{Contenedores miembros} & \textbf{Propósito de seguridad y tráfico} \\
+\midrule
+\texttt{net\_edge} & \texttt{bridge} & \texttt{kong-gateway}, \texttt{redis-gateway}, \texttt{portainer} & Capa de borde para contadores de \textit{rate limiting} y monitoreo visual; aislada de las bases de datos. \\
+\addlinespace[2pt]
+\texttt{net\_servicios} & \texttt{bridge} & \texttt{kong-gateway}, \texttt{rabbitmq}, 4 microservicios activos (+3 perfil \texttt{completo}) & Plano interno de tráfico REST (\texttt{:8001}--\texttt{:8005}), llamadas gRPC (\texttt{:50051}, \texttt{:50052}) y eventos AMQP (\texttt{:5672}). \\
+\addlinespace[2pt]
+\texttt{net\_db\_ofertas} & \texttt{bridge}, \texttt{internal: true} & \texttt{servicio-ofertas} (1 o 3 réplicas), \texttt{bd-ofertas} & Red privada sin salida externa exclusiva del SUT y su BD (\textbf{foco B2}). \\
+\addlinespace[2pt]
+\texttt{net\_db\_identidad} & \texttt{bridge}, \texttt{internal: true} & \texttt{servicio-identidad}, \texttt{bd-identidad} & Aísla credenciales y hashes \texttt{Argon2id} respecto a los demás servicios. \\
+\addlinespace[2pt]
+\texttt{net\_db\_perfiles}, \texttt{net\_db\_\allowbreak postulaciones} & \texttt{bridge}, \texttt{internal: true} (2 redes) & Cada microservicio activo E2 con su propia instancia PostgreSQL & Aplica \textit{database per service} sobre perfiles y postulaciones. \\
+\addlinespace[2pt]
+\texttt{net\_db\_ingesta}, \texttt{notif.}, \texttt{reportes} & \texttt{bridge}, \texttt{internal: true} (3 redes) & BDs reservadas y servicios \texttt{PLACEHOLDER\_\allowbreak E3} (\texttt{{-}{-}profile} \texttt{completo}) & Prepara el aislamiento completo de los 7 microservicios de \texttt{ADR-003}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Volúmenes nombrados y montajes verificados en \texttt{docker-compose.yml} (líneas 537--548, commit \texttt{000440c}).}
+\label{tab:volumenes-pe-u2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.05cm} >{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}p{3.65cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Volumen / Montaje} & \textbf{Ruta en contenedor} & \textbf{Contenedores y modo} & \textbf{Función y persistencia} \\
+\midrule
+\texttt{vol\_bd\_ofertas} & \path{/var/lib/postgresql/data} & \texttt{bd-ofertas} (\texttt{rw}) & Preserva ofertas, revisiones y tabla \textit{Outbox} al detener o reiniciar \texttt{bd-ofertas} en B2. \\
+\addlinespace[2pt]
+\texttt{vol\_bd\_identidad} & \path{/var/lib/postgresql/data} & \texttt{bd-identidad} (\texttt{rw}) & Persistencia de cuentas de usuario y sesiones de refresco. \\
+\addlinespace[2pt]
+\texttt{vol\_jwt\_private} & \path{/var/run/bolsa-private} & \texttt{servicio-identidad} (\texttt{rw}) & Almacena la clave privada RSA (\texttt{jwt\_private.pem}) aislada del resto de contenedores. \\
+\addlinespace[2pt]
+\texttt{vol\_jwt\_keys} & \path{/var/run/bolsa-secrets} & \texttt{servicio-identidad} (\texttt{rw}); \texttt{kong-gateway}, \texttt{ofertas}, \texttt{perfiles}, \texttt{postulaciones}, \texttt{reportes} (\texttt{:ro}) & Distribuye la clave pública \texttt{jwt\_public.pem} por principio de mínimo privilegio (solo lectura en consumidores). \\
+\addlinespace[2pt]
+\texttt{vol\_rabbitmq} & \path{/var/lib/rabbitmq} & \texttt{rabbitmq} (\texttt{rw}) & Persistencia de colas durables, metadatos del bróker y mensajes en tránsito. \\
+\addlinespace[2pt]
+\texttt{vol\_portainer} & \path{/data} & \texttt{portainer} (\texttt{rw}) & Persistencia de configuración y credenciales locales del panel Portainer. \\
+\addlinespace[2pt]
+\path{/var/run/docker.sock} & \path{/var/run/docker.sock} & \texttt{portainer} (\textit{bind mount} \texttt{:ro}) & Acceso de solo lectura al \textit{daemon} Docker para listar contenedores y estado \texttt{healthy}. \\
+\addlinespace[2pt]
+\texttt{vol\_bd\_perfiles}, \texttt{post.}, \texttt{ing.}, \texttt{not.}, \texttt{rep.} & \path{/var/lib/postgresql/data} & Respectivas 5 instancias PostgreSQL (\texttt{rw}) & Persistencia independiente para el resto de los 7 microservicios del PFC. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
 % ==============================================================================
 % 4. IMPLEMENTACIÓN
 % ==============================================================================
 \section{Implementación}
 
-En el estado actual del repositorio (\ghcommit{f8b59e9}), los artefactos de implementación relevantes para la práctica experimental se organizan en tres capas:
+\subsection{Contenerización multi-etapa (\texttt{Dockerfile}) y exclusiones (\texttt{.dockerignore})}
+El Listado~\ref{lst:dockerfile-ofertas} reproduce de forma exacta el archivo \path{src/servicio_ofertas/Dockerfile} (líneas~7--61 en el commit \ghcommit{000440c}), empleado como variante optimizada frente a \path{src/servicio_ofertas/Dockerfile.single} en el experimento B1.
+
+\begin{lstlisting}[caption={Contenido exacto de \texttt{src/servicio\_ofertas/Dockerfile} (líneas 7--61, commit \texttt{000440c}).},label={lst:dockerfile-ofertas},firstnumber=7]
+FROM python:3.12.8-slim-bookworm AS compilador
+
+WORKDIR /build
+
+# 1. Compilar proto/bolsa_uteq.proto en un entorno temporal que no pasa a ejecución
+COPY proto/bolsa_uteq.proto /build/proto/bolsa_uteq.proto
+RUN python -m venv /tmp/protoc-venv \
+    && /tmp/protoc-venv/bin/pip install --no-cache-dir "grpcio-tools==1.68.1" "protobuf==5.29.2" \
+    && mkdir -p /build/generated \
+    && /tmp/protoc-venv/bin/python -m grpc_tools.protoc \
+       -I/build/proto \
+       --python_out=/build/generated \
+       --grpc_python_out=/build/generated \
+       /build/proto/bolsa_uteq.proto \
+    && touch /build/generated/__init__.py
+
+# 2. Copiar primero solo el archivo de dependencias para aprovechar la caché de capas
+COPY src/servicio_ofertas/requirements.txt /build/requirements.txt
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir -r /build/requirements.txt
+
+# --- Etapa 2: imagen liviana de ejecución con usuario sin privilegios ---
+FROM python:3.12.8-slim-bookworm AS ejecucion
+
+LABEL org.opencontainers.image.title="bolsa-uteq-servicio-ofertas" \
+      org.opencontainers.image.description="Microservicio principal de ofertas laborales UTEQ"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    PYTHONPATH="/app/src:/app/src/generated" \
+    PORT=8003 \
+    GRPC_PORT=50052
+
+RUN groupadd --gid 10001 appuser \
+    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin appuser \
+    && mkdir -p /var/run/bolsa-secrets \
+    && chown appuser:appuser /var/run/bolsa-secrets \
+    && chmod 755 /var/run/bolsa-secrets
+
+WORKDIR /app
+
+# Se copian los artefactos ya preparados antes del código para no invalidar capas previas
+COPY --from=compilador /opt/venv /opt/venv
+COPY --from=compilador /build/generated ./src/generated
+COPY src/servicio_ofertas ./src/servicio_ofertas
+
+USER appuser
+
+EXPOSE 8003 50052
+
+HEALTHCHECK --interval=10s --timeout=4s --retries=6 --start-period=15s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=3).read()" || exit 1
+
+CMD ["python", "-m", "uvicorn", "servicio_ofertas.app:crear_app", "--factory", "--app-dir", "/app/src", "--host", "0.0.0.0", "--port", "8003"]
+\end{lstlisting}
+
+\noindent\textbf{Análisis técnico línea por línea del Listado~\ref{lst:dockerfile-ofertas}:}
 \begin{itemize}
-    \item \textbf{Microservicio principal (\path{src/servicio_ofertas/}):} implementado con FastAPI, Uvicorn, \texttt{psycopg\_pool} (\texttt{min\_size=1}, \texttt{max\_size=10}, \texttt{connect\_\allowbreak timeout=2~s}, \texttt{statement\_\allowbreak timeout=2000~ms}, \texttt{timeout=2~s}), servidor gRPC (\texttt{50052}), patrón \textit{Outbox} con bloqueo cooperativo \texttt{FOR UPDATE SKIP LOCKED} para tolerar múltiples réplicas y propagación de \texttt{X-Correlation-ID} en \path{app.py} y \path{errores.py}.
-    \item \textbf{Variantes de contenerización para B1 (\ghcommit{8d14970}):} el archivo \texttt{src/\allowbreak servicio\_\allowbreak ofertas/\allowbreak Dockerfile} separa la compilación de \path{proto/bolsa_uteq.proto} y la instalación de \path{requirements.txt} en la etapa \texttt{compilador}, copiando únicamente \path{/opt/venv}, los \textit{stubs} generados y el código fuente a una imagen final \texttt{python:3.12.8-\allowbreak slim-\allowbreak bookworm} ejecutada bajo \texttt{appuser} (\texttt{UID 10001}). Como línea base de comparación se dispone de \texttt{src/\allowbreak servicio\_\allowbreak ofertas/\allowbreak Dockerfile.\allowbreak single} sobre \texttt{python:3.12.8-\allowbreak bookworm} en una sola etapa.
-    \item \textbf{Borde API y seguridad (\path{gateway/}):} Kong valida firmas JWT \texttt{RS256} mediante la clave pública montada en solo lectura (\path{vol_jwt_keys}), inyecta \texttt{X-Correlation-ID} y normaliza errores perimetrales (\texttt{401}, \texttt{403}, \texttt{429}, \texttt{502}, \texttt{503}, \texttt{504}) mediante el complemento Lua \texttt{bolsa-\allowbreak error-\allowbreak formatter} \cite{haindl2024security}.
+    \item \textbf{Imagen base oficial con versión fija (líneas 7 y 29):} fija explícitamente \path{python:3.12.8-slim-bookworm} en lugar de etiquetas móviles como \texttt{latest}, garantizando reproducibilidad del intérprete y de las bibliotecas del sistema \cite{rosa2025docker}.
+    \item \textbf{Construcción multi-etapa (\texttt{compilador} y \texttt{ejecucion}, líneas 7--29):} la etapa \texttt{compilador} crea un entorno temporal \path{/tmp/protoc-venv} con \texttt{grpcio-\allowbreak tools==1.68.1} y \texttt{protobuf==5.29.2} para compilar \path{proto/bolsa_uteq.proto} hacia \path{/build/generated} (líneas~12--21), y prepara las dependencias de ejecución en \path{/opt/venv} con \texttt{{-}{-}no-cache-dir} (líneas~24--26). Al iniciar la etapa \texttt{ejecucion} (línea~29), las herramientas de compilación gRPC no se transfieren a la imagen final, reduciendo tamaño y superficie de ataque.
+    \item \textbf{Orden de \texttt{COPY} y reutilización de caché (líneas 12, 24 y 50--52):} se copian primero los artefactos de baja frecuencia de cambio (\path{proto/bolsa_uteq.proto} y \path{requirements.txt}) y solo en la línea~52 se copia \path{src/servicio_ofertas}. Ante un cambio mínimo en \path{app.py}, Docker reutiliza las capas en caché de \texttt{/opt/venv} y \texttt{generated} sin reinstalar dependencias.
+    \item \textbf{Usuario no privilegiado \texttt{UID 10001} (líneas 41--45 y 54):} crea explícitamente el grupo y usuario \texttt{appuser} con \texttt{UID=10001} y \texttt{GID=10001} sin directorio personal ni intérprete interactivo (\path{/usr/sbin/nologin}), asigna permisos sobre \path{/var/run/bolsa-secrets} y conmuta la ejecución con \texttt{USER appuser} en coherencia con \texttt{no-new-privileges:true} del orquestador \cite{haindl2024security}.
+    \item \textbf{Control del contexto de construcción (\path{.dockerignore}):} dado que \path{docker-compose.yml} define \texttt{context: .}, el archivo \path{.dockerignore} en la raíz excluye \path{.git/}, \path{.env}, claves privadas (\texttt{*.pem}, \texttt{*.key}, \texttt{*.crt}), cachés de Python (\path{__pycache__/}, \path{.venv/}), documentación (\path{docs/}), evidencias, experimentos, \path{data/}, \path{analysis/}, \path{tests/}, \path{gateway/} y \texttt{**/Dockerfile*}. Además, \path{src/servicio_ofertas/.dockerignore} refuerza esas exclusiones para construcciones locales acotadas.
+    \item \textbf{Puertos, sonda \texttt{HEALTHCHECK} y comando de arranque (líneas 56--61):} declara \texttt{EXPOSE 8003 50052}, ejecuta cada \texttt{10 s} (tras \texttt{start-period=15s}, \texttt{timeout=4s}, \texttt{retries=6}) una petición HTTP local a \texttt{http://127.0.0.1:8003/health} mediante \texttt{urllib.request} (sin instalar \texttt{curl} ni \texttt{wget}), y arranca Uvicorn en modo fábrica (\texttt{{-}{-}factory}) exponiendo REST en \texttt{8003} y gRPC en \texttt{50052}.
+    \item \textbf{Contraste con \texttt{Dockerfile.single} (amenaza a la validez en B1):} la variante de comparación (\path{src/servicio_ofertas/Dockerfile.single}) emplea \texttt{FROM python:3.12.8-bookworm} en una única etapa y conserva \texttt{grpcio-tools} y \texttt{protobuf} en la imagen final, manteniendo idénticos \texttt{UID 10001}, \texttt{HEALTHCHECK} y \texttt{CMD}. Como se estableció en la Sección~1.4, la diferencia de imagen base (\texttt{slim-bookworm} frente a \texttt{bookworm}) constituye una amenaza a la validez interna que se discutirá al interpretar B1 \cite{rosa2025docker}.
 \end{itemize}
 
-\noindent\textit{[Pendiente de implementación y verificación en los siguientes commits del equipo: ajuste de \textup{\texttt{PoolTimeout}} $\to$ \textup{\texttt{503}} y sincronización de \textup{\texttt{docs/\allowbreak api/\allowbreak openapi.yaml}} (Kenny), colección de Postman automatizada en \textup{\texttt{docs/api/}} (Heiner), y scripts \textup{\texttt{analysis/\allowbreak generar\_resultados.py}} y \textup{\texttt{experimentos/\allowbreak auditar\_entorno\_hashes.py}} (Luis Paca, segundo commit).]}
+\subsection{Orquestación en \texttt{docker-compose.yml} y balanceo en \texttt{gateway/kong.yml}}
+Los Listados~\ref{lst:compose-ofertas}, \ref{lst:compose-portainer} y~\ref{lst:kong-upstream} reproducen literalmente las definiciones de \texttt{servicio-ofertas}, \texttt{portainer}, el balanceador \textit{round-robin} en Kong y las variables de caché DNS de \path{gateway/Dockerfile} en el commit \ghcommit{000440c}.
 
+\begin{lstlisting}[caption={Definición exacta de \texttt{servicio-ofertas} en \texttt{docker-compose.yml} (líneas 290--326, commit \texttt{000440c}).},label={lst:compose-ofertas},firstnumber=290]
+  # Sin container_name fijo para permitir escalado horizontal (--scale servicio-ofertas=3)
+  servicio-ofertas:
+    build:
+      context: .
+      dockerfile: src/servicio_ofertas/Dockerfile
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORRELATION_HEADER: ${CORRELATION_HEADER:-X-Correlation-ID}
+      OFERTAS_DB_HOST: bd-ofertas
+      OFERTAS_DB_PORT: 5432
+      OFERTAS_DB_NAME: ${OFERTAS_DB_NAME:?Defina OFERTAS_DB_NAME en .env}
+      OFERTAS_DB_USER: ${OFERTAS_DB_USER:?Defina OFERTAS_DB_USER en .env}
+      OFERTAS_DB_PASSWORD: ${OFERTAS_DB_PASSWORD:?Defina OFERTAS_DB_PASSWORD en .env}
+      JWT_ISSUER: ${JWT_ISSUER:?Defina JWT_ISSUER en .env}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:?Defina JWT_AUDIENCE en .env}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/var/run/bolsa-secrets/jwt_public.pem}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_AMQP_PORT: ${RABBITMQ_AMQP_PORT:-5672}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Defina RABBITMQ_DEFAULT_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Defina RABBITMQ_DEFAULT_PASS en .env}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-bolsa.eventos}
+    volumes:
+      - vol_jwt_keys:/var/run/bolsa-secrets:ro
+    networks:
+      - net_servicios
+      - net_db_ofertas
+    depends_on:
+      bd-ofertas:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      servicio-identidad:
+        condition: service_healthy
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Definición exacta de \texttt{portainer} en \texttt{docker-compose.yml} (líneas 484--502, commit \texttt{000440c}).},label={lst:compose-portainer},firstnumber=484]
+  portainer:
+    image: portainer/portainer-ce:2.21.5-alpine
+    container_name: bolsa-portainer
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${PORTAINER_PORT:-9000}:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - vol_portainer:/data
+    networks:
+      - net_edge
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/api/system/status"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Configuración exacta de balanceo en \texttt{gateway/kong.yml} (líneas 55--61 y 159--174) y DNS en \texttt{gateway/Dockerfile} (líneas 20--28).},label={lst:kong-upstream},numbers=none]
+# gateway/kong.yml (líneas 55-61)
+# Balanceo en turno rotativo sobre las réplicas escaladas de servicio-ofertas (PE-U2, B3)
+upstreams:
+  - name: upstream-ofertas
+    algorithm: round-robin
+    targets:
+      - target: servicio-ofertas:8003
+        weight: 100
+
+# gateway/kong.yml (líneas 159-174)
+  - name: servicio-ofertas
+    url: http://upstream-ofertas:8003
+    connect_timeout: 2000
+    read_timeout: 3000
+    write_timeout: 3000
+    retries: 0
+    routes:
+      - name: ruta-ofertas
+        paths:
+          - /api/v1/ofertas
+        methods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        strip_path: false
+
+# gateway/Dockerfile (líneas 20-28)
+ENV KONG_DATABASE=off \
+    KONG_PROXY_LISTEN="0.0.0.0:8000" \
+    KONG_ADMIN_LISTEN="127.0.0.1:8001" \
+    KONG_PLUGINS="bundled,bolsa-error-formatter" \
+    KONG_DNS_ORDER="LAST,A,CNAME,SRV" \
+    KONG_DNS_STALE_TTL="4" \
+    KONG_DNS_NOT_FOUND_TTL="5" \
+    KONG_PROXY_ACCESS_LOG=/dev/stdout \
+    KONG_PROXY_ERROR_LOG=/dev/stderr
+\end{lstlisting}
+
+\noindent\textbf{Decisiones clave verificadas en la orquestación:}
+\begin{enumerate}
+    \item \textbf{Escalabilidad sin colisión de nombres:} a diferencia de los contenedores únicos, \texttt{servicio-ofertas} omite \texttt{container\_name}, evitando errores de nombre duplicado al ejecutar \texttt{docker compose up -d {-}{-}scale servicio-ofertas=3} y permitiendo que el servidor DNS interno de Docker devuelva múltiples registros \texttt{A} para el nombre \texttt{servicio-ofertas}.
+    \item \textbf{Arranque determinista y política de reinicio:} las dependencias \texttt{depends\_on} exigen \texttt{condition: service\_healthy} sobre \texttt{bd-ofertas}, \texttt{rabbitmq} y \texttt{servicio-identidad}, garantizando que la base de datos y la clave pública RSA existan antes de levantar el microservicio. La directiva \texttt{restart: unless-stopped} habilita la autorecuperación tras una terminación abrupta (\texttt{docker kill}) evaluada en B2 \cite{yu2025fault}.
+    \item \textbf{Gestión de variables de entorno sin secretos versionados:} las credenciales se inyectan exclusivamente desde \path{.env} con validación obligatoria \texttt{\$\{VAR:?mensaje\}} (\textit{fail-fast}). En la auditoría estática se detectó una discrepancia menor no bloqueante: \path{.env.example} (línea~31) declara \texttt{JWT\_PRIVATE\_KEY\_PATH=/var/run/bolsa-secrets/jwt\_private.pem}, mientras \path{docker-compose.yml} (línea~232) sobrescribe explícitamente \path{/var/run/bolsa-private/jwt_private.pem} sobre el volumen aislado \texttt{vol\_jwt\_private}, lo cual es más seguro pero conviene alinear en \path{.env.example}.
+    \item \textbf{Balanceo \textit{round-robin} y observación de CORS:} la definición de \texttt{upstream-ofertas} con \texttt{algorithm: round-robin} y \texttt{KONG\_DNS\_STALE\_TTL="4"} en \ghcommit{b18d9b6}, combinada con la cabecera \texttt{X-Replica-Host} en \path{src/servicio_ofertas/app.py} (\ghcommit{7945fa4}), habilita la trazabilidad por réplica en B3. Se observa únicamente que \texttt{X-Replica-Host} no figura todavía en \texttt{cors.exposed\_headers} de \path{gateway/kong.yml} (líneas~44--47), lo que no afecta a clientes CLI, Postman ni scripts Python, pero sí limitaría su lectura desde aplicaciones web bajo CORS.
+\end{enumerate}
+
+\subsection{Correspondencia entre implementación y contrato OpenAPI}
+Se inspeccionó estáticamente el código real de \path{src/servicio_ofertas/} (\path{app.py}, \path{servicio.py}, \path{errores.py} y \path{esquemas.py}) frente al contrato oficial \path{docs/api/openapi.yaml} (verificado con huella \texttt{SHA-256} idéntica a \path{api/openapi.yaml}, OpenAPI~3.0.3, \ghcommit{7945fa4}) y frente a la especificación preliminar de \texttt{FORM-TL-03} (\path{GA-TL-03/Paca-Luis/docs/api/openapi.yaml}). La Tabla~\ref{tab:correspondencia-openapi} presenta el mapeo completo de las seis operaciones REST del recurso \texttt{/api/v1/ofertas}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondencia estática entre \texttt{docs/api/openapi.yaml} y la implementación real en \texttt{src/servicio\_ofertas/} (commit \texttt{000440c}).}
+\label{tab:correspondencia-openapi}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.55cm} >{\raggedright\arraybackslash}p{1.62cm} >{\raggedright\arraybackslash}p{1.55cm} >{\raggedright\arraybackslash}p{1.72cm} >{\raggedright\arraybackslash}p{1.62cm} >{\raggedright\arraybackslash}p{1.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Método y Ruta} & \textbf{Operación} & \textbf{Rol JWT} & \textbf{Éxito} & \textbf{Códigos error} & \textbf{Esquema} & \textbf{Correspondencia (estática)} \\
+\midrule
+\texttt{GET}\newline \path{/api/v1/ofertas} & \texttt{listar\allowbreak Ofertas} & \texttt{GRADUADO}, \texttt{EMPRESA}, \texttt{ADMIN} & \texttt{200} & \texttt{400}, \texttt{401}, \texttt{403}, \texttt{429}, \texttt{503} & \texttt{Pagina\allowbreak Ofertas} & \textbf{Conforme.} Consulta paginada con filtros (\texttt{page}, \texttt{size}, \texttt{texto}, \texttt{carrera}, \texttt{modalidad}, \texttt{origen}, \texttt{estado}). \\
+\addlinespace[2.5pt]
+\texttt{POST}\newline \path{/api/v1/ofertas} & \texttt{crear\allowbreak Oferta} & \texttt{EMPRESA} & \texttt{201}\newline (+\texttt{Location}) & \texttt{400}, \texttt{401}, \texttt{403}, \texttt{429}, \texttt{503} & \texttt{Oferta} & \textbf{Conforme.} Creación en estado \texttt{PENDIENTE\_\allowbreak VALIDACION}; devuelve cabecera \texttt{Location}. \\
+\addlinespace[2.5pt]
+\texttt{GET}\newline \path{/api/v1/ofertas/{ofertaId}} & \texttt{obtener\allowbreak Oferta} & \texttt{GRADUADO}, \texttt{EMPRESA}, \texttt{ADMIN} & \texttt{200} & \texttt{400}, \texttt{401}, \texttt{403}, \texttt{404}, \texttt{429}, \texttt{503} & \texttt{Oferta} & \textbf{Conforme.} Consulta individual con control de visibilidad por rol y propiedad. \\
+\addlinespace[2.5pt]
+\texttt{PUT}\newline \path{/api/v1/ofertas/{ofertaId}} & \texttt{actualizar\allowbreak Oferta} & \texttt{EMPRESA} (prop.) & \texttt{200} & \texttt{400}, \texttt{401}, \texttt{403}, \texttt{404}, \texttt{409}, \texttt{429}, \texttt{503} & \texttt{Oferta} & \textbf{Conforme.} Modificación por propietaria; retorna a \texttt{PENDIENTE\_\allowbreak VALIDACION} y rechaza cerradas (\texttt{409}). \\
+\addlinespace[2.5pt]
+\texttt{DELETE}\newline \path{/api/v1/ofertas/{ofertaId}} & \texttt{cerrar\allowbreak Oferta} & \texttt{EMPRESA} (prop.), \texttt{ADMIN} & \texttt{204} & \texttt{400}, \texttt{401}, \texttt{403}, \texttt{404}, \texttt{429}, \texttt{503} & Sin cuerpo (\texttt{204}) & \textbf{Conforme.} Borrado lógico idempotente a \texttt{CERRADA}; encola evento \texttt{oferta.cerrada} en \textit{Outbox}. \\
+\addlinespace[2.5pt]
+\texttt{POST}\newline \path{/api/v1/ofertas/{ofertaId}/revisiones} & \texttt{revisar\allowbreak Oferta} & \texttt{ADMIN} & \texttt{201} & \texttt{400}, \texttt{401}, \texttt{403}, \texttt{404}, \texttt{409}, \texttt{429}, \texttt{503} & \texttt{Revision} & \textbf{Conforme.} Aprobación o rechazo administrativo; encola \texttt{oferta.aprobada} si aplica. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Hallazgos verificados en la auditoría de contrato e implementación:}
+\begin{itemize}
+    \item \textbf{Cobertura de operaciones obligatorias:} la implementación cubre íntegra y consistentemente las tres familias exigidas por la rúbrica: \textbf{creación} (\texttt{POST /api/v1/ofertas} $\to$ \texttt{201}), \textbf{consulta} (\texttt{GET /api/v1/ofertas} y \texttt{GET /api/v1/ofertas/\{ofertaId\}} $\to$ \texttt{200}) y \textbf{modificación/eliminación lógica} (\texttt{PUT} $\to$ \texttt{200} y \texttt{DELETE} $\to$ \texttt{204}), además del \textit{endpoint} interno \texttt{GET /health} (\texttt{200 UP} / \texttt{503 DOWN}, no expuesto en Kong) y el RPC \texttt{OfertaService.VerificarVacante} en \texttt{:50052}.
+    \item \textbf{Esquema \texttt{ErrorResponse} y rechazo sin autorización:} tanto \path{src/servicio_ofertas/errores.py} como el complemento Lua \texttt{bolsa-error-formatter} en Kong emiten los siete campos exactos de \texttt{ErrorResponse} (\texttt{timestamp}, \texttt{status}, \texttt{codigo}, \texttt{mensaje}, \texttt{path}, \texttt{correlationId}, \texttt{detalles}), agregando \texttt{Retry-After: 30} en respuestas \texttt{503}. Las solicitudes sin cabecera \texttt{Authorization: Bearer} o con token inválido son rechazadas con \texttt{HTTP 401} (\texttt{NO\_AUTENTICADO}) tanto en Kong (\textit{plugin} \texttt{jwt}) como en \path{seguridad.py}.
+    \item \textbf{Evolución registrada respecto al contrato individual \texttt{FORM-TL-03}:} al comparar \path{docs/api/openapi.yaml} con la versión inicial individual en \path{GA-TL-03/Paca-Luis/docs/api/openapi.yaml}, se constatan tres cambios deliberados ya consolidados desde la Entrega~2: (i) los \textit{endpoints} \texttt{GET} de ofertas pasaron de acceso público (\texttt{security: []}) a exigir autenticación JWT \texttt{RS256} en todas las rutas; (ii) \texttt{DELETE /api/v1/ofertas/\{ofertaId\}} pasó de retornar \texttt{200} a estandarizar \texttt{204 No Content} idempotente; y (iii) se normalizaron los identificadores \texttt{operationId}. No existen discrepancias entre \path{docs/api/openapi.yaml}, \path{api/openapi.yaml} y \path{src/servicio_ofertas/}.
+    \item \textbf{Distinción entre inspección estática y pruebas Postman en vivo:} en el commit \ghcommit{c2b2137} se incorporó la colección \path{docs/api/bolsa_uteq_pe_u2.postman_collection.json} con nueve peticiones automatizadas (\texttt{401} sin token, inicio de sesión \texttt{EMPRESA}, \texttt{POST 201}, \texttt{GET 200} listado y detalle, \texttt{PUT 200}, \texttt{DELETE 204}, \texttt{POST 400} y \texttt{PUT 409} sobre oferta cerrada). Esta colección fue revisada estáticamente; se reporta como observación de cobertura que no incluye aún una solicitud para \texttt{POST /api/v1/ofertas/\{ofertaId\}/revisiones} (rol \texttt{ADMIN}), y sus ejecuciones/capturas reales en Postman o Newman contra el \textit{stack} levantado permanecen pendientes.
+\end{itemize}
+
+\FloatBarrier
 % ==============================================================================
 % 5. PROTOCOLO EXPERIMENTAL
 % ==============================================================================
 \section{Protocolo experimental}
 
-El diseño experimental sigue principios de repetibilidad, trazabilidad forense y separación estricta entre captura de datos crudos y procesamiento estadístico \cite{zhang2026failure,monteiro2023observability,yu2025fault}. Antes de iniciar cada bloque experimental se registrará el inventario del entorno (sistema operativo, CPU, RAM, commit Git exacto y versiones de Docker/Python) y se calcularán huellas criptográficas \texttt{SHA-256} sobre los archivos de configuración y los conjuntos de datos resultantes.
+El diseño experimental sigue principios de repetibilidad, trazabilidad forense y separación estricta entre captura de datos crudos y procesamiento estadístico \cite{zhang2026failure,monteiro2023observability,yu2025fault}. La auditoría de hardware/software y la verificación de integridad \texttt{SHA-256} se ejecutan mediante \path{experimentos/auditar_entorno_hashes.py} (commit \ghcommit{7ecc8e3}), mientras que la generación determinista de tablas y gráficos se centraliza en \path{analysis/generar_resultados.py}.
+
+\subsection{Entorno auditado y herramientas experimentales}
+La Tabla~\ref{tab:entorno-auditado} documenta las especificaciones reales obtenidas el 10 de diciembre de 2026 (\texttt{2026-12-10T17:02:12Z}) al ejecutar \texttt{python experimentos/auditar\_entorno\_hashes.py {-}{-}entorno} en la estación de documentación y análisis. Por rigor metodológico, estas características \textbf{corresponden exclusivamente al equipo de Luis Alberto Paca Pilataza} y no se atribuyen a los equipos donde se ejecutarán B1, B2 y B3; las especificaciones de dichos equipos se completarán al ejecutar el mismo comando en cada estación experimental.
+
+\begin{table}[htbp]
+\centering
+\caption{Inventario real del entorno auditado (10/12/2026) y estaciones experimentales pendientes de registro.}
+\label{tab:entorno-auditado}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Parámetro} & \textbf{Valor real verificado / Estado} \\
+\midrule
+\multicolumn{2}{l}{\textit{Estación de documentación y análisis (Luis Alberto Paca Pilataza — \texttt{2026-12-10T17:02:12Z})}} \\
+\midrule
+Sistema operativo & \texttt{Windows 11} (\texttt{Windows-11-10.0.26300-SP0}) \\
+Procesador & \texttt{AMD Ryzen 5 7535HS with Radeon Graphics (12 núcleos lógicos)} \\
+Memoria RAM total & \texttt{15.32 GB} \\
+Python & \texttt{3.12.10 (64bit)} (\texttt{matplotlib 3.11.2}, biblioteca estándar \texttt{csv}/\texttt{statistics}/\texttt{hashlib}) \\
+Docker / Docker Compose & \texttt{Docker 29.9.3 (build 5457199)} / \texttt{Docker Compose v5.7.0} \\
+Estado del \textit{daemon} Docker & Detenido o inaccesible al momento de la auditoría (no iniciado para esta etapa documental) \\
+\midrule
+\multicolumn{2}{l}{\textit{Estaciones de ejecución experimental B1 (Jeremy), B2 (Kenny) y B3 (Heiner)}} \\
+\midrule
+Hardware, SO, Docker y commit & \textit{[Pendiente de ejecutar \texttt{auditar\_entorno\_hashes.py {-}{-}entorno} en cada equipo antes de correr B1, B2 y B3]} \\
+\midrule
+\multicolumn{2}{l}{\textit{Herramientas experimentales y automatización del repositorio (commit \texttt{000440c})}} \\
+\midrule
+Automatización y verificación & \path{experimentos/b1_multistage.py} (\ghcommit{44dfde8}), \path{docs/api/bolsa_uteq_pe_u2.postman_collection.json} (\ghcommit{c2b2137}), \path{analysis/generar_resultados.py} y \path{experimentos/auditar_entorno_hashes.py} (\ghcommit{7ecc8e3}), Portainer CE \texttt{2.21.5-alpine}; scripts de B2 y B3 pendientes de publicación. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Esquemas CSV oficiales acordados}
-Para mantener compatibilidad entre los scripts de captura del equipo y el procesamiento automático en \path{analysis/generar_resultados.py}, se respetan sin modificaciones unilaterales los encabezados oficiales acordados:
+Para preservar la interoperabilidad exacta entre la captura experimental y el procesamiento automático en \path{analysis/generar_resultados.py}, se conservan sin modificaciones los encabezados oficiales acordados en la Sesión~19:
 \begin{itemize}
     \item \textbf{B1 (\path{data/b1_multistage.csv}):} {\small\texttt{repeticion,\allowbreak variante,\allowbreak tamano\_mb,\allowbreak tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s,\allowbreak tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s,\allowbreak tiempo\_\allowbreak arranque\_\allowbreak healthy\_s,\allowbreak timestamp\_utc}}.
     \item \textbf{B2 (\path{data/b2_fallos.csv}):} {\small\texttt{repeticion,\allowbreak escenario,\allowbreak http\_\allowbreak status\_\allowbreak api,\allowbreak codigo\_\allowbreak error\_\allowbreak body,\allowbreak estado\_\allowbreak healthcheck,\allowbreak tiempo\_\allowbreak recuperacion\_ms,\allowbreak timestamp\_utc}}.
     \item \textbf{B3 (\path{data/b3_escalado.csv}):} {\small\texttt{repeticion,\allowbreak replicas,\allowbreak solicitudes\_\allowbreak totales,\allowbreak concurrencia,\allowbreak latencia\_\allowbreak media\_ms,\allowbreak latencia\_\allowbreak p95\_ms,\allowbreak rps,\allowbreak errores\_pct,\allowbreak timestamp\_utc}}.
 \end{itemize}
 
+\subsection{Variables experimentales y procedimientos de B1, B2 y B3}
+La Tabla~\ref{tab:protocolo-experimental} sintetiza las variables independientes, dependientes y controladas, el número mínimo de repeticiones y las condiciones de ejecución de los tres bloques experimentales.
+
 \begin{table}[htbp]
 \centering
-\caption{Diseño del protocolo experimental para los bloques B1, B2 y B3 alineado a los CSV acordados.}
+\caption{Diseño del protocolo experimental para B1, B2 y B3 alineado a los CSV oficiales y a la automatización del repositorio.}
 \label{tab:protocolo-experimental}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{2.75cm} >{\raggedright\arraybackslash}p{3.25cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.75cm}}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.1cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Bloque} & \textbf{Variables independientes} & \textbf{Métricas oficiales del CSV} & \textbf{Procedimiento previsto y evidencia complementaria} & \textbf{Archivo / Umbral} \\
+\textbf{Bloque} & \textbf{Variables independientes} & \textbf{Variables dependientes (CSV)} & \textbf{Variables controladas y repeticiones} & \textbf{Condiciones de ejecución y umbral} \\
 \midrule
-\textbf{B1}\newline (H1) & \texttt{variante} (\texttt{single} vs \texttt{multi}) y construcción sin/con caché (\texttt{{-}{-}no-cache} vs edición mínima). & \texttt{tamano\_mb}, \texttt{tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak arranque\_\allowbreak healthy\_s}. & Repetir corridas bajo el mismo contexto y \path{.dockerignore}; documentar efecto combinado de imagen base \texttt{slim} vs \texttt{bookworm}. \textit{Propuesta de coordinación:} adjuntar \texttt{docker history}. & \path{data/b1_multistage.csv}\newline $\Delta$tamaño $\ge 45$\,\%, $\Delta$caché $\ge 70$\,\%. \\
-\addlinespace[4pt]
-\textbf{B2}\newline (H2) & \texttt{escenario}: detención de \texttt{bd-ofertas} y muerte abrupta (\texttt{docker kill}) de \texttt{servicio-ofertas}. & \texttt{http\_status\_api}, \texttt{codigo\_\allowbreak error\_body}, \texttt{estado\_\allowbreak healthcheck}, \texttt{tiempo\_\allowbreak recuperacion\_ms}. & Ejecutar peticiones autenticadas antes, durante y tras el fallo; restaurar \texttt{bd-ofertas} \cite{yu2025fault,zheng2026tolerance}. \textit{Evidencia complementaria propuesta:} traza HTTP con latencia \texttt{503} (ms), cuerpo completo \texttt{ErrorResponse}, $t_{\text{up}}$ y salud de servicios vecinos. & \path{data/b2_fallos.csv}\newline \texttt{503} $\le 2{,}5\text{ s}$, \texttt{healthy} $< 15\text{ s}$. \\
-\addlinespace[4pt]
-\textbf{B3}\newline (H3) & \texttt{replicas} (\texttt{1} vs \texttt{3}) con \texttt{solicitudes\_\allowbreak totales=600} y \texttt{concurrencia=20}. & \texttt{latencia\_media\_ms}, \texttt{latencia\_p95\_ms}, \texttt{rps}, \texttt{errores\_pct}. & Emitir carga detrás de Kong con política de tasa controlada y verificar balanceo \cite{blinowski2022,xie2024pbscaler}. \textit{Evidencia complementaria propuesta:} desglose \texttt{2xx}/\texttt{429}/\texttt{4xx}/\texttt{5xx} (sin equiparar \texttt{errores\_pct} a \texttt{5xx} sin comprobarlo) y reparto por réplica. & \path{data/b3_escalado.csv}\newline $\Delta p95 \ge 25$\,\%, $\uparrow$RPS, \texttt{5xx} $= 0$\,\%. \\
+\textbf{B1}\newline (H1) & \texttt{variante} (\texttt{single-\allowbreak stage} vs \texttt{multi-\allowbreak stage}) y caché (\texttt{{-}{-}no-cache} vs cambio mínimo). & \texttt{tamano\_mb}, \texttt{tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak arranque\_\allowbreak healthy\_s}. & Mismo contexto (\texttt{.}), \path{.dockerignore}, \texttt{UID 10001} y \texttt{bd-ofertas}, \texttt{rabbitmq} e \texttt{identidad} saludables. \textbf{$\ge$ 3 repeticiones/variante.} & Automatizado en \path{experimentos/b1_multistage.py} (\ghcommit{44dfde8}); sondeo de arranque con \texttt{{-}{-}intervalo-salud 1}. Documentar efecto de base \texttt{slim}. Umbral: $\Delta$tamaño $\ge 45$\,\%, $\Delta$caché $\ge 70$\,\%. \\
+\addlinespace[3.5pt]
+\textbf{B2}\newline (H2) & \texttt{escenario}: (1) \texttt{docker stop} \texttt{bd-ofertas}; (2) \texttt{docker kill} sobre proceso principal de \texttt{servicio-\allowbreak ofertas}. & \texttt{http\_\allowbreak status\_\allowbreak api}, \texttt{codigo\_\allowbreak error\_\allowbreak body}, \texttt{estado\_\allowbreak healthcheck}, \texttt{tiempo\_\allowbreak recuperacion\_\allowbreak ms}. & Mismo \textit{stack} y token JWT válido; restauración completa a \texttt{healthy} entre corridas; verificación de servicios vecinos. \textbf{5 repeticiones/escenario.} & Evidencia complementaria propuesta: latencia HTTP \texttt{503} (ms), JSON completo \texttt{ErrorResponse} y \texttt{Retry-After} \cite{yu2025fault,zheng2026tolerance}. Umbral: \texttt{503} $\le 2{,}5\text{ s}$, \texttt{healthy} $< 15\text{ s}$. \\
+\addlinespace[3.5pt]
+\textbf{B3}\newline (H3) & \texttt{replicas}: \texttt{1} vs \texttt{3} (\texttt{{-}{-}scale} \texttt{servicio-\allowbreak ofertas=3}). & \texttt{latencia\_\allowbreak media\_ms}, \texttt{latencia\_\allowbreak p95\_ms}, \texttt{rps}, \texttt{errores\_pct}. & \texttt{solicitudes\_\allowbreak totales=600}, \texttt{concurrencia=20}, mismo \textit{endpoint} autenticado tras Kong y \texttt{RATE\_\allowbreak LIMIT\_\allowbreak AUTH\_\allowbreak PER\_\allowbreak MIN} ajustado en \path{.env}. \textbf{$\ge$ 3 repeticiones/nivel.} & Verificar reparto con \texttt{X-Replica-Host} \cite{blinowski2022,xie2024pbscaler}. \textbf{No equiparar} \texttt{errores\_pct} con \texttt{5xx} sin desglose \texttt{2xx}/\texttt{429}/\texttt{4xx}/\texttt{5xx}. Umbral: $\Delta p95 \ge 25$\,\%, $\uparrow$RPS, \texttt{5xx} $= 0$\,\%. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Todos los estadísticos descriptivos sobre las columnas oficiales (media, mediana, desviación estándar y variaciones porcentuales) y las figuras comparativas (\texttt{300 dpi}) serán generados de forma determinista por \path{analysis/generar_resultados.py} únicamente a partir de los CSV reales depositados en \path{data/}. Cualquier métrica complementaria listada en la Tabla~\ref{tab:protocolo-experimental} se considera propuesta de coordinación y no una modificación aprobada de los encabezados CSV.
+\noindent\textbf{Precisiones metodológicas por bloque:}
+\begin{itemize}
+    \item \textbf{Experimento B1:} \path{experimentos/b1_multistage.py} (publicado en \ghcommit{44dfde8}) ejecuta 3 repeticiones para \texttt{single-stage} (\path{Dockerfile.single}) y \texttt{multi-stage} (\path{Dockerfile}), midiendo tamaño tras compilación sin caché, tiempo sin caché, tiempo con caché tras una modificación mínima y controlada del código fuente (restaurada al concluir cada corrida) y tiempo de arranque hasta \texttt{healthy}. Durante esta medición temporal de arranque, el script utiliza por defecto \texttt{{-}{-}intervalo-salud 1} (\texttt{{-}{-}health-interval=1s}) para obtener resolución de un segundo sin modificar el intervalo de \texttt{10 s} definido en el \texttt{Dockerfile}.
+    \item \textbf{Experimento B2:} cada una de las 5 repeticiones por escenario partirá con todos los contenedores en estado \texttt{healthy}. En el escenario de fallo de base de datos se detendrá únicamente \texttt{bd-ofertas}, registrando el código HTTP, el \texttt{codigo} del cuerpo \texttt{ErrorResponse}, el paso de \texttt{servicio-ofertas} a \texttt{unhealthy} y el tiempo de recuperación tras reiniciar \texttt{bd-ofertas}, verificando la continuidad de \texttt{servicio-identidad} y \texttt{servicio-perfiles}. En el escenario de fallo de proceso se inyectará una terminación abrupta (\texttt{docker kill}) para activar \texttt{restart: unless-stopped} y medir el tiempo hasta recuperar \texttt{healthy}.
+    \item \textbf{Experimento B3:} se emitirán 600 solicitudes con 20 clientes simultáneos (mínimo 3 repeticiones con 1 réplica y 3 con 3 réplicas) a través de Kong \texttt{:8000}. En el análisis posterior, \path{analysis/generar_resultados.py} calculará media y desviación estándar muestral (\texttt{statistics.stdev}) sobre las corridas, aclarando expresamente que el promedio de \texttt{latencia\_p95\_ms} representa la media de los percentiles~95 por repetición y no un percentil global recalculado, sin inferir \texttt{p50} ni \texttt{p99} inexistentes y sin asumir que \texttt{errores\_pct} corresponda únicamente a errores \texttt{HTTP 5xx} sin desglose complementario.
+\end{itemize}
 
+\FloatBarrier
 % ==============================================================================
 % 6. RESULTADOS B1, B2 Y B3
 % ==============================================================================
@@ -211,11 +593,11 @@ Todos los estadísticos descriptivos sobre las columnas oficiales (media, median
 
 \noindent\textbf{[SECCIÓN PENDIENTE DE EJECUCIÓN EXPERIMENTAL]}
 
-Al 9 de diciembre de 2026 todavía no se han ejecutado las corridas formales de B1, B2 ni B3, ni existen archivos en \path{data/}. Para preservar la integridad científica del estudio, en esta versión preliminar no se incorpora ningún valor numérico ni figura sintética. Una vez completadas las mediciones y verificados sus resúmenes \texttt{SHA-256}, se poblarán las tres subsecciones siguientes mediante \path{analysis/generar_resultados.py}:
+Al 10 de diciembre de 2026 ya se dispone de los scripts de automatización \path{experimentos/b1_multistage.py} (\ghcommit{44dfde8}), \path{analysis/generar_resultados.py} y \path{experimentos/auditar_entorno_hashes.py} (\ghcommit{7ecc8e3}), pero todavía no se han ejecutado las corridas formales de B1, B2 ni B3 ni existen archivos reales en \path{data/} ni manifiesto \path{data/SHA256SUMS}. Para preservar la integridad científica del estudio, no se incorpora ningún dato numérico ni gráfico sintético. Al recibir los CSV verificados, \path{analysis/generar_resultados.py} generará de forma determinista las tablas en \path{docs/tablas/} y las figuras en \path{docs/figuras/} para las tres subsecciones previstas:
 \begin{itemize}
-    \item \textbf{5.1 Resultados del experimento B1:} tabla comparativa y gráficos de \texttt{tamano\_\allowbreak mb}, \texttt{tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s} y \texttt{tiempo\_\allowbreak arranque\_\allowbreak healthy\_s} a partir de \path{data/b1_multistage.csv}.
-    \item \textbf{5.2 Resultados del experimento B2:} tabla de escenarios con \texttt{http\_\allowbreak status\_\allowbreak api}, \texttt{codigo\_\allowbreak error\_\allowbreak body}, \texttt{estado\_\allowbreak healthcheck} y \texttt{tiempo\_\allowbreak recuperacion\_ms} desde \path{data/b2_fallos.csv}, acompañada de la evidencia complementaria disponible para el tiempo de respuesta \texttt{503} y el esquema completo \texttt{ErrorResponse}.
-    \item \textbf{5.3 Resultados del experimento B3:} comparación entre 1 y 3 réplicas de \texttt{latencia\_\allowbreak media\_ms}, \texttt{latencia\_\allowbreak p95\_ms}, \texttt{rps} y \texttt{errores\_\allowbreak pct} desde \path{data/b3_escalado.csv}, junto con la evidencia complementaria disponible sobre la definición de \texttt{errores\_\allowbreak pct} y el desglose de errores \texttt{HTTP 5xx}.
+    \item \textbf{5.1 Resultados del experimento B1:} tabla \path{docs/tablas/tabla_b1.tex} y figura \path{docs/figuras/fig_b1_multistage.pdf} a partir de \path{data/b1_multistage.csv}.
+    \item \textbf{5.2 Resultados del experimento B2:} tabla \path{docs/tablas/tabla_b2.tex} y figura \path{docs/figuras/fig_b2_recuperacion.pdf} desde \path{data/b2_fallos.csv}, junto con la evidencia complementaria de respuesta \texttt{503} y \texttt{ErrorResponse}.
+    \item \textbf{5.3 Resultados del experimento B3:} tabla \path{docs/tablas/tabla_b3.tex} y figura \path{docs/figuras/fig_b3_escalado.pdf} desde \path{data/b3_escalado.csv}, junto con la evidencia complementaria sobre \texttt{errores\_pct}, desglose \texttt{5xx} y reparto por \texttt{X-Replica-Host}.
 \end{itemize}
 
 % ==============================================================================
@@ -225,7 +607,7 @@ Al 9 de diciembre de 2026 todavía no se han ejecutado las corridas formales de 
 
 \noindent\textbf{[SECCIÓN PENDIENTE DE RESULTADOS REALES]}
 
-Una vez disponibles las mediciones de B1, B2 y B3, esta sección contrastará cuantitativamente la evidencia empírica frente a las hipótesis \textbf{H1}, \textbf{H2} y \textbf{H3}, analizando: (i) la amenaza a la validez interna en B1 derivada de comparar imágenes base distintas (\texttt{slim-bookworm} frente a \texttt{bookworm}), separando el aporte de la imagen base frente al \textit{multi-stage build} \cite{rosa2025docker}; (ii) el comportamiento de degradación \texttt{503} (\texttt{PoolTimeout}), el efecto del intervalo de \texttt{10 s} del \texttt{HEALTHCHECK} sobre \texttt{tiempo\_\allowbreak recuperacion\_ms}, el diagnóstico de fallos y la contención de fallos en cascada \cite{zheng2026tolerance,yu2025fault,zhang2026failure}; (iii) los cuellos de botella encontrados al escalar a 3 réplicas (Kong DNS, \textit{rate limiting} o \texttt{bd-ofertas}) y el alcance exacto de \texttt{errores\_pct} frente a \texttt{HTTP 5xx} \cite{blinowski2022,xie2024pbscaler,ramasamy2023hacm}; y (iv) las limitaciones de comprobabilidad que se declaren si faltara evidencia complementaria.
+Una vez disponibles las mediciones verificadas de B1, B2 y B3, esta sección contrastará cuantitativamente la evidencia empírica frente a las hipótesis \textbf{H1}, \textbf{H2} y \textbf{H3}, analizando: (i) la amenaza a la validez interna en B1 derivada de comparar imágenes base distintas (\texttt{slim-bookworm} frente a \texttt{bookworm}), separando el aporte de la imagen base frente al \textit{multi-stage build} \cite{rosa2025docker}; (ii) el comportamiento de degradación \texttt{503} (\texttt{PoolError}/\texttt{PoolTimeout}), el efecto del intervalo de \texttt{10 s} del \texttt{HEALTHCHECK} sobre \texttt{tiempo\_\allowbreak recuperacion\_ms}, el diagnóstico de fallos y la contención de fallos en cascada \cite{zheng2026tolerance,yu2025fault,zhang2026failure}; (iii) los cuellos de botella encontrados al escalar a 3 réplicas (Kong DNS, \textit{rate limiting} o \texttt{bd-ofertas}) y el alcance exacto de \texttt{errores\_pct} frente a \texttt{HTTP 5xx} \cite{blinowski2022,xie2024pbscaler,ramasamy2023hacm}; y (iv) las limitaciones de comprobabilidad que se declaren si faltara evidencia complementaria.
 
 % ==============================================================================
 % 8. RELACIÓN CON LOS CONCEPTOS DE LA UNIDAD 2
@@ -246,17 +628,18 @@ La Tabla~\ref{tab:relacion-u2} vincula los ejes teóricos de la Unidad~2 con las
 \midrule
 Contenerización OCI y \textit{multi-stage} & \texttt{src/\allowbreak servicio\_\allowbreak ofertas/\allowbreak Dockerfile}, \path{.dockerignore}, \texttt{appuser} (\texttt{UID 10001}), \texttt{no-new-privileges} & Evaluado en \textbf{B1} (\texttt{tamano\_mb}, tiempos de build y arranque saludable) \cite{rosa2025docker,ramasamy2023hacm}. \\
 \addlinespace[3pt]
-API Gateway y seguridad perimetral & Kong 3.7 (\textit{DB-less}), JWT \texttt{RS256}, \textit{rate limiting} en Redis, \texttt{bolsa-error-formatter} & Validado en pruebas de contrato REST y \textbf{B3} \cite{haindl2024security}. \\
+API Gateway y seguridad perimetral & Kong 3.7 (\textit{DB-less}), JWT \texttt{RS256} (\texttt{vol\_jwt\_keys:ro}), \textit{rate limiting} en Redis, \texttt{bolsa-error-formatter} & Validado en correspondencia OpenAPI, colección Postman y \textbf{B3} \cite{haindl2024security}. \\
 \addlinespace[3pt]
-Tolerancia a fallos y contención & \textit{Timeouts} de \textit{pool}/BD, \texttt{503 ErrorResponse}, redes \texttt{internal: true}, \texttt{restart: unless-stopped} & Evaluado en \textbf{B2} (degradación controlada, diagnóstico y recuperación) \cite{yu2025fault,zheng2026tolerance,zhang2026failure}. \\
+Tolerancia a fallos y contención & \textit{Timeouts} de \textit{pool}/BD, \texttt{PoolError} $\to$ \texttt{503 ErrorResponse}, redes \texttt{internal: true}, \texttt{restart: unless-stopped} & Evaluado en \textbf{B2} (degradación controlada, diagnóstico y recuperación) \cite{yu2025fault,zheng2026tolerance,zhang2026failure}. \\
 \addlinespace[3pt]
-Escalado horizontal y balanceo & Retiro de \texttt{container\_name}, \texttt{{-}{-}scale servicio-ofertas=3}, \texttt{SKIP LOCKED}, \texttt{max\_connections=80} & Evaluado en \textbf{B3} (\texttt{latencia\_media\_ms}, \texttt{latencia\_p95\_ms}, \texttt{rps} y \texttt{errores\_pct}) \cite{blinowski2022,xie2024pbscaler,ramasamy2023hacm}. \\
+Escalado horizontal y balanceo & Retiro de \texttt{container\_name}, \texttt{{-}{-}scale servicio-ofertas=3}, \texttt{upstream-ofertas} (\textit{round-robin}), \texttt{X-Replica-Host}, \texttt{SKIP LOCKED} & Evaluado en \textbf{B3} (\texttt{latencia\_media\_ms}, \texttt{latencia\_p95\_ms}, \texttt{rps} y \texttt{errores\_pct}) \cite{blinowski2022,xie2024pbscaler,ramasamy2023hacm}. \\
 \addlinespace[3pt]
-Observabilidad y trazabilidad & Cabecera \texttt{X-Correlation-ID}, \texttt{/health}, \texttt{HEALTHCHECK} y Portainer CE (\texttt{:9000}) & Transversal a \textbf{B2}, \textbf{B3} y auditoría \texttt{SHA-256} \cite{zhang2026failure,monteiro2023observability}. \\
+Observabilidad y trazabilidad & Cabecera \texttt{X-Correlation-ID}, \texttt{/health}, \texttt{HEALTHCHECK}, Portainer CE (\texttt{:9000}) y \texttt{SHA-256} & Transversal a \textbf{B2}, \textbf{B3} y reproducibilidad con \path{auditar_entorno_hashes.py} \cite{zhang2026failure,monteiro2023observability}. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\FloatBarrier
 % ==============================================================================
 % 9. CONCLUSIONES CUANTIFICADAS
 % ==============================================================================
@@ -271,38 +654,44 @@ Las conclusiones cuantificadas —indicando explícitamente la confirmación, re
 % ==============================================================================
 \section{Tabla de aportes individuales}
 
-La Tabla~\ref{tab:aportes-pe-u2} registra el estado parcial y verificable de las contribuciones de \texttt{GA-SUM-03 / PE-U2} al 9 de diciembre de 2026; se completará con todos los \textit{commits} definitivos al cierre de la práctica.
+La Tabla~\ref{tab:aportes-pe-u2} registra el estado parcial y verificable de las contribuciones de \texttt{GA-SUM-03 / PE-U2} sincronizadas en \texttt{origin/main} al 10 de diciembre de 2026 (hasta el commit \ghcommit{000440c}); se completará con todos los \textit{commits} definitivos al cierre de la práctica.
 
 \begin{table}[htbp]
 \centering
-\caption{Aportes individuales verificables en \texttt{GA-SUM-03 / PE-U2} (estado parcial al 09/12/2026).}
+\caption{Aportes individuales verificables en \texttt{GA-SUM-03 / PE-U2} (estado parcial al 10/12/2026).}
 \label{tab:aportes-pe-u2}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.55cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.35cm}}
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.75cm}}
 \toprule
-\textbf{Integrante (GitHub)} & \textbf{Rol en PE-U2} & \textbf{Entregables registrados / asignados (\texttt{D33})} & \textbf{Commits PE-U2} \\
+\textbf{Integrante (GitHub)} & \textbf{Rol en PE-U2} & \textbf{Entregables registrados y pendientes (\texttt{D33})} & \textbf{Commits PE-U2} \\
 \midrule
-Luis Jeremy Jaramillo Acosta\newline (\texttt{@JeremyJaramillo72}) & Infraestructura y B1 & Optimización multi-etapa y \path{Dockerfile.single}, Sesión~19 en \texttt{BITACORA.md}, Portainer y escalado de \texttt{servicio-ofertas} en \path{docker-compose.yml}; ejecución B1 pendiente. & \ghcommit{8d14970}, \ghcommit{d705370}, \ghcommit{f8b59e9} \\
+Luis Jeremy Jaramillo Acosta\newline (\texttt{@JeremyJaramillo72}) & Infraestructura y B1 & Optimización multi-etapa y \path{Dockerfile.single}, Sesión~19 en \path{BITACORA.md}, Portainer y escalado en \path{docker-compose.yml}, balanceo \textit{round-robin} en Kong y script \path{experimentos/b1_multistage.py}; ejecución B1 pendiente. & \ghcommit{8d14970}, \ghcommit{d705370}, \ghcommit{f8b59e9}, \ghcommit{b18d9b6}, \ghcommit{44dfde8} \\
 \addlinespace[3pt]
-Kenny Isaías España Vera\newline (\texttt{@kespanav}) & Desarrollo y B2 & Ajuste \texttt{PoolTimeout} $\to$ \texttt{503}, sincronización de \path{docs/api/openapi.yaml}, revisión de \path{.env.example} y ejecución de B2. & \textit{Pendiente de registro} \\
+Kenny Isaías España Vera\newline (\texttt{@kespanav}) & Desarrollo y B2 & Manejo de \texttt{PoolError} $\to$ \texttt{503} y \texttt{X-Replica-Host} en \texttt{servicio-ofertas}, sincronización de \path{docs/api/openapi.yaml}, variable \texttt{PORTAINER\_PORT} en \path{.env.example} y pruebas unitarias; ejecución B2 pendiente. & \ghcommit{7945fa4} \\
 \addlinespace[3pt]
-Heiner Ariel Zambrano Ronquillo\newline (\texttt{@Heiner-ZZZ}) & Calidad y B3 & Colección Postman automatizada en \path{docs/api/} (incl. rechazo \texttt{401}) y ejecución de pruebas de carga/escalado B3. & \textit{Pendiente de registro} \\
+Heiner Ariel Zambrano Ronquillo\newline (\texttt{@Heiner-ZZZ}) & Calidad y B3 & Colección y entorno Postman PE-U2 en \path{docs/api/} con validación JWT \texttt{401} y CRUD de ofertas; ejecución en vivo de Postman y pruebas de carga/escalado B3 pendientes. & \ghcommit{c2b2137} \\
 \addlinespace[3pt]
-Luis Alberto Paca Pilataza\newline (\texttt{@Luis-paca}) & Documentación y Análisis & Estructura IEEE de \path{docs/informe_pe_u2.tex}, bibliografía verificada \path{docs/referencias_pe_u2.bib} y Sesión~20 en \texttt{BITACORA.md}; pendientes scripts \path{analysis/} y \path{experimentos/} e integración final. & \textit{Commit 1 del 09/12/2026 (en preparación)} \\
+Luis Alberto Paca Pilataza\newline (\texttt{@Luis-paca}) & Documentación y Análisis & Estructura IEEE e hipótesis en \path{docs/informe_pe_u2.tex}, bibliografía 2022--2026 \path{docs/referencias_pe_u2.bib}, scripts \path{analysis/generar_resultados.py} y \path{experimentos/auditar_entorno_hashes.py}, diagrama editable \path{arquitectura_pe_u2.drawio} y exportación \path{arquitectura_pe_u2.png}, documentación técnica de arquitectura, implementación, OpenAPI y protocolo, y Sesiones~20--22 (\texttt{D35}--\texttt{D37}); integración final pendiente de CSV reales. & \ghcommit{c2ba9fd}, \ghcommit{7ecc8e3}, \ghcommit{000440c} y \textit{Commit 3 del 10/12/2026 (en preparación)} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\FloatBarrier
 % ==============================================================================
 % 11. DECLARACIÓN DE USO DE INTELIGENCIA ARTIFICIAL
 % ==============================================================================
 \section{Declaración de uso de inteligencia artificial}
 
-En la elaboración de esta primera etapa del informe (\texttt{GA-SUM-03 / PE-U2}, 9 de diciembre de 2026), el autor utilizó asistencia de inteligencia artificial generativa como apoyo para estructuración, redacción técnica, revisión editorial y asistencia técnica bajo supervisión directa. En concreto, se empleó para: (i) auditar en solo lectura el repositorio sincronizado y la disponibilidad de herramientas; (ii) estructurar y redactar la plantilla \LaTeX\ en estilo IEEE con \texttt{biblatex}/\texttt{biber} y verificar su compilación sin errores ni desbordes (\texttt{Overfull \textbackslash hbox}); (iii) asistir en la verificación campo por campo de los enlaces \path{https://doi.org/}, metadatos de Crossref y registros editoriales de \path{docs/referencias_pe_u2.bib}; y (iv) revisar la coherencia de los objetivos, hipótesis (\textbf{H1}--\textbf{H3}) y amenazas a la validez frente al código fuente (\path{docker-compose.yml}, \path{gateway/kong.yml}, \path{src/servicio_ofertas/}) y a los encabezados CSV acordados.
+Durante la elaboración progresiva de este informe y de las herramientas analíticas de \texttt{GA-SUM-03 / PE-U2} (9 y 10 de diciembre de 2026), el autor empleó asistencia de inteligencia artificial generativa como apoyo para estructuración, redacción técnica, revisión editorial, programación reproducible y verificación documental bajo supervisión directa:
+\begin{itemize}
+    \item \textbf{9 de diciembre de 2026 (Avances 1 y 2):} auditoría en solo lectura del repositorio; estructuración del documento \LaTeX\ en estilo IEEE (\texttt{biblatex}/\texttt{biber}); asistencia en la verificación campo por campo de los enlaces \path{https://doi.org/}, Crossref y editoriales oficiales de las nueve referencias de \path{docs/referencias_pe_u2.bib}; y desarrollo asistido con pruebas aisladas en directorio temporal (eliminado al finalizar) de \path{analysis/generar_resultados.py} y \path{experimentos/auditar_entorno_hashes.py}.
+    \item \textbf{10 de diciembre de 2026 (Avance 3):} auditoría en solo lectura de los avances sincronizados hasta \ghcommit{000440c}; diseño, simplificación visual a cinco categorías y ajuste de holguras de etiquetas del archivo editable \path{docs/diagramas/arquitectura_pe_u2.drawio} contrastado con \path{docker-compose.yml} y \path{gateway/kong.yml}; incorporación en página horizontal de la exportación manual \path{docs/figuras/arquitectura_pe_u2.png} realizada por el autor desde Draw.io; redacción técnica de las secciones de arquitectura desplegada, análisis línea por línea de \texttt{Dockerfile}, \texttt{docker-compose.yml} y \texttt{kong.yml}, tabla de correspondencia OpenAPI y protocolo experimental con el entorno real auditado; registro de la Sesión~22 (\texttt{D37}) en \path{BITACORA.md}; y verificación visual y tipográfica de \path{docs/informe_pe_u2.pdf}.
+\end{itemize}
 
-\textbf{Control y responsabilidad del autor:} Luis Alberto Paca Pilataza revisó y aprobó los objetivos, los umbrales originales de las hipótesis, el protocolo experimental y el registro individual de \path{BITACORA.md}, y realiza personalmente todos los \textit{commits} y \textit{push} en GitHub. Ninguna medición, tabla de resultados, captura, horario ni referencia fue fabricada mediante inteligencia artificial; esta declaración se actualizará al cierre de la práctica para reflejar el uso real acumulado durante todo \texttt{PE-U2}.
+\textbf{Control y responsabilidad del autor:} Luis Alberto Paca Pilataza revisó, comprendió y aprobó todos los textos, diagramas, fragmentos de código, hipótesis y registros individuales de \path{BITACORA.md}, exportó manualmente el diagrama definitivo desde Draw.io y realiza personalmente todas las operaciones de sincronización, \textit{commits} y \textit{push} en GitHub. Ninguna medición experimental, gráfico de resultados, captura, horario ni especificación de equipos de compañeros fue fabricada mediante inteligencia artificial; esta declaración se actualizará al cierre definitivo de \texttt{PE-U2}.
 
+\FloatBarrier
 % ==============================================================================
 % 12. REFERENCIAS BIBLIOGRÁFICAS
 % ==============================================================================

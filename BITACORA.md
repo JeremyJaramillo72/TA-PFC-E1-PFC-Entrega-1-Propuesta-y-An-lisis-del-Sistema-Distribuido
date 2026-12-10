@@ -603,3 +603,30 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 ### Pendientes para la próxima sesión (10/12/2026)
 - [ ] Elaborar el diagrama de despliegue y avanzar la documentación técnica prevista para el jueves `10/12/2026` conforme al cronograma de `GA-SUM-03 / PE-U2`.
 - [ ] Ejecutar `analysis/generar_resultados.py` y generar/verificar `data/SHA256SUMS` una vez que estén disponibles los tres archivos CSV reales (`data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`).
+
+---
+
+## Sesión 22 — 10/12/2026 (Diagrama de despliegue, arquitectura, implementación, OpenAPI y protocolo experimental — `GA-SUM-03 / PE-U2`)
+
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`, tercer avance del `10/12/2026`)
+- **Presentes:** Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. **Auditoría de commits previos y estado del repositorio:** comprobación en solo lectura del repositorio sincronizado en `origin/main` (`000440c`), confirmando la publicación de los dos commits previos (`c2ba9fd` y `7ecc8e3`) y revisando los nuevos aportes del equipo (`7945fa4`, `b18d9b6`, `c2b2137` y `44dfde8`), verificando que aún no existen los CSV experimentales reales en `data/` ni `data/SHA256SUMS`.
+2. **Elaboración, simplificación visual y exportación del diagrama de despliegue:** diseño en `docs/diagramas/arquitectura_pe_u2.drawio` (53 elementos y 27 conexiones ortogonales) del despliegue real contrastado contra `docker-compose.yml`, `gateway/kong.yml` y `src/servicio_ofertas/Dockerfile` (subconjunto PE-U2, escalado `1` ↔ `3` réplicas de `servicio-ofertas`, servicios activos de E2, servicios `PLACEHOLDER_E3` bajo `--profile completo`, redes `net_edge`, `net_servicios` y 7 redes `internal: true`, y volúmenes `rw`/`:ro`); posterior simplificación a una paleta sobria de cinco categorías, corrección de superposiciones de etiquetas (`HTTP :8000`, título `SUT PE-U2`, `jwt_public.pem (:ro)`, `TCP :5432` sobre `net_db_ofertas`, cilindros de volúmenes y `gRPC :50051`) y exportación manual en modo claro realizada por el autor en `docs/figuras/arquitectura_pe_u2.png` (`4084 × 2972 px`).
+3. **Documentación de arquitectura, implementación, OpenAPI y protocolo experimental:** actualización de `docs/informe_pe_u2.tex` (versión 0.2) incorporando el diagrama definitivo en página horizontal (`pdflscape`), tablas de contenedores, redes y volúmenes, análisis línea por línea con fragmentos literales de `src/servicio_ofertas/Dockerfile`, `docker-compose.yml`, `gateway/kong.yml` y `gateway/Dockerfile`, tabla de correspondencia estática entre `src/servicio_ofertas/`, `docs/api/openapi.yaml` y `FORM-TL-03` (diferenciando inspección estática de pruebas Postman en vivo), y protocolo experimental con el inventario real de esta estación obtenido mediante `python experimentos/auditar_entorno_hashes.py --entorno` (sin atribuir estas características a los equipos de B1, B2 y B3).
+4. **Compilación y verificaciones finales:** compilación en cuatro pasadas (`pdflatex` + `biber`) de `docs/informe_pe_u2.pdf` verificando `0` errores, `0` citas indefinidas, `0` referencias indefinidas, `0 Overfull \hbox`, revisión visual completa de las páginas del PDF (incluida la página horizontal del diagrama), preservación de las nueve referencias `2022–2026` y regresión limpia de `tests/test_referencias_bib.py`.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D37 | Consolidar el diagrama de despliegue simplificado a cinco categorías (`docs/diagramas/arquitectura_pe_u2.drawio` y exportación manual `docs/figuras/arquitectura_pe_u2.png` de `4084 × 2972 px`), incrustarlo en página horizontal dentro de `docs/informe_pe_u2.tex` (v0.2) junto con el análisis de `Dockerfile`/`docker-compose.yml`/`kong.yml`, la tabla de correspondencia OpenAPI y el protocolo experimental auditado, manteniendo explícitamente separada la inspección estática de la ejecución en vivo pendiente. | Luis Paca | `docs/diagramas/arquitectura_pe_u2.drawio`, `docs/figuras/arquitectura_pe_u2.png`, `docs/informe_pe_u2.tex`, `docs/informe_pe_u2.pdf`, `BITACORA.md` |
+
+### Problemas resueltos
+- Se redujo la saturación cromática inicial del diagrama a cinco tonos suaves con fondo blanco (`background="#FFFFFF"`) y se ajustaron las holguras de etiquetas y cilindros tras inspeccionar una primera exportación en modo oscuro (`1024 × 710 px`), logrando una exportación manual definitiva en modo claro de `4084 × 2972 px` plenamente legible en página horizontal.
+- Se documentaron sin alterar archivos de compañeros las observaciones abiertas para coordinación previa a B2/B3 (`RATE_LIMIT_AUTH_PER_MIN=100`, ventana `--interval=10s` del `HEALTHCHECK`, evidencias complementarias para latencia `503` y desglose `5xx`, discrepancia menor de `JWT_PRIVATE_KEY_PATH` en `.env.example`, `X-Replica-Host` en `cors.exposed_headers` y cobertura de `POST /revisiones` en la colección Postman).
+
+### Pendientes para el viernes 11/12/2026
+- [ ] Recibir los CSV experimentales reales (`data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`) junto con los inventarios `--entorno` de los equipos donde se ejecuten B1, B2 y B3 y las evidencias/capturas en vivo (Portainer y Postman).
+- [ ] Ejecutar `analysis/generar_resultados.py` para generar automáticamente las tablas LaTeX (`docs/tablas/`) y gráficos (`analysis/` y `docs/figuras/`), y generar/verificar `data/SHA256SUMS` mediante `experimentos/auditar_entorno_hashes.py`.
+- [ ] Integrar en `docs/informe_pe_u2.tex` los resultados reales, la discusión crítica y las conclusiones cuantificadas de `H1`, `H2` y `H3`.

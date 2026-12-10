@@ -1,0 +1,378 @@
+<mxfile host="app.diagrams.net" agent="draw.io">
+  <diagram id="arquitectura-desplegada-pe-u2" name="Arquitectura Desplegada PE-U2">
+    <mxGraphModel dx="1420" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2060" pageHeight="1480" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TÍTULO Y SUBTÍTULO -->
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=18;fontColor=#0F172A;" value="&lt;b&gt;Arquitectura Desplegada — Práctica Experimental GA-SUM-03 / PE-U2 (Bolsa de Empleos para Graduados UTEQ)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="1360" x="350" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#475569;" value="Subconjunto experimental de los 7 microservicios (ADR-003 a ADR-006) verificado por inspección estática en docker-compose.yml y gateway/kong.yml (commit 000440c)" vertex="1">
+          <mxGeometry height="22" width="1280" x="390" y="44" as="geometry" />
+        </mxCell>
+
+        <!-- ACTORES EXTERNOS (FUERA DEL HOST DOCKER) — Categoría 1: Acceso externo / Gateway -->
+        <mxCell id="client_rest" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#4A74A8;strokeWidth=1.4;fontColor=#0F172A;fontSize=12;spacing=6;" value="&lt;b&gt;Cliente REST / Postman / Carga B3&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;[Cliente Externo — HTTP/JSON]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Consume API vía Kong (:8000), JWT RS256,&lt;br&gt;X-Correlation-ID y pruebas B2/B3 (600 req, 20 clientes)." vertex="1">
+          <mxGeometry height="92" width="360" x="566" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admin_ops" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#4A74A8;strokeWidth=1.4;fontColor=#0F172A;fontSize=12;spacing=6;" value="&lt;b&gt;Operador / Evaluador PE-U2&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;[Navegador Web — Observabilidad]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Inspecciona contenedores, estados healthy,&lt;br&gt;réplicas escaladas y consumo en Portainer (:9000)." vertex="1">
+          <mxGeometry height="92" width="320" x="1440" y="80" as="geometry" />
+        </mxCell>
+
+        <!-- LÍMITE DEL HOST DOCKER -->
+        <mxCell id="boundary_docker" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;strokeWidth=1.4;strokeColor=#64748B;fillColor=#FFFFFF;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=13;fontColor=#0F172A;" value="&lt;b&gt;Host Docker — Proyecto bolsa-uteq (docker-compose.yml)&lt;/b&gt; &lt;font style=&quot;font-size:11px;color:#475569;&quot;&gt;[15 contenedores por defecto · 17 con --scale servicio-ofertas=3 · +3 servicios PLACEHOLDER_E3 con --profile completo]&lt;/font&gt;" vertex="1">
+          <mxGeometry height="1110" width="2010" x="25" y="232" as="geometry" />
+        </mxCell>
+
+        <!-- RED 1: net_edge -->
+        <mxCell id="net_edge" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 3;strokeWidth=1.2;strokeColor=#94A3B8;fillColor=#FAFBFC;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=12;fontColor=#334155;" value="&lt;b&gt;Red net_edge&lt;/b&gt; &lt;font style=&quot;font-size:11px;color:#475569;&quot;&gt;[driver: bridge — Capa de borde, control de tasa y monitoreo]&lt;/font&gt;" vertex="1">
+          <mxGeometry height="174" width="1950" x="55" y="266" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_redis" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#4A74A8;strokeWidth=1.2;fontColor=#0F172A;fontSize=11;spacing=6;" value="&lt;b&gt;redis-gateway&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;[bolsa-redis-gateway · redis:7-alpine]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Puerto interno: 6379 (net_edge)&lt;br&gt;Contadores rate-limiting (maxmemory 64mb)&lt;br&gt;fault_tolerant: true · redis-cli ping (10s)" vertex="1">
+          <mxGeometry height="122" width="280" x="75" y="304" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_kong" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#4A74A8;strokeWidth=1.6;fontColor=#0F172A;fontSize=11;spacing=6;" value="&lt;b&gt;kong-gateway&lt;/b&gt; &lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;(Foco PE-U2)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;[bolsa-kong-gateway · kong:3.7.1 DB-less · :8000→8000]&lt;/font&gt;&lt;br&gt;&lt;br&gt;JWT RS256 (vol_jwt_keys:ro) · X-Correlation-ID&lt;br&gt;bolsa-error-formatter · rate-limiting (Redis)&lt;br&gt;&lt;b&gt;upstream-ofertas (round-robin)&lt;/b&gt; · DNS STALE TTL 4s&lt;br&gt;Redes: net_edge + net_servicios · kong health (10s)" vertex="1">
+          <mxGeometry height="126" width="440" x="526" y="300" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_portainer" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#4A74A8;strokeWidth=1.2;fontColor=#0F172A;fontSize=11;spacing=6;" value="&lt;b&gt;portainer&lt;/b&gt; &lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;(Monitoreo PE-U2)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;[bolsa-portainer · portainer-ce:2.21.5-alpine]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Expuesto: 9000:9000 · Red: net_edge&lt;br&gt;Visualización de salud, réplicas y recursos&lt;br&gt;HEALTHCHECK /api/system/status (10s)" vertex="1">
+          <mxGeometry height="124" width="320" x="1440" y="302" as="geometry" />
+        </mxCell>
+
+        <mxCell id="v_portainer" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;verticalAlign=middle;spacingTop=12;fillColor=#FAF8F5;strokeColor=#8C8275;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;spacing=4;" value="&lt;b&gt;vol_portainer&lt;/b&gt;&lt;br&gt;rw → /data" vertex="1">
+          <mxGeometry height="62" width="180" x="1800" y="298" as="geometry" />
+        </mxCell>
+        <mxCell id="v_dockersock" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;fillColor=#FAF8F5;strokeColor=#8C8275;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;spacing=4;" value="&lt;b&gt;/var/run/docker.sock&lt;/b&gt;&lt;br&gt;bind mount (:ro)" vertex="1">
+          <mxGeometry height="52" width="180" x="1800" y="374" as="geometry" />
+        </mxCell>
+
+        <!-- RED 2: net_servicios -->
+        <mxCell id="net_servicios" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 3;strokeWidth=1.2;strokeColor=#94A3B8;fillColor=#FAFBFC;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=12;fontColor=#334155;" value="&lt;b&gt;Red net_servicios&lt;/b&gt; &lt;font style=&quot;font-size:11px;color:#475569;&quot;&gt;[driver: bridge — Comunicación interna REST, gRPC y mensajería AMQP entre microservicios]&lt;/font&gt;" vertex="1">
+          <mxGeometry height="390" width="1950" x="55" y="498" as="geometry" />
+        </mxCell>
+
+        <!-- ZONA A: SERVICIO IDENTIDAD Y VOLÚMENES JWT — Categoría 2 + Categoría 5 -->
+        <mxCell id="c_identidad" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4EE;strokeColor=#4E8A67;strokeWidth=1.3;fontColor=#0F172A;fontSize=11;spacing=6;" value="&lt;b&gt;servicio-identidad&lt;/b&gt; &lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;(Foco PE-U2)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;[bolsa-servicio-identidad · python:3.12-slim]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Puerto interno: 8001 · Argon2id + JWT RS256&lt;br&gt;Emite tokens y /.well-known/jwks.json&lt;br&gt;Redes: net_servicios + net_db_identidad&lt;br&gt;restart: unless-stopped · no-new-privileges" vertex="1">
+          <mxGeometry height="142" width="280" x="75" y="542" as="geometry" />
+        </mxCell>
+
+        <mxCell id="v_jwt_private" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;verticalAlign=middle;spacingTop=14;fillColor=#FAF8F5;strokeColor=#8C8275;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;spacing=4;" value="&lt;b&gt;vol_jwt_private&lt;/b&gt;&lt;br&gt;rw solo identidad&lt;br&gt;/var/run/bolsa-private" vertex="1">
+          <mxGeometry height="84" width="136" x="75" y="718" as="geometry" />
+        </mxCell>
+
+        <mxCell id="v_jwt_keys" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;verticalAlign=middle;spacingTop=14;fillColor=#FAF8F5;strokeColor=#8C8275;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;spacing=4;" value="&lt;b&gt;vol_jwt_keys&lt;/b&gt;&lt;br&gt;rw identidad / :ro resto&lt;br&gt;/var/run/bolsa-secrets" vertex="1">
+          <mxGeometry height="84" width="148" x="222" y="718" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note_jwt_ro" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;fontColor=#334155;fontSize=10;align=left;spacingLeft=8;spacingRight=6;" value="&lt;b&gt;Montaje :ro de vol_jwt_keys:&lt;/b&gt; kong-gateway, servicio-ofertas, servicio-perfiles, servicio-postulaciones y servicio-reportes." vertex="1">
+          <mxGeometry height="52" width="295" x="75" y="818" as="geometry" />
+        </mxCell>
+
+        <!-- ZONA B: SUT PE-U2 servicio-ofertas (1 y 3 réplicas) — Categoría 3: Subconjunto experimental PE-U2 -->
+        <mxCell id="grp_ofertas_sut" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 3;strokeWidth=1.6;strokeColor=#B87A28;fillColor=#FFFCF5;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=11;fontColor=#7C4D12;" value="&lt;b&gt;SUT PE-U2: servicio-ofertas&lt;/b&gt; &lt;font style=&quot;font-size:10px;color:#644619;&quot;&gt;(Sin container_name · Escalado B3: 1 ↔ 3 réplicas · --scale servicio-ofertas=3)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="352" width="556" x="468" y="520" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sut_meta" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;resizable=0;points=[];strokeColor=none;fillColor=none;fontSize=9.5;fontColor=#475569;" value="Imagen multi-stage: python:3.12.8-slim-bookworm · Usuario: appuser (UID 10001) · vol_jwt_keys (:ro)&lt;br&gt;Política: restart: unless-stopped · HEALTHCHECK /health (10s) · Sin container_name para réplicas" vertex="1">
+          <mxGeometry height="30" width="526" x="484" y="548" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_ofertas_r1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCEAD2;strokeColor=#B87A28;strokeWidth=1.4;fontColor=#0F172A;fontSize=10;spacing=5;" value="&lt;b&gt;servicio-ofertas-1&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;[Réplica base: B1, B2 y B3]&lt;/font&gt;&lt;br&gt;&lt;br&gt;REST :8003 (FastAPI/Uvicorn)&lt;br&gt;gRPC :50052 (OfertaService)&lt;br&gt;Cabecera X-Replica-Host&lt;br&gt;Pool psycopg (max=10, 2s)&lt;br&gt;Outbox SKIP LOCKED" vertex="1">
+          <mxGeometry height="148" width="166" x="484" y="586" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_ofertas_r2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 3;fillColor=#FEF4E4;strokeColor=#B87A28;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;spacing=5;" value="&lt;b&gt;servicio-ofertas-2&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;[Réplica escalada B3]&lt;/font&gt;&lt;br&gt;&lt;br&gt;REST :8003 (round-robin)&lt;br&gt;gRPC :50052&lt;br&gt;Cabecera X-Replica-Host&lt;br&gt;Pool psycopg (max=10, 2s)&lt;br&gt;Outbox SKIP LOCKED" vertex="1">
+          <mxGeometry height="148" width="166" x="664" y="586" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_ofertas_r3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 3;fillColor=#FEF4E4;strokeColor=#B87A28;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;spacing=5;" value="&lt;b&gt;servicio-ofertas-3&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;[Réplica escalada B3]&lt;/font&gt;&lt;br&gt;&lt;br&gt;REST :8003 (round-robin)&lt;br&gt;gRPC :50052&lt;br&gt;Cabecera X-Replica-Host&lt;br&gt;Pool psycopg (max=10, 2s)&lt;br&gt;Outbox SKIP LOCKED" vertex="1">
+          <mxGeometry height="148" width="166" x="844" y="586" as="geometry" />
+        </mxCell>
+
+        <mxCell id="box_sut_exp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D6B07B;strokeWidth=1;fontColor=#1E293B;fontSize=10;align=left;spacingLeft=10;spacingRight=8;" value="&lt;b&gt;Experimentación asignada sobre servicio-ofertas:&lt;/b&gt;&lt;br&gt;• &lt;b&gt;B1:&lt;/b&gt; Dockerfile (multi-stage, slim-bookworm) vs Dockerfile.single (single-stage, bookworm).&lt;br&gt;• &lt;b&gt;B2:&lt;/b&gt; Detención de bd-ofertas → HTTP 503 (ErrorResponse + Retry-After: 30) | docker kill → restart: unless-stopped.&lt;br&gt;• &lt;b&gt;B3:&lt;/b&gt; 1 vs 3 réplicas detrás de Kong upstream-ofertas (round-robin), 600 solicitudes, 20 clientes simultáneos." vertex="1">
+          <mxGeometry height="104" width="526" x="484" y="750" as="geometry" />
+        </mxCell>
+
+        <!-- ZONA C: RABBITMQ Y OTROS MICROSERVICIOS IMPLEMENTADOS (E2) — Categoría 2 -->
+        <mxCell id="c_rabbitmq" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4EE;strokeColor=#4E8A67;strokeWidth=1.3;fontColor=#0F172A;fontSize=11;spacing=6;" value="&lt;b&gt;rabbitmq&lt;/b&gt; &lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;(Mensajería PE-U2)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#334155;&quot;&gt;[bolsa-rabbitmq · 3.13-management-alpine]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Puertos: 5672 (AMQP) · 15672 (UI)&lt;br&gt;Exchange bolsa.eventos + colas DLQ&lt;br&gt;rabbitmq-diagnostics ping (15s)" vertex="1">
+          <mxGeometry height="122" width="260" x="1112" y="532" as="geometry" />
+        </mxCell>
+
+        <mxCell id="v_rabbitmq" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;verticalAlign=middle;spacingTop=12;fillColor=#FAF8F5;strokeColor=#8C8275;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;spacing=4;" value="&lt;b&gt;vol_rabbitmq&lt;/b&gt;&lt;br&gt;rw → /var/lib/rabbitmq" vertex="1">
+          <mxGeometry height="72" width="158" x="1420" y="556" as="geometry" />
+        </mxCell>
+
+        <mxCell id="grp_e2_impl" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 3;strokeWidth=1.1;strokeColor=#94A3B8;fillColor=#FFFFFF;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Otros servicios implementados (activos por defecto en E2)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="184" width="514" x="1098" y="688" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_postulaciones" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4EE;strokeColor=#4E8A67;strokeWidth=1.2;fontColor=#0F172A;fontSize=10;spacing=5;" value="&lt;b&gt;servicio-postulaciones&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#334155;&quot;&gt;[bolsa-servicio-postulaciones]&lt;/font&gt;&lt;br&gt;&lt;br&gt;REST :8004 · vol_jwt_keys (:ro)&lt;br&gt;Clientes gRPC :50051 y :50052&lt;br&gt;Circuit breaker + Saga oferta.cerrada&lt;br&gt;Verifica no propagación de fallos" vertex="1">
+          <mxGeometry height="128" width="210" x="1112" y="728" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_perfiles" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4EE;strokeColor=#4E8A67;strokeWidth=1.2;fontColor=#0F172A;fontSize=10;spacing=5;" value="&lt;b&gt;servicio-perfiles&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#334155;&quot;&gt;[bolsa-servicio-perfiles]&lt;/font&gt;&lt;br&gt;&lt;br&gt;REST :8002 · gRPC :50051&lt;br&gt;vol_jwt_keys (:ro)&lt;br&gt;Hojas de vida y elegibilidad&lt;br&gt;Aislado de bd-ofertas" vertex="1">
+          <mxGeometry height="128" width="210" x="1388" y="728" as="geometry" />
+        </mxCell>
+
+        <!-- ZONA D: SERVICIOS PENDIENTES PLACEHOLDER_E3 — Categoría 4 -->
+        <mxCell id="grp_e3_pend" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 5;strokeWidth=1.1;strokeColor=#94A3B8;fillColor=#FFFFFF;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=11;fontColor=#475569;" value="&lt;b&gt;Servicios pendientes (PLACEHOLDER_E3)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#64748B;&quot;&gt;[profiles: [&quot;completo&quot;] — inactivos por defecto]&lt;/font&gt;" vertex="1">
+          <mxGeometry height="340" width="340" x="1648" y="532" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_ingesta" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.1;fontColor=#334155;fontSize=10;spacing=5;" value="&lt;b&gt;servicio-ingesta&lt;/b&gt;&lt;br&gt;Placeholder E3 (/health) · RabbitMQ + bd-ingesta" vertex="1">
+          <mxGeometry height="68" width="300" x="1668" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="c_notificaciones" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.1;fontColor=#334155;fontSize=10;spacing=5;" value="&lt;b&gt;servicio-notificaciones&lt;/b&gt;&lt;br&gt;Placeholder E3 (/health) · RabbitMQ DLQ + bd-notif." vertex="1">
+          <mxGeometry height="68" width="300" x="1668" y="682" as="geometry" />
+        </mxCell>
+        <mxCell id="c_reportes" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.1;fontColor=#334155;fontSize=10;spacing=5;" value="&lt;b&gt;servicio-reportes&lt;/b&gt;&lt;br&gt;Placeholder E3 (:8005) · vol_jwt_keys (:ro) + bd-reportes" vertex="1">
+          <mxGeometry height="68" width="300" x="1668" y="774" as="geometry" />
+        </mxCell>
+
+        <!-- REDES PRIVADAS DE DATOS (internal: true) Y VOLÚMENES — Categoría 5 -->
+        <!-- 1. net_db_identidad -->
+        <mxCell id="net_db_identidad" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 3;strokeWidth=1.2;strokeColor=#94A3B8;fillColor=#FAFBFC;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Red net_db_identidad&lt;/b&gt; &lt;font style=&quot;font-size:10px;color:#475569;&quot;&gt;[bridge · internal: true]&lt;/font&gt;" vertex="1">
+          <mxGeometry height="364" width="360" x="55" y="956" as="geometry" />
+        </mxCell>
+        <mxCell id="db_identidad" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;verticalAlign=middle;spacingTop=14;fillColor=#EFECE6;strokeColor=#78716C;strokeWidth=1.2;fontColor=#0F172A;fontSize=11;spacing=5;" value="&lt;b&gt;bd-identidad&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#475569;&quot;&gt;[bolsa-bd-identidad · postgres:16-alpine]&lt;/font&gt;&lt;br&gt;Interno :5432 · max_connections=80&lt;br&gt;shared_buffers=32MB · pg_isready (10s)" vertex="1">
+          <mxGeometry height="130" width="280" x="95" y="1006" as="geometry" />
+        </mxCell>
+        <mxCell id="v_bd_identidad" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;verticalAlign=middle;spacingTop=12;fillColor=#FAF8F5;strokeColor=#8C8275;strokeWidth=1.1;fontColor=#1E293B;fontSize=10;spacing=4;" value="&lt;b&gt;vol_bd_identidad&lt;/b&gt;&lt;br&gt;rw → /var/lib/postgresql/data" vertex="1">
+          <mxGeometry height="74" width="240" x="115" y="1202" as="geometry" />
+        </mxCell>
+
+        <!-- 2. net_db_ofertas (Foco B2) -->
+        <mxCell id="net_db_ofertas" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 3;strokeWidth=1.5;strokeColor=#B87A28;fillColor=#FFFCF7;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=11;fontColor=#7C4D12;" value="&lt;b&gt;Red net_db_ofertas&lt;/b&gt; &lt;font style=&quot;font-size:10px;color:#644619;&quot;&gt;[bridge · internal: true — Foco Experimento B2]&lt;/font&gt;" vertex="1">
+          <mxGeometry height="364" width="595" x="450" y="956" as="geometry" />
+        </mxCell>
+        <mxCell id="db_ofertas" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;verticalAlign=middle;spacingTop=14;fillColor=#EFECE6;strokeColor=#B87A28;strokeWidth=1.5;fontColor=#0F172A;fontSize=11;spacing=5;" value="&lt;b&gt;bd-ofertas&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;color:#475569;&quot;&gt;[bolsa-bd-ofertas · postgres:16-alpine]&lt;/font&gt;&lt;br&gt;Interno :5432 · max_connections=80 · shared_buffers=32MB&lt;br&gt;pg_isready (10s) · &lt;b&gt;Fallo B2: docker stop bd-ofertas&lt;/b&gt;" vertex="1">
+          <mxGeometry height="132" width="355" x="568" y="1004" as="geometry" />
+        </mxCell>
+        <mxCell id="v_bd_ofertas" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;verticalAlign=middle;spacingTop=12;fillColor=#FAF8F5;strokeColor=#8C8275;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;spacing=4;" value="&lt;b&gt;vol_bd_ofertas&lt;/b&gt;&lt;br&gt;rw → /var/lib/postgresql/data (persistencia ante caída)" vertex="1">
+          <mxGeometry height="74" width="315" x="588" y="1202" as="geometry" />
+        </mxCell>
+
+        <!-- 3. net_db_postulaciones y net_db_perfiles -->
+        <mxCell id="net_db_e2" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 3;strokeWidth=1.2;strokeColor=#94A3B8;fillColor=#FAFBFC;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Redes net_db_postulaciones y net_db_perfiles&lt;/b&gt; &lt;font style=&quot;font-size:10px;color:#475569;&quot;&gt;[2 redes bridge independientes · internal: true]&lt;/font&gt;" vertex="1">
+          <mxGeometry height="364" width="535" x="1080" y="956" as="geometry" />
+        </mxCell>
+        <mxCell id="db_postulaciones" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;verticalAlign=middle;spacingTop=14;fillColor=#EFECE6;strokeColor=#78716C;strokeWidth=1.2;fontColor=#0F172A;fontSize=10;spacing=4;" value="&lt;b&gt;bd-postulaciones&lt;/b&gt;&lt;br&gt;[postgres:16-alpine :5432]&lt;br&gt;Red: net_db_postulaciones&lt;br&gt;max_connections=80" vertex="1">
+          <mxGeometry height="126" width="224" x="1105" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="v_bd_postulaciones" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;verticalAlign=middle;spacingTop=12;fillColor=#FAF8F5;strokeColor=#8C8275;strokeWidth=1.1;fontColor=#1E293B;fontSize=10;spacing=4;" value="&lt;b&gt;vol_bd_postulaciones&lt;/b&gt;&lt;br&gt;rw → /var/lib/postgresql/data" vertex="1">
+          <mxGeometry height="74" width="210" x="1112" y="1202" as="geometry" />
+        </mxCell>
+        <mxCell id="db_perfiles" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;verticalAlign=middle;spacingTop=14;fillColor=#EFECE6;strokeColor=#78716C;strokeWidth=1.2;fontColor=#0F172A;fontSize=10;spacing=4;" value="&lt;b&gt;bd-perfiles&lt;/b&gt;&lt;br&gt;[postgres:16-alpine :5432]&lt;br&gt;Red: net_db_perfiles&lt;br&gt;max_connections=80" vertex="1">
+          <mxGeometry height="126" width="224" x="1376" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="v_bd_perfiles" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;verticalAlign=middle;spacingTop=12;fillColor=#FAF8F5;strokeColor=#8C8275;strokeWidth=1.1;fontColor=#1E293B;fontSize=10;spacing=4;" value="&lt;b&gt;vol_bd_perfiles&lt;/b&gt;&lt;br&gt;rw → /var/lib/postgresql/data" vertex="1">
+          <mxGeometry height="74" width="210" x="1383" y="1202" as="geometry" />
+        </mxCell>
+
+        <!-- 4. net_db_ingesta / notificaciones / reportes -->
+        <mxCell id="net_db_e3" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 5;strokeWidth=1.1;strokeColor=#94A3B8;fillColor=#FAFBFC;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontSize=10;fontColor=#475569;" value="&lt;b&gt;Redes net_db_ingesta / notif. / reportes&lt;/b&gt;&lt;br&gt;[3 redes bridge independientes · internal: true]" vertex="1">
+          <mxGeometry height="364" width="360" x="1645" y="956" as="geometry" />
+        </mxCell>
+        <mxCell id="db_e3_all" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;verticalAlign=middle;spacingTop=14;dashed=1;dashPattern=4 3;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.1;fontColor=#334155;fontSize=10;spacing=4;" value="&lt;b&gt;bd-ingesta · bd-notificaciones · bd-reportes&lt;/b&gt;&lt;br&gt;[3 × postgres:16-alpine :5432]&lt;br&gt;Activas por defecto en Compose;&lt;br&gt;reservadas para servicios PLACEHOLDER_E3" vertex="1">
+          <mxGeometry height="126" width="320" x="1665" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="v_bd_e3_all" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;verticalAlign=middle;spacingTop=12;dashed=1;dashPattern=4 3;fillColor=#FAF8F5;strokeColor=#94A3B8;strokeWidth=1.1;fontColor=#475569;fontSize=10;spacing=4;" value="&lt;b&gt;vol_bd_ingesta · vol_bd_notificaciones&lt;/b&gt;&lt;br&gt;&lt;b&gt;vol_bd_reportes&lt;/b&gt; (rw c/u)" vertex="1">
+          <mxGeometry height="74" width="300" x="1675" y="1202" as="geometry" />
+        </mxCell>
+
+        <!-- CONEXIONES (27 CONEXIONES ORIGINALES — ETIQUETAS SEPARADAS Y SIN SOLAPAMIENTOS) -->
+        <!-- 1. Cliente -> Kong (etiqueta en el corredor superior y=172..232, encima de Host Docker) -->
+        <mxCell id="e_client_kong" edge="1" parent="1" source="client_rest" target="c_kong" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.4;fontColor=#0F172A;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="HTTP :8000 /api/v1/*&lt;br&gt;[REST + JWT RS256]">
+          <mxGeometry relative="1" x="-0.56" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 2. Operador -> Portainer (etiqueta en el corredor superior y=172..232, alineada con HTTP :8000) -->
+        <mxCell id="e_ops_portainer" edge="1" parent="1" source="admin_ops" target="c_portainer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="HTTP :9000&lt;br&gt;[UI Observabilidad]">
+          <mxGeometry relative="1" x="-0.56" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 3. Kong <-> Redis -->
+        <mxCell id="e_kong_redis" edge="1" parent="1" source="c_kong" target="c_redis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.2;startArrow=classic;endArrow=classic;fontColor=#1E293B;fontSize=10;labelBackgroundColor=#FAFBFC;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" value="TCP :6379&lt;br&gt;[rate-limiting]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 4 y 5. Portainer -> vol_portainer & docker.sock -->
+        <mxCell id="e_port_vol" edge="1" parent="1" source="c_portainer" target="v_portainer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=1;exitY=0.25;entryX=0;entryY=0.5;" value="rw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_port_sock" edge="1" parent="1" source="c_portainer" target="v_dockersock" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.2;dashed=1;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=1;exitY=0.78;entryX=0;entryY=0.5;" value=":ro">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 6. Kong -> servicio-ofertas (Round-Robin B3 — flujo principal experimental) -->
+        <mxCell id="e_kong_ofertas" edge="1" parent="1" source="c_kong" target="grp_ofertas_sut" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9A631D;strokeWidth=1.6;fontColor=#7C4D12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;HTTP :8003 — upstream-ofertas (round-robin)&lt;/b&gt;&lt;br&gt;/api/v1/ofertas [JWT RS256]">
+          <mxGeometry relative="1" x="-0.06" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 7. Kong -> servicio-identidad -->
+        <mxCell id="e_kong_identidad" edge="1" parent="1" source="c_kong" target="c_identidad" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.14;exitY=1;entryX=0.5;entryY=0;" value="HTTP :8001 /api/v1/auth/* y JWKS">
+          <mxGeometry relative="1" x="-0.08" as="geometry">
+            <Array as="points">
+              <mxPoint x="588" y="464" />
+              <mxPoint x="215" y="464" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 8. Kong -> Otros servicios implementados (perfiles y postulaciones) -->
+        <mxCell id="e_kong_e2" edge="1" parent="1" source="c_kong" target="grp_e2_impl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.88;exitY=1;entryX=0.97;entryY=0;" value="HTTP :8002 / :8004 (/api/v1/perfiles, /postulaciones)">
+          <mxGeometry relative="1" x="-0.22" as="geometry">
+            <Array as="points">
+              <mxPoint x="913" y="464" />
+              <mxPoint x="1596" y="464" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 9 y 10. servicio-identidad -> vol_jwt_private & vol_jwt_keys -->
+        <mxCell id="e_id_jwtpriv" edge="1" parent="1" source="c_identidad" target="v_jwt_private" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=0.24;exitY=1;entryX=0.5;entryY=0;" value="rw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_id_jwtpub" edge="1" parent="1" source="c_identidad" target="v_jwt_keys" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=0.79;exitY=1;entryX=0.5;entryY=0;" value="rw (publica PEM)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 11 y 12. vol_jwt_keys -> servicio-ofertas (:ro) y -> kong-gateway (:ro, etiqueta compacta en corredor x=418) -->
+        <mxCell id="e_jwt_ofertas" edge="1" parent="1" source="v_jwt_keys" target="grp_ofertas_sut" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.2;dashed=1;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=1;exitY=0.5;entryX=0;entryY=0.68;" value=":ro">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_jwt_kong" edge="1" parent="1" source="v_jwt_keys" target="c_kong" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=8;html=1;strokeColor=#64748B;strokeWidth=1.2;dashed=1;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=0.85;exitY=0;entryX=0.06;entryY=1;" value="jwt_public.pem&lt;br&gt;(:ro)">
+          <mxGeometry relative="1" x="-0.15" as="geometry">
+            <Array as="points">
+              <mxPoint x="418" y="718" />
+              <mxPoint x="418" y="446" />
+              <mxPoint x="552" y="446" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 13. servicio-ofertas -> rabbitmq (AMQP Outbox) -->
+        <mxCell id="e_ofertas_rmq" edge="1" parent="1" source="grp_ofertas_sut" target="c_rabbitmq" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.2;fontColor=#1E293B;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=1;exitY=0.21;entryX=0;entryY=0.5;" value="AMQP :5672&lt;br&gt;bolsa.eventos">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 14. rabbitmq -> vol_rabbitmq -->
+        <mxCell id="e_rmq_vol" edge="1" parent="1" source="c_rabbitmq" target="v_rabbitmq" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="rw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 15. servicio-postulaciones -> servicio-ofertas (gRPC :50052) -->
+        <mxCell id="e_post_ofertas_grpc" edge="1" parent="1" source="c_postulaciones" target="grp_ofertas_sut" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.2;fontColor=#1E293B;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=0;exitY=0.5;entryX=1;entryY=0.77;" value="gRPC :50052&lt;br&gt;VerificarVacante">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 16. servicio-postulaciones -> servicio-perfiles (gRPC :50051, corredor ampliado 66px) -->
+        <mxCell id="e_post_perf_grpc" edge="1" parent="1" source="c_postulaciones" target="c_perfiles" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.2;fontColor=#1E293B;fontSize=9;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="gRPC&lt;br&gt;:50051">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 17. servicio-postulaciones <-> rabbitmq -->
+        <mxCell id="e_post_rmq" edge="1" parent="1" source="c_postulaciones" target="c_rabbitmq" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.2;startArrow=classic;endArrow=classic;fontColor=#1E293B;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=0.5;exitY=0;entryX=0.4;entryY=1;" value="AMQP :5672 (Outbox/Saga)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- CONEXIONES VERTICALES A BASES DE DATOS Y VOLÚMENES (etiquetas centradas en corredor limpio y=888..956) -->
+        <!-- 18 y 19. servicio-identidad -> bd-identidad -> vol_bd_identidad -->
+        <mxCell id="e_id_db" edge="1" parent="1" source="c_identidad" target="db_identidad" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.2;fontColor=#1E293B;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.05;exitY=1;entryX=0.5;entryY=0;" value="TCP :5432&lt;br&gt;[net_db_identidad]">
+          <mxGeometry relative="1" x="0.44" as="geometry">
+            <Array as="points">
+              <mxPoint x="64" y="684" />
+              <mxPoint x="64" y="922" />
+              <mxPoint x="235" y="922" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_dbid_vol" edge="1" parent="1" source="db_identidad" target="v_bd_identidad" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="rw (persistencia)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 20 y 21. servicio-ofertas -> bd-ofertas -> vol_bd_ofertas (etiqueta en corredor y=888..956, separada de net_db_ofertas) -->
+        <mxCell id="e_ofertas_db" edge="1" parent="1" source="grp_ofertas_sut" target="db_ofertas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#9A631D;strokeWidth=1.6;fontColor=#7C4D12;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="&lt;b&gt;TCP :5432 (psycopg_pool, timeout=2s)&lt;/b&gt;&lt;br&gt;Red aislada net_db_ofertas (internal: true)">
+          <mxGeometry relative="1" x="-0.26" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_dbof_vol" edge="1" parent="1" source="db_ofertas" target="v_bd_ofertas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;fontSize=9;labelBackgroundColor=#FFFCF7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="rw (persistencia)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 22 y 23. servicio-postulaciones -> bd-postulaciones -> vol -->
+        <mxCell id="e_post_db" edge="1" parent="1" source="c_postulaciones" target="db_postulaciones" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.2;fontColor=#1E293B;fontSize=9;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="TCP :5432">
+          <mxGeometry relative="1" x="-0.16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_dbpost_vol" edge="1" parent="1" source="db_postulaciones" target="v_bd_postulaciones" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.1;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="rw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 24 y 25. servicio-perfiles -> bd-perfiles -> vol -->
+        <mxCell id="e_perf_db" edge="1" parent="1" source="c_perfiles" target="db_perfiles" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.2;fontColor=#1E293B;fontSize=9;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="TCP :5432">
+          <mxGeometry relative="1" x="-0.16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_dbperf_vol" edge="1" parent="1" source="db_perfiles" target="v_bd_perfiles" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.1;fontColor=#334155;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="rw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 26 y 27. PLACEHOLDER_E3 -> bd E3 -> vol E3 -->
+        <mxCell id="e_e3_db" edge="1" parent="1" source="grp_e3_pend" target="db_e3_all" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#94A3B8;strokeWidth=1.1;dashed=1;fontColor=#475569;fontSize=9;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="TCP :5432 (--profile completo)">
+          <mxGeometry relative="1" x="-0.28" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_dbe3_vol" edge="1" parent="1" source="db_e3_all" target="v_bd_e3_all" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#94A3B8;strokeWidth=1.1;dashed=1;fontColor=#475569;fontSize=9;labelBackgroundColor=#FAFBFC;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="rw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- LEYENDA SIMPLIFICADA (5 CATEGORÍAS) Y NOTA DE VERIFICACIÓN -->
+        <mxCell id="legend_box" parent="1" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.1;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontSize=11;fontColor=#0F172A;" value="&lt;b&gt;Leyenda simplificada (paleta de 5 categorías — arquitectura de 7 microservicios ADR-003 vs subconjunto experimental PE-U2):&lt;/b&gt;" vertex="1">
+          <mxGeometry height="112" width="2010" x="25" y="1356" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#4A74A8;strokeWidth=1.2;fontColor=#0F172A;fontSize=10;" value="1. Acceso externo / Gateway / Borde" vertex="1">
+          <mxGeometry height="28" width="245" x="45" y="1388" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4EE;strokeColor=#4E8A67;strokeWidth=1.2;fontColor=#0F172A;fontSize=10;" value="2. Microservicios y mensajería implementados" vertex="1">
+          <mxGeometry height="28" width="280" x="308" y="1388" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCEAD2;strokeColor=#B87A28;strokeWidth=1.3;fontColor=#0F172A;fontSize=10;" value="3. Subconjunto experimental PE-U2 (servicio-ofertas 1↔3)" vertex="1">
+          <mxGeometry height="28" width="335" x="606" y="1388" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 3;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.1;fontColor=#334155;fontSize=10;" value="4. Servicios pendientes (PLACEHOLDER_E3, --profile completo)" vertex="1">
+          <mxGeometry height="28" width="345" x="959" y="1388" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFECE6;strokeColor=#78716C;strokeWidth=1.2;fontColor=#0F172A;fontSize=10;" value="5. Bases de datos y volúmenes (rw / :ro)" vertex="1">
+          <mxGeometry height="28" width="255" x="1322" y="1388" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_conv" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];strokeColor=none;fillColor=none;fontSize=10;fontColor=#475569;" value="Borde punteado: montaje :ro, réplicas B3 o redes aisladas (7 redes net_db_* con internal: true)." vertex="1">
+          <mxGeometry height="28" width="420" x="1595" y="1388" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_note" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];strokeColor=none;fillColor=none;fontSize=10;fontColor=#334155;" value="&lt;b&gt;Estado de verificación:&lt;/b&gt; Diagrama contrastado estáticamente contra docker-compose.yml, gateway/kong.yml, gateway/Dockerfile y src/servicio_ofertas/Dockerfile en commit 000440c (10/12/2026). No implica ejecución en vivo en esta estación; las capturas de Portainer y mediciones B1–B3 permanecen pendientes de corrida experimental." vertex="1">
+          <mxGeometry height="34" width="1970" x="45" y="1424" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
