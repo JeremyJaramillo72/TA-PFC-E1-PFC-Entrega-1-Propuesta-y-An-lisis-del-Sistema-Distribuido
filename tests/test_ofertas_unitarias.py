@@ -3,10 +3,12 @@ import tempfile
 import unittest
 import uuid
 from datetime import date, datetime, timedelta, timezone
+from unittest.mock import patch
 
 import grpc
 from fastapi.testclient import TestClient
 from psycopg import OperationalError
+from psycopg_pool import PoolTimeout
 from pydantic import TypeAdapter, ValidationError
 
 from tests.ofertas_apoyo import (
@@ -248,6 +250,22 @@ class TestApiSinBaseDeDatos(CasoConClaves):
         self.assertEqual(respuesta.json()["correlationId"], propio)
         generado = self.cliente.get("/api/v1/ofertas", headers={"X-Correlation-ID": "<script>"})
         self.assertEqual(str(uuid.UUID(generado.headers["X-Correlation-ID"])), generado.headers["X-Correlation-ID"])
+
+    def test_cabecera_replica_presente(self):
+        respuesta = self.cliente.get("/api/v1/ofertas")
+        self.assertTrue(respuesta.headers.get("X-Replica-Host"))
+
+    def test_pool_timeout_en_api_y_health_responden_503(self):
+        empresa = self.firmante.cabecera(EMPRESA_A, "EMPRESA")
+        with patch("servicio_ofertas.app.base_datos.comprobar", side_effect=PoolTimeout("sin conexion")):
+            salud = self.cliente.get("/health")
+        self.assertEqual(salud.status_code, 503)
+        self.assertEqual(salud.json(), {"status": "DOWN", "servicio": "servicio-ofertas", "baseDatos": "DOWN"})
+
+        with patch("servicio_ofertas.app.ServicioOfertas.listar", side_effect=PoolTimeout("sin conexion")):
+            api = self.cliente.get("/api/v1/ofertas", headers=empresa)
+        self.assertError(api, 503, "SERVICIO_NO_DISPONIBLE")
+        self.assertEqual(api.headers.get("Retry-After"), "30")
 
     def client_post(self, datos, cabeceras):
         return self.cliente.post("/api/v1/ofertas", json=datos, headers=cabeceras)

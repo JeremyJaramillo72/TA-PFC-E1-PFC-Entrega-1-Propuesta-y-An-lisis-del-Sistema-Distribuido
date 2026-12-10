@@ -4,12 +4,15 @@ Ejecución desde la raíz, con las variables de .env.example definidas en el ent
     python -m uvicorn servicio_ofertas.app:crear_app --factory --app-dir src --port 8003
 """
 import logging
+import socket
 import uuid
 from contextlib import asynccontextmanager
 from typing import Annotated, Optional
 
 from fastapi import Body, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import JSONResponse
+from psycopg import OperationalError
+from psycopg_pool import PoolError
 
 from . import base_datos
 from .config import Configuracion, cargar_configuracion
@@ -22,6 +25,7 @@ from .servicio import ServicioOfertas
 
 logger = logging.getLogger("servicio_ofertas")
 CABECERA_CORRELACION = "X-Correlation-ID"
+CABECERA_REPLICA = "X-Replica-Host"
 RUTA = "/api/v1/ofertas"
 
 
@@ -40,6 +44,7 @@ def crear_app(config: Configuracion | None = None, *, procesos_fondo: bool = Tru
     servicio = ServicioOfertas(pool, publicador.avisar)
     usuario_actual = dependencia_usuario(config, ClavePublica(config.ruta_clave_publica))
     UsuarioActual = Annotated[Usuario, Depends(usuario_actual)]
+    nombre_replica = socket.gethostname()
 
     @asynccontextmanager
     async def ciclo_de_vida(_app):
@@ -59,7 +64,7 @@ def crear_app(config: Configuracion | None = None, *, procesos_fondo: bool = Tru
             publicador.detener()
             pool.close()
 
-    # El contrato oficial es api/openapi.yaml; no se publica uno generado.
+    # El contrato oficial es api/openapi.yaml (sincronizado en docs/api/openapi.yaml).
     app = FastAPI(title="servicio-ofertas", lifespan=ciclo_de_vida, openapi_url=None)
     registrar_manejadores(app)
 
@@ -72,6 +77,7 @@ def crear_app(config: Configuracion | None = None, *, procesos_fondo: bool = Tru
             logger.exception("Error no controlado correlation_id=%s", request.state.correlation_id)
             respuesta = respuesta_error(request, 500)
         respuesta.headers[CABECERA_CORRELACION] = request.state.correlation_id
+        respuesta.headers[CABECERA_REPLICA] = nombre_replica
         return respuesta
 
     @app.get(RUTA)
@@ -122,8 +128,17 @@ def crear_app(config: Configuracion | None = None, *, procesos_fondo: bool = Tru
         return JSONResponse(revision, status_code=201)
 
     @app.get("/health")
-    def health() -> dict:
-        base_datos.comprobar(pool)
-        return {"status": "UP", "servicio": "servicio-ofertas", "baseDatos": "UP"}
+    def health() -> JSONResponse:
+        try:
+            base_datos.comprobar(pool)
+        except (OperationalError, PoolError):
+            return JSONResponse(
+                {"status": "DOWN", "servicio": "servicio-ofertas", "baseDatos": "DOWN"},
+                status_code=503,
+            )
+        return JSONResponse(
+            {"status": "UP", "servicio": "servicio-ofertas", "baseDatos": "UP"},
+            status_code=200,
+        )
 
     return app

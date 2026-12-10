@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg import OperationalError
+from psycopg_pool import PoolError
 from starlette.exceptions import HTTPException
 
 logger = logging.getLogger("servicio_ofertas")
@@ -108,7 +109,6 @@ def registrar_manejadores(app: FastAPI) -> None:
     async def error_http(request, error):
         return respuesta_error(request, error.status_code, cabeceras=error.headers)
 
-    @app.exception_handler(OperationalError)
     async def base_no_disponible(request, error):
         logger.error(
             "bd_ofertas no disponible (%s) correlation_id=%s",
@@ -116,3 +116,6 @@ def registrar_manejadores(app: FastAPI) -> None:
             request.state.correlation_id,
         )
         return respuesta_error(request, 503, cabeceras={"Retry-After": "30"})
+
+    app.add_exception_handler(OperationalError, base_no_disponible)
+    app.add_exception_handler(PoolError, base_no_disponible)
