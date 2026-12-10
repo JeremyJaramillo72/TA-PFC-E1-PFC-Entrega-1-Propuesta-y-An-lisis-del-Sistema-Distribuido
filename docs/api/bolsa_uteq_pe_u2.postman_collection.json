@@ -1,0 +1,682 @@
+{
+  "info": {
+    "_postman_id": "a7f1c9e2-4b3d-4e8a-9c5f-1b2d3e4f5a60",
+    "name": "Bolsa de Empleos UTEQ - PE-U2 (Contenerizado)",
+    "description": "Colección Postman v2.1.0 actualizada para el sistema contenerizado (Docker Compose + Kong API Gateway + servicio-identidad + servicio-ofertas) sincronizada 1:1 con docs/api/openapi.yaml (PE-U2). Autor: Heiner Ariel Zambrano Ronquillo (@Heiner-ZZZ).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 - Seguridad y Autenticación",
+      "description": "Verificación de rechazo sin JWT (401) y autenticación RS256 contra servicio-identidad vía Kong.",
+      "item": [
+        {
+          "name": "01. Acceso sin token JWT (401 Unauthorized)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Prueba obligatoria sin cabecera Authorization: Kong debe rechazar con 401 Unauthorized y esquema ErrorResponse."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "pm.test('Rechazo sin token devuelve 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.match(UUID_RE);",
+                  "});",
+                  "pm.test('Cuerpo cumple exactamente el esquema ErrorResponse', function () {",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "    pm.expect(err.status).to.eql(401);",
+                  "    pm.expect(err.codigo).to.eql('NO_AUTENTICADO');",
+                  "    pm.expect(err.detalles).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02. Login EMPRESA (obtener JWT RS256)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{empresaEmail}}\",\n  \"contrasena\": \"{{empresaPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Autentica la cuenta demo EMPRESA y guarda accessToken y refreshToken en el entorno Postman."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "pm.test('Login exitoso devuelve 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.match(UUID_RE);",
+                  "});",
+                  "pm.test('Incluye cabecera Cache-Control: no-store', function () {",
+                  "    pm.response.to.have.header('Cache-Control');",
+                  "    pm.expect(pm.response.headers.get('Cache-Control').toLowerCase()).to.include('no-store');",
+                  "});",
+                  "pm.test('Cuerpo cumple TokenResponse y guarda accessToken en el entorno', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.all.keys('accessToken', 'refreshToken', 'tokenType', 'expiresIn');",
+                  "    pm.expect(json.accessToken).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(json.refreshToken).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(json.tokenType).to.eql('Bearer');",
+                  "    pm.expect(json.expiresIn).to.be.a('number').and.be.above(0);",
+                  "    pm.environment.set('accessToken', json.accessToken);",
+                  "    pm.environment.set('refreshToken', json.refreshToken);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - CRUD Ofertas (servicio-ofertas)",
+      "description": "Ciclo completo crear, consultar (listado + detalle), modificar y cerrar sobre servicio-ofertas contenerizado.",
+      "item": [
+        {
+          "name": "03. Crear vacante laboral (POST /api/v1/ofertas - 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python/FastAPI\",\n  \"descripcion\": \"Diseño e implementación de microservicios REST contenerizados con PostgreSQL y mensajería asíncrona para la Bolsa de Empleos UTEQ.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python 3.12\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Docker\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"HIBRIDO\",\n  \"fechaCierre\": \"2027-06-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "description": "RF-07. Crea una vacante laboral conforme a OfertaRequest y guarda ofertaId para los pasos siguientes."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "const OFERTA_KEYS = ['id', 'empresaId', 'titulo', 'descripcion', 'carrera', 'requisitos', 'ubicacion', 'modalidad', 'origen', 'estado', 'fechaCierre', 'fuente', 'enlaceOriginal', 'creadaEn', 'actualizadaEn'];",
+                  "pm.test('Creación de oferta devuelve 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Incluye cabecera Location apuntando al recurso creado', function () {",
+                  "    pm.response.to.have.header('Location');",
+                  "    pm.expect(pm.response.headers.get('Location')).to.match(/^\\/api\\/v1\\/ofertas\\//);",
+                  "});",
+                  "pm.test('Incluye cabeceras X-Correlation-ID y X-Replica-Host', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.match(UUID_RE);",
+                  "    pm.response.to.have.header('X-Replica-Host');",
+                  "    pm.expect(pm.response.headers.get('X-Replica-Host')).to.be.a('string').and.not.be.empty;",
+                  "});",
+                  "pm.test('Tiempo de respuesta menor a 3000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "pm.test('Cuerpo cumple esquema Oferta y guarda ofertaId', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.all.keys(OFERTA_KEYS);",
+                  "    pm.expect(json.id).to.match(UUID_RE);",
+                  "    pm.expect(json.origen).to.eql('INTERNA');",
+                  "    pm.expect(json.estado).to.eql('PENDIENTE_VALIDACION');",
+                  "    pm.environment.set('ofertaId', json.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04. Listar vacantes paginadas (GET /api/v1/ofertas - 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas?page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "RF-03 y RF-10. Consulta paginada de ofertas visibles para la cuenta autenticada."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "const OFERTA_KEYS = ['id', 'empresaId', 'titulo', 'descripcion', 'carrera', 'requisitos', 'ubicacion', 'modalidad', 'origen', 'estado', 'fechaCierre', 'fuente', 'enlaceOriginal', 'creadaEn', 'actualizadaEn'];",
+                  "pm.test('Listado de ofertas devuelve 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Incluye cabeceras X-Correlation-ID y X-Replica-Host', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.match(UUID_RE);",
+                  "    pm.response.to.have.header('X-Replica-Host');",
+                  "    pm.expect(pm.response.headers.get('X-Replica-Host')).to.be.a('string').and.not.be.empty;",
+                  "});",
+                  "pm.test('Tiempo de respuesta menor a 3000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "pm.test('Cuerpo cumple PaginaOfertas (contenido + pagina)', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.all.keys('contenido', 'pagina');",
+                  "    pm.expect(json.contenido).to.be.an('array');",
+                  "    pm.expect(json.pagina).to.have.all.keys('page', 'size', 'totalElementos', 'totalPaginas');",
+                  "    pm.expect(json.pagina.page).to.eql(1);",
+                  "    pm.expect(json.pagina.size).to.eql(20);",
+                  "    pm.expect(json.pagina.totalElementos).to.be.at.least(1);",
+                  "    json.contenido.forEach(function (item) {",
+                  "        pm.expect(item).to.have.all.keys(OFERTA_KEYS);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05. Consultar detalle de vacante (GET /api/v1/ofertas/{{ofertaId}} - 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/{{ofertaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                "{{ofertaId}}"
+              ]
+            },
+            "description": "RF-03. Obtiene el detalle completo de la oferta creada en el paso 03."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "const OFERTA_KEYS = ['id', 'empresaId', 'titulo', 'descripcion', 'carrera', 'requisitos', 'ubicacion', 'modalidad', 'origen', 'estado', 'fechaCierre', 'fuente', 'enlaceOriginal', 'creadaEn', 'actualizadaEn'];",
+                  "pm.test('Detalle de oferta devuelve 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Incluye cabeceras X-Correlation-ID y X-Replica-Host', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.match(UUID_RE);",
+                  "    pm.response.to.have.header('X-Replica-Host');",
+                  "    pm.expect(pm.response.headers.get('X-Replica-Host')).to.be.a('string').and.not.be.empty;",
+                  "});",
+                  "pm.test('Tiempo de respuesta menor a 3000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "pm.test('Cuerpo cumple Oferta y coincide con ofertaId', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.all.keys(OFERTA_KEYS);",
+                  "    pm.expect(json.id).to.eql(pm.environment.get('ofertaId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06. Actualizar vacante laboral (PUT /api/v1/ofertas/{{ofertaId}} - 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Desarrollador Backend Python/FastAPI (Actualizado)\",\n  \"descripcion\": \"Diseño e implementación de microservicios REST contenerizados con PostgreSQL, RabbitMQ y pruebas de carga para la Bolsa UTEQ.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python 3.12\",\n    \"FastAPI\",\n    \"PostgreSQL\",\n    \"Docker Compose\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"REMOTO\",\n  \"fechaCierre\": \"2027-07-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/{{ofertaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                "{{ofertaId}}"
+              ]
+            },
+            "description": "RF-07. Modifica una oferta propia mientras no se encuentre cerrada."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "const OFERTA_KEYS = ['id', 'empresaId', 'titulo', 'descripcion', 'carrera', 'requisitos', 'ubicacion', 'modalidad', 'origen', 'estado', 'fechaCierre', 'fuente', 'enlaceOriginal', 'creadaEn', 'actualizadaEn'];",
+                  "pm.test('Actualización de oferta devuelve 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Incluye cabeceras X-Correlation-ID y X-Replica-Host', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.match(UUID_RE);",
+                  "    pm.response.to.have.header('X-Replica-Host');",
+                  "    pm.expect(pm.response.headers.get('X-Replica-Host')).to.be.a('string').and.not.be.empty;",
+                  "});",
+                  "pm.test('Tiempo de respuesta menor a 3000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "pm.test('Cuerpo refleja cambios y cumple esquema Oferta', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.all.keys(OFERTA_KEYS);",
+                  "    pm.expect(json.id).to.eql(pm.environment.get('ofertaId'));",
+                  "    pm.expect(json.modalidad).to.eql('REMOTO');",
+                  "    pm.expect(json.titulo).to.eql('Desarrollador Backend Python/FastAPI (Actualizado)');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07. Cerrar vacante laboral (DELETE /api/v1/ofertas/{{ofertaId}} - 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/{{ofertaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                "{{ofertaId}}"
+              ]
+            },
+            "description": "RF-07. Cierra la vacante de prueba dejando el estado CERRADA (operación idempotente)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "pm.test('Cierre de oferta devuelve 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test('Incluye cabeceras X-Correlation-ID y X-Replica-Host', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.match(UUID_RE);",
+                  "    pm.response.to.have.header('X-Replica-Host');",
+                  "    pm.expect(pm.response.headers.get('X-Replica-Host')).to.be.a('string').and.not.be.empty;",
+                  "});",
+                  "pm.test('Tiempo de respuesta menor a 3000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "pm.test('Respuesta 204 no incluye cuerpo', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Validación de Contratos y Errores",
+      "description": "Pruebas negativas de validación de entrada (400) y transición de estado inválida (409) verificando ErrorResponse.",
+      "item": [
+        {
+          "name": "08. Rechazar carga útil inválida (POST /api/v1/ofertas - 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas"
+              ]
+            },
+            "description": "Envía un cuerpo incompleto e inválido para comprobar el rechazo 400 Bad Request y el formato ErrorResponse."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "pm.test('Carga útil inválida devuelve 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.match(UUID_RE);",
+                  "});",
+                  "pm.test('Cuerpo cumple ErrorResponse con detalles de validación', function () {",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "    pm.expect(err.status).to.eql(400);",
+                  "    pm.expect(err.codigo).to.eql('SOLICITUD_INVALIDA');",
+                  "    pm.expect(err.detalles).to.be.an('array').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09. Rechazar edición de vacante cerrada (PUT /api/v1/ofertas/{{ofertaId}} - 409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Intento sobre oferta cerrada\",\n  \"descripcion\": \"Esta solicitud valida que una oferta en estado CERRADA rechaza modificaciones con 409 Conflict.\",\n  \"carrera\": \"Ingeniería en Software\",\n  \"requisitos\": [\n    \"Python 3.12\"\n  ],\n  \"ubicacion\": \"Quevedo\",\n  \"modalidad\": \"REMOTO\",\n  \"fechaCierre\": \"2027-07-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ofertas/{{ofertaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ofertas",
+                "{{ofertaId}}"
+              ]
+            },
+            "description": "Intenta actualizar la oferta ya cerrada en el paso 07 y verifica el código 409 Conflict."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;",
+                  "pm.test('Edición de vacante cerrada devuelve 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Incluye cabecera X-Correlation-ID con formato UUID', function () {",
+                  "    pm.response.to.have.header('X-Correlation-ID');",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.match(UUID_RE);",
+                  "});",
+                  "pm.test('Cuerpo cumple ErrorResponse con código CONFLICTO', function () {",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.all.keys('timestamp', 'status', 'codigo', 'mensaje', 'path', 'correlationId', 'detalles');",
+                  "    pm.expect(err.status).to.eql(409);",
+                  "    pm.expect(err.codigo).to.eql('CONFLICTO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
