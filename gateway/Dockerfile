@@ -1,5 +1,5 @@
-# Imagen oficial liviana de Kong Gateway OSS 3.7 (modo DB-less declarativo)
-FROM kong:3.7
+# Imagen oficial de Kong Gateway OSS 3.7.1 (versión fija, modo declarativo)
+FROM kong:3.7.1
 
 USER root
 
@@ -21,6 +21,9 @@ ENV KONG_DATABASE=off \
     KONG_PROXY_LISTEN="0.0.0.0:8000" \
     KONG_ADMIN_LISTEN="127.0.0.1:8001" \
     KONG_PLUGINS="bundled,bolsa-error-formatter" \
+    KONG_DNS_ORDER="LAST,A,CNAME,SRV" \
+    KONG_DNS_STALE_TTL="4" \
+    KONG_DNS_NOT_FOUND_TTL="5" \
     KONG_PROXY_ACCESS_LOG=/dev/stdout \
     KONG_PROXY_ERROR_LOG=/dev/stderr
 

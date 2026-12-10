@@ -52,6 +52,14 @@ plugins:
     config:
       retry_after_seconds: 30
 
+# Balanceo en turno rotativo sobre las réplicas escaladas de servicio-ofertas (PE-U2, B3)
+upstreams:
+  - name: upstream-ofertas
+    algorithm: round-robin
+    targets:
+      - target: servicio-ofertas:8003
+        weight: 100
+
 services:
   # ----------------------------------------------------------------- Identidad
   - name: servicio-identidad
@@ -149,7 +157,7 @@ services:
 
   # ------------------------------------------------------------------- Ofertas
   - name: servicio-ofertas
-    url: http://servicio-ofertas:8003
+    url: http://upstream-ofertas:8003
     connect_timeout: 2000
     read_timeout: 3000
     write_timeout: 3000
