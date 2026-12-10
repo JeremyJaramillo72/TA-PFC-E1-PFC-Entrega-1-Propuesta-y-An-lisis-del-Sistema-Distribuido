@@ -1,9 +1,21 @@
 #!/usr/bin/env python3
-"""Experimento B3 (GA-SUM-03 / PE-U2): núcleo de carga concurrente y exportación CSV.
+"""Experimento B3 (GA-SUM-03 / PE-U2): escalado horizontal de servicio-ofertas.
 
-Ejecuta corridas de carga HTTP concurrente (``httpx`` o ``hey``) sobre
-``GET /api/v1/ofertas?page=1&size=20`` y calcula latencia media, percentil 95 (p95),
-rendimiento (RPS) y porcentaje de errores, generando ``data/b3_escalado.csv``.
+Compara 1 réplica frente a 3 réplicas de ``servicio-ofertas`` detrás de Kong API Gateway
+(``http://localhost:8000``) aplicando carga concurrente sobre ``GET /api/v1/ofertas?page=1&size=20``.
+
+Mide en cada repetición (por defecto 3 repeticiones por nivel, 600 solicitudes, 20 clientes):
+  - Latencia media (ms)
+  - Percentil 95 de latencia (ms)
+  - Rendimiento en solicitudes por segundo (RPS)
+  - Porcentaje de errores (%) con desglose detallado de códigos HTTP y reparto X-Replica-Host
+
+Salida cruda: ``data/b3_escalado.csv`` (sin editar a mano).
+
+Uso desde la raíz del repositorio (cmd.exe):
+    python experimentos/b3_escalado.py --verificar
+    python experimentos/b3_escalado.py
+    python experimentos/b3_escalado.py --motor hey
 """
 
 from __future__ import annotations
@@ -11,6 +23,7 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import json
 import math
 import shutil
 import statistics
@@ -57,6 +70,27 @@ COLUMNAS_CSV = (
     "timestamp_utc",
 )
 
+SEMILLAS_OFERTA = (
+    ("Desarrollador Backend Python/FastAPI", "Implementación de microservicios REST y pruebas de carga.", "Ingeniería en Software", ["Python 3.12", "FastAPI", "PostgreSQL"], "Quevedo", "HIBRIDO"),
+    ("Ingeniero de Datos PostgreSQL", "Modelado relacional, particionamiento y optimización de consultas.", "Ingeniería en Software", ["PostgreSQL", "SQL", "Docker"], "Quevedo", "REMOTO"),
+    ("Especialista DevOps y Contenedores", "Orquestación con Docker Compose, Kong API Gateway y observabilidad.", "Tecnologías de la Información", ["Docker", "Linux", "Nginx"], "Guayaquil", "HIBRIDO"),
+    ("Desarrollador Frontend React/TypeScript", "Construcción de interfaces web accesibles conectadas a APIs REST.", "Ingeniería en Software", ["TypeScript", "React", "REST"], "Quito", "REMOTO"),
+    ("Analista QA y Automatización", "Diseño de pruebas contractuales OpenAPI, Postman y estrés HTTP.", "Ingeniería en Software", ["Postman", "Python", "OpenAPI"], "Quevedo", "PRESENCIAL"),
+)
+
+
+def ejecutar_cmd(cmd: list[str], *, capturar: bool = True, check: bool = True) -> subprocess.CompletedProcess[str]:
+    """Ejecuta un subproceso desde la raíz del repositorio."""
+    return subprocess.run(
+        cmd,
+        cwd=RAIZ,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=capturar,
+        check=check,
+    )
+
 
 def cargar_env(ruta: Path) -> dict[str, str]:
     """Lee pares CLAVE=VALOR de .env sin exponer secretos por pantalla."""
@@ -86,7 +120,59 @@ def calcular_percentil(valores: list[float], percentil: float) -> float:
     sup = math.ceil(pos)
     if inf == sup:
         return ordenados[inf]
-    return ordenados[inf] + (ordenados[sup] - ordenados[inf]) * (pos - inf)
+    frac = pos - inf
+    return ordenados[inf] + (ordenados[sup] - ordenados[inf]) * frac
+
+
+def parsear_contenedores_compose(salida: str) -> list[dict[str, Any]]:
+    """Soporta tanto NDJSON como arreglo JSON en `docker compose ps --format json`."""
+    limpio = salida.strip()
+    if not limpio:
+        return []
+    if limpio.startswith("["):
+        datos = json.loads(limpio)
+        return list(datos) if isinstance(datos, list) else []
+    registros: list[dict[str, Any]] = []
+    for linea in limpio.splitlines():
+        texto = linea.strip()
+        if texto:
+            registros.append(json.loads(texto))
+    return registros
+
+
+def esperar_servicio_saludable(servicio: str, esperados: int, espera_max_s: int = 120) -> list[str]:
+    """Espera hasta que existan exactamente `esperados` contenedores running + healthy."""
+    limite = time.perf_counter() + espera_max_s
+    ultimo_resumen: list[str] = []
+    while True:
+        res = ejecutar_cmd(["docker", "compose", "ps", "--format", "json", servicio], check=False)
+        contenedores = parsear_contenedores_compose(res.stdout) if res.returncode == 0 else []
+        activos = [c for c in contenedores if str(c.get("State", "")).lower() == "running"]
+        saludables = [c for c in activos if str(c.get("Health", "")).lower() == "healthy"]
+        ultimo_resumen = [
+            f"{c.get('Name', c.get('ID', '?'))}:{c.get('State', '?')}/{c.get('Health', '?')}"
+            for c in contenedores
+        ]
+        if len(activos) == esperados and len(saludables) == esperados:
+            return [str(c.get("Name") or c.get("ID")) for c in saludables]
+        if time.perf_counter() > limite:
+            raise TimeoutError(
+                f"Tiempo límite esperando {esperados} réplica(s) saludable(s) de {servicio}. "
+                f"Estado actual: {ultimo_resumen}"
+            )
+        time.sleep(2)
+
+
+def escalar_y_esperar_saludables(replicas: int, espera_max_s: int = 120) -> list[str]:
+    """Escala servicio-ofertas al número de réplicas indicado y espera estado healthy."""
+    print(f"\n[B3] Escalando servicio-ofertas a {replicas} réplica(s)...")
+    ejecutar_cmd(
+        ["docker", "compose", "up", "-d", "--scale", f"servicio-ofertas={replicas}", "--no-recreate"],
+        capturar=False,
+    )
+    nombres = esperar_servicio_saludable("servicio-ofertas", replicas, espera_max_s=espera_max_s)
+    print(f"[B3] Réplicas saludables ({len(nombres)}): {', '.join(nombres)}")
+    return nombres
 
 
 def autenticar(url_base: str, correo: str, contrasena: str) -> str:
@@ -103,6 +189,130 @@ def autenticar(url_base: str, correo: str, contrasena: str) -> str:
     if not token:
         raise RuntimeError(f"La respuesta de login para {correo} no incluyó accessToken.")
     return str(token)
+
+
+def verificar_limite_tasa(url_base: str, token: str, solicitudes_minimas: int, ignorar: bool) -> int | None:
+    """Verifica que Kong no bloquee con 429 la ráfaga del benchmark."""
+    with httpx.Client(timeout=10.0) as cliente:
+        resp = cliente.get(
+            f"{url_base.rstrip('/')}/api/v1/ofertas",
+            params={"page": 1, "size": 1},
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/json",
+                "X-Correlation-ID": str(uuid.uuid4()),
+            },
+        )
+    limite_hdr = resp.headers.get("X-RateLimit-Limit-Minute") or resp.headers.get("RateLimit-Limit")
+    limite = int(limite_hdr) if limite_hdr and limite_hdr.isdigit() else None
+    if limite is not None and limite < solicitudes_minimas:
+        msg = (
+            f"Kong tiene activo límite de {limite} req/min (< {solicitudes_minimas} requeridas por corrida). "
+            "Edite RATE_LIMIT_AUTH_PER_MIN=20000 en su .env local y ejecute:\n"
+            "  docker compose up -d --force-recreate kong-gateway"
+        )
+        if not ignorar:
+            raise RuntimeError(msg)
+        print(f"[AVISO] {msg}")
+    elif limite is not None:
+        print(f"[B3] Límite de tasa activo en Kong verificado: {limite} req/min.")
+    return limite
+
+
+def asegurar_ofertas_semilla(url_base: str, token_emp: str, token_admin: str, minimo: int = 5) -> int:
+    """Garantiza ofertas aprobadas en bd-ofertas para que las lecturas consulten datos reales."""
+    base = url_base.rstrip("/")
+    hdr_emp = {"Authorization": f"Bearer {token_emp}", "Accept": "application/json"}
+    hdr_adm = {"Authorization": f"Bearer {token_admin}", "Accept": "application/json"}
+
+    with httpx.Client(timeout=10.0) as cliente:
+        r_list = cliente.get(
+            f"{base}/api/v1/ofertas",
+            params={"page": 1, "size": 20, "estado": "APROBADA"},
+            headers={**hdr_emp, "X-Correlation-ID": str(uuid.uuid4())},
+        )
+        if r_list.status_code != 200:
+            raise RuntimeError(f"Error consultando ofertas semilla: HTTP {r_list.status_code} -> {r_list.text[:200]}")
+        actuales = int(r_list.json().get("pagina", {}).get("totalElementos", 0))
+        if actuales >= minimo:
+            print(f"[B3] Ofertas APROBADA disponibles en bd-ofertas: {actuales}.")
+            return actuales
+
+        faltantes = minimo - actuales
+        creadas = 0
+        for idx in range(faltantes):
+            titulo, desc, carrera, reqs, ubic, mod = SEMILLAS_OFERTA[idx % len(SEMILLAS_OFERTA)]
+            payload = {
+                "titulo": f"{titulo} #{actuales + idx + 1}",
+                "descripcion": desc,
+                "carrera": carrera,
+                "requisitos": reqs,
+                "ubicacion": ubic,
+                "modalidad": mod,
+                "fechaCierre": "2027-12-15",
+            }
+            r_post = cliente.post(
+                f"{base}/api/v1/ofertas",
+                json=payload,
+                headers={**hdr_emp, "X-Correlation-ID": str(uuid.uuid4())},
+            )
+            if r_post.status_code != 201:
+                raise RuntimeError(f"No se pudo crear oferta semilla: HTTP {r_post.status_code} -> {r_post.text[:200]}")
+            oferta_id = r_post.json()["id"]
+            r_rev = cliente.post(
+                f"{base}/api/v1/ofertas/{oferta_id}/revisiones",
+                json={"decision": "APROBADA"},
+                headers={**hdr_adm, "X-Correlation-ID": str(uuid.uuid4())},
+            )
+            if r_rev.status_code != 201:
+                raise RuntimeError(f"No se pudo aprobar oferta semilla {oferta_id}: HTTP {r_rev.status_code}")
+            creadas += 1
+        print(f"[B3] Se sembraron y aprobaron {creadas} oferta(s) adicionales (total >= {minimo}).")
+        return actuales + creadas
+
+
+def verificar_reparto_replicas(
+    url_base: str, token: str, replicas_esperadas: int, espera_max_s: int = 30
+) -> Counter[str]:
+    """Comprueba mediante X-Replica-Host que Kong distribuye tráfico entre las réplicas activas."""
+    url = f"{url_base.rstrip('/')}/api/v1/ofertas?page=1&size=20"
+    sondeos = max(9, replicas_esperadas * 5)
+    limite = time.perf_counter() + espera_max_s
+    recarga_intentada = False
+    conteo: Counter[str] = Counter()
+
+    with httpx.Client(timeout=10.0) as cliente:
+        while True:
+            conteo.clear()
+            for _ in range(sondeos):
+                resp = cliente.get(
+                    url,
+                    headers={
+                        "Authorization": f"Bearer {token}",
+                        "Accept": "application/json",
+                        "X-Correlation-ID": str(uuid.uuid4()),
+                    },
+                )
+                host = resp.headers.get("X-Replica-Host", "desconocido")
+                conteo[host] += 1
+            distintas = len([k for k in conteo if k != "desconocido"])
+            if replicas_esperadas <= 1 or distintas >= replicas_esperadas:
+                break
+            if not recarga_intentada:
+                recarga_intentada = True
+                ejecutar_cmd(["docker", "compose", "exec", "-T", "kong-gateway", "kong", "reload"], check=False)
+                time.sleep(2)
+                continue
+            if time.perf_counter() > limite:
+                print(
+                    f"[AVISO] Solo se observaron {distintas}/{replicas_esperadas} réplicas distintas "
+                    f"en X-Replica-Host: {dict(conteo)}"
+                )
+                break
+            time.sleep(2)
+
+    print(f"[B3] Reparto verificado X-Replica-Host ({replicas_esperadas} esp.): {dict(conteo)}")
+    return conteo
 
 
 def ejecutar_carga_httpx(
@@ -122,8 +332,11 @@ def ejecutar_carga_httpx(
         local_codigos: Counter[str] = Counter()
         local_replicas: Counter[str] = Counter()
         local_err = 0
-        headers_base = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
 
+        headers_base = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+        }
         with httpx.Client(timeout=timeout_s) as cliente:
             while True:
                 with lock:
@@ -136,7 +349,8 @@ def ejecutar_carga_httpx(
                         url_objetivo,
                         headers={**headers_base, "X-Correlation-ID": str(uuid.uuid4())},
                     )
-                    local_lat.append((time.perf_counter() - t0) * 1000.0)
+                    dt_ms = (time.perf_counter() - t0) * 1000.0
+                    local_lat.append(dt_ms)
                     local_codigos[str(resp.status_code)] += 1
                     host = resp.headers.get("X-Replica-Host")
                     if host:
@@ -144,7 +358,8 @@ def ejecutar_carga_httpx(
                     if resp.status_code != 200:
                         local_err += 1
                 except Exception as exc:
-                    local_lat.append((time.perf_counter() - t0) * 1000.0)
+                    dt_ms = (time.perf_counter() - t0) * 1000.0
+                    local_lat.append(dt_ms)
                     local_codigos[f"EXC:{type(exc).__name__}"] += 1
                     local_err += 1
 
@@ -179,7 +394,8 @@ def parsear_salida_hey_csv(salida_csv: str, duracion_s: float, solicitudes_esper
     codigos: Counter[str] = Counter()
     errores = 0
     for fila in lector:
-        latencias_ms.append(float(fila["response-time"]) * 1000.0)
+        lat_s = float(fila["response-time"])
+        latencias_ms.append(lat_s * 1000.0)
         codigo = str(fila["status-code"]).strip()
         codigos[codigo] += 1
         if codigo != "200":
@@ -205,12 +421,18 @@ def ejecutar_carga_hey(url_objetivo: str, token: str, solicitudes: int, concurre
     if not bin_hey:
         raise FileNotFoundError("No se encontró el binario 'hey' en el PATH del sistema.")
     cmd = [
-        bin_hey, "-n", str(solicitudes), "-c", str(concurrencia), "-o", "csv",
-        "-H", f"Authorization: Bearer {token}", "-H", "Accept: application/json", url_objetivo,
+        bin_hey,
+        "-n", str(solicitudes),
+        "-c", str(concurrencia),
+        "-o", "csv",
+        "-H", f"Authorization: Bearer {token}",
+        "-H", "Accept: application/json",
+        url_objetivo,
     ]
     t0 = time.perf_counter()
-    res = subprocess.run(cmd, cwd=RAIZ, text=True, encoding="utf-8", errors="replace", capture_output=True, check=True)
-    return parsear_salida_hey_csv(res.stdout, time.perf_counter() - t0, solicitudes)
+    res = ejecutar_cmd(cmd, check=True)
+    duracion_s = time.perf_counter() - t0
+    return parsear_salida_hey_csv(res.stdout, duracion_s, solicitudes)
 
 
 def escribir_csv_b3(ruta: Path, filas: list[dict[str, Any]]) -> None:
@@ -237,68 +459,119 @@ def verificar_prerequisitos(args: argparse.Namespace) -> int:
             errores.append(f"concurrencia={args.concurrencia} es menor que el mínimo oficial (20).")
         if args.repeticiones < 3:
             errores.append(f"repeticiones={args.repeticiones} es menor que el mínimo oficial (3).")
+    if set(args.niveles) != {1, 3} and (1 not in args.niveles or 3 not in args.niveles):
+        errores.append(f"niveles={args.niveles} debe incluir al menos 1 y 3 réplicas.")
+
     if errores:
         for err in errores:
             print(f"[ERROR] {err}", file=sys.stderr)
         return 1
 
-    print("[OK] Prerrequisitos de B3 (núcleo de carga) verificados:")
+    print("[OK] Prerrequisitos de B3 verificados:")
     print(f"  - Motor carga  -> {args.motor}")
+    print(f"  - Niveles      -> {args.niveles} réplicas")
     print(f"  - Carga/corr.  -> {args.solicitudes} solicitudes, {args.concurrencia} clientes, {args.repeticiones} repeticiones")
     print(f"  - Archivo CSV  -> {args.salida.relative_to(RAIZ) if args.salida.is_relative_to(RAIZ) else args.salida}")
     print(f"  - Columnas     -> {','.join(COLUMNAS_CSV)}")
     return 0
 
 
-def ejecutar_corridas_directas(args: argparse.Namespace) -> int:
-    """Ejecuta las repeticiones sobre el nivel de réplicas activo y guarda el CSV."""
+def ejecutar_experimento(args: argparse.Namespace) -> int:
+    """Orquesta el experimento completo B3 (1 vs 3 réplicas) y guarda el CSV crudo."""
     if verificar_prerequisitos(args) != 0:
         return 1
+
     env_vars = cargar_env(ENV_LOCAL)
-    url_base = args.url_base or f"http://localhost:{env_vars.get('KONG_HTTP_PORT', '8000')}"
+    puerto_kong = env_vars.get("KONG_HTTP_PORT", "8000")
+    url_base = args.url_base or f"http://localhost:{puerto_kong}"
     url_objetivo = f"{url_base.rstrip('/')}/api/v1/ofertas?page=1&size=20"
-    token_emp = autenticar(url_base, env_vars["DEMO_EMP_EMAIL"], env_vars["DEMO_EMP_INITIAL_SECRET"])
+
+    if not args.sin_escalar:
+        print("[B3] Asegurando servicios base en Docker Compose...")
+        ejecutar_cmd(["docker", "compose", "up", "-d"], capturar=False)
+        esperar_servicio_saludable("servicio-identidad", 1, espera_max_s=120)
+        esperar_servicio_saludable("kong-gateway", 1, espera_max_s=120)
+
+    token_emp = autenticar(
+        url_base,
+        env_vars["DEMO_EMP_EMAIL"],
+        env_vars["DEMO_EMP_INITIAL_SECRET"],
+    )
+    token_admin = autenticar(
+        url_base,
+        env_vars["DEMO_ADMIN_EMAIL"],
+        env_vars["DEMO_ADMIN_INITIAL_SECRET"],
+    )
+
+    verificar_limite_tasa(url_base, token_emp, args.solicitudes, args.ignorar_rate_limit)
+    asegurar_ofertas_semilla(url_base, token_emp, token_admin, minimo=5)
 
     filas: list[dict[str, Any]] = []
-    for rep in range(1, args.repeticiones + 1):
-        res = (
-            ejecutar_carga_hey(url_objetivo, token_emp, args.solicitudes, args.concurrencia)
-            if args.motor == "hey"
-            else ejecutar_carga_httpx(url_objetivo, token_emp, args.solicitudes, args.concurrencia)
-        )
-        filas.append({
-            "repeticion": rep,
-            "replicas": args.replicas_actuales,
-            "solicitudes_totales": args.solicitudes,
-            "concurrencia": args.concurrencia,
-            "latencia_media_ms": res["latencia_media_ms"],
-            "latencia_p95_ms": res["latencia_p95_ms"],
-            "rps": res["rps"],
-            "errores_pct": res["errores_pct"],
-            "timestamp_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        })
-        print(
-            f"[B3] rep={rep}/{args.repeticiones} | replicas={args.replicas_actuales} | "
-            f"media={res['latencia_media_ms']:.2f} ms | p95={res['latencia_p95_ms']:.2f} ms | "
-            f"RPS={res['rps']:.2f} | errores={res['errores_pct']:.2f}%"
-        )
-        if rep < args.repeticiones:
-            time.sleep(2)
+    for replicas in args.niveles:
+        if not args.sin_escalar:
+            escalar_y_esperar_saludables(replicas)
+        verificar_reparto_replicas(url_base, token_emp, replicas)
+
+        if args.calentamiento > 0:
+            print(f"[B3] Calentamiento ({args.calentamiento} solicitudes descartadas) para {replicas} réplica(s)...")
+            ejecutar_carga_httpx(url_objetivo, token_emp, args.calentamiento, min(args.concurrencia, args.calentamiento))
+
+        for rep in range(1, args.repeticiones + 1):
+            print(
+                f"[B3] Ejecutando replicas={replicas} | repeticion={rep}/{args.repeticiones} "
+                f"({args.solicitudes} req, {args.concurrencia} hilos)..."
+            )
+            if args.motor == "hey":
+                res = ejecutar_carga_hey(url_objetivo, token_emp, args.solicitudes, args.concurrencia)
+            else:
+                res = ejecutar_carga_httpx(url_objetivo, token_emp, args.solicitudes, args.concurrencia)
+
+            marca_utc = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            fila = {
+                "repeticion": rep,
+                "replicas": replicas,
+                "solicitudes_totales": args.solicitudes,
+                "concurrencia": args.concurrencia,
+                "latencia_media_ms": res["latencia_media_ms"],
+                "latencia_p95_ms": res["latencia_p95_ms"],
+                "rps": res["rps"],
+                "errores_pct": res["errores_pct"],
+                "timestamp_utc": marca_utc,
+            }
+            filas.append(fila)
+            print(
+                f"     media={res['latencia_media_ms']:.2f} ms | p95={res['latencia_p95_ms']:.2f} ms | "
+                f"RPS={res['rps']:.2f} | errores={res['errores_pct']:.2f}% | "
+                f"codigos={res['codigos']} | replicas={res['replicas']}"
+            )
+            if rep < args.repeticiones:
+                time.sleep(2)
+
     escribir_csv_b3(args.salida, filas)
+    print(f"\n[B3] Datos crudos guardados en {args.salida} ({len(filas)} filas).")
+
+    if args.restaurar_una_replica and not args.sin_escalar:
+        escalar_y_esperar_saludables(1)
     return 0
 
 
 def construir_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Experimento B3 (PE-U2): núcleo de carga concurrente.")
-    parser.add_argument("--repeticiones", type=int, default=3, help="Repeticiones por corrida (mínimo 3).")
+    parser = argparse.ArgumentParser(
+        description="Experimento B3 (PE-U2): comparación de escalado horizontal (1 vs 3 réplicas)."
+    )
+    parser.add_argument("--repeticiones", type=int, default=3, help="Repeticiones por nivel de réplicas (mínimo 3).")
     parser.add_argument("--solicitudes", type=int, default=600, help="Solicitudes totales por corrida (mínimo 500).")
     parser.add_argument("--concurrencia", type=int, default=20, help="Clientes simultáneos por corrida (mínimo 20).")
-    parser.add_argument("--replicas-actuales", type=int, default=1, help="Número de réplicas activas en el entorno.")
+    parser.add_argument("--niveles", type=int, nargs="+", default=[1, 3], help="Niveles de réplicas a evaluar.")
+    parser.add_argument("--calentamiento", type=int, default=30, help="Solicitudes previas de calentamiento descartadas.")
     parser.add_argument("--motor", choices=("httpx", "hey"), default="httpx", help="Motor de carga concurrente.")
-    parser.add_argument("--url-base", type=str, default="", help="URL base alternativa.")
+    parser.add_argument("--url-base", type=str, default="", help="URL base alternativa (por defecto http://localhost:<KONG_HTTP_PORT>).")
     parser.add_argument("--salida", type=Path, default=CSV_SALIDA, help="Ruta de salida del CSV crudo.")
-    parser.add_argument("--permitir-prueba-corta", action="store_true", help="Permite valores menores a 500/20/3.")
-    parser.add_argument("--verificar", action="store_true", help="Valida configuración y parámetros sin ejecutar carga.")
+    parser.add_argument("--sin-escalar", action="store_true", help="No ejecuta comandos docker compose (asume réplicas ya activas).")
+    parser.add_argument("--ignorar-rate-limit", action="store_true", help="Continúa aunque Kong tenga un rate-limit menor a las solicitudes.")
+    parser.add_argument("--restaurar-una-replica", action="store_true", help="Devuelve servicio-ofertas a 1 réplica al terminar.")
+    parser.add_argument("--permitir-prueba-corta", action="store_true", help="Permite valores menores a 500/20/3 solo para pruebas técnicas.")
+    parser.add_argument("--verificar", action="store_true", help="Valida configuración y parámetros sin ejecutar Docker ni escribir CSV.")
     return parser
 
 
@@ -306,7 +579,7 @@ def main() -> int:
     args = construir_parser().parse_args()
     if args.verificar:
         return verificar_prerequisitos(args)
-    return ejecutar_corridas_directas(args)
+    return ejecutar_experimento(args)
 
 
 if __name__ == "__main__":

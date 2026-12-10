@@ -630,3 +630,52 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 - [ ] Recibir los CSV experimentales reales (`data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`) junto con los inventarios `--entorno` de los equipos donde se ejecuten B1, B2 y B3 y las evidencias/capturas en vivo (Portainer y Postman).
 - [ ] Ejecutar `analysis/generar_resultados.py` para generar automáticamente las tablas LaTeX (`docs/tablas/`) y gráficos (`analysis/` y `docs/figuras/`), y generar/verificar `data/SHA256SUMS` mediante `experimentos/auditar_entorno_hashes.py`.
 - [ ] Integrar en `docs/informe_pe_u2.tex` los resultados reales, la discusión crítica y las conclusiones cuantificadas de `H1`, `H2` y `H3`.
+
+---
+
+## Sesión 23 — 09/12/2026 (Colección y entorno Postman automatizados para el sistema contenerizado — `GA-SUM-03 / PE-U2`)
+
+- **Hora:** 21:30 – 22:45
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`)
+- **Presentes:** Heiner Ariel Zambrano Ronquillo
+
+### Temas tratados
+1. Actualización de `docs/api/bolsa_uteq_pe_u2.postman_collection.json` y `docs/api/bolsa_uteq_pe_u2.postman_environment.json` apuntando al sistema contenerizado en `http://localhost:8000` (Kong API Gateway, `servicio-identidad` y `servicio-ofertas`).
+2. Incorporación de 9 peticiones ordenadas para el *Collection Runner* con pruebas automáticas (`pm.test`): rechazo `401 Unauthorized` sin token JWT verificando los 7 campos de `ErrorResponse`, inicio de sesión `RS256` guardando `accessToken` y `refreshToken` en el entorno, ciclo CRUD completo de ofertas (`POST 201`, `GET` listado paginado `200`, `GET` detalle `200`, `PUT 200`, `DELETE 204`) y pruebas negativas (`400 Bad Request` y `409 Conflict` sobre vacante cerrada), además de verificar `X-Correlation-ID` y `X-Replica-Host`.
+3. Validación estricta de esquemas contra `LoginRequest` y `OfertaRequest` en `api/openapi.yaml` (`jsonschema`) y uso exclusivo de credenciales de plantilla de `.env.example` (`CHANGE_ME_*`).
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D38 | Publicar la colección y el entorno Postman `PE-U2` en `docs/api/` con 9 peticiones automatizadas, cobertura CRUD completa de `servicio-ofertas`, caso obligatorio `401` sin token y validación de esquemas alineada al contrato vigente de `api/openapi.yaml`. | Heiner | `docs/api/bolsa_uteq_pe_u2.postman_collection.json`, `docs/api/bolsa_uteq_pe_u2.postman_environment.json` — commit `c2b2137` |
+
+### Problemas resueltos
+- Se depuraron los campos heredados de `GA-TL-03` (`salarioReferencial`, `vacantesDisponibles`, `correoContacto`) que ya no forman parte de `OfertaRequest` (`extra="forbid"`) en `src/servicio_ofertas/esquemas.py` y `docs/api/openapi.yaml`, asegurando 0 fallos de validación contractual.
+
+### Pendientes para la próxima sesión (10/12/2026)
+- [ ] Implementar el script `experimentos/b3_escalado.py` para automatizar las corridas de escalado horizontal (1 frente a 3 réplicas).
+
+---
+
+## Sesión 24 — 10/12/2026 (Implementación del script del experimento B3: carga concurrente y orquestación Docker 1–3 réplicas — `GA-SUM-03 / PE-U2`)
+
+- **Hora:** 12:15 – 14:50
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`)
+- **Presentes:** Heiner Ariel Zambrano Ronquillo
+
+### Temas tratados
+1. Implementación del núcleo de carga concurrente en `experimentos/b3_escalado.py` (motor multihilo con `httpx` y soporte opcional para `hey -o csv`), cálculo de latencia media, percentil 95 (`p95`) por interpolación lineal, rendimiento (`RPS`), porcentaje de errores con desglose de códigos HTTP y escritura exacta al formato de `data/b3_escalado.csv` (commit `0eb8501`).
+2. Incorporación de la orquestación con Docker Compose (`1` y `3` réplicas de `servicio-ofertas` esperando estado `running` y `healthy`), control previo de límite de tasa en Kong (`X-RateLimit-Limit-Minute`), siembra automática de ofertas `APROBADA` en `bd-ofertas`, verificación de reparto real por `X-Replica-Host` (con recarga suave de Kong ante caché DNS) y fase de calentamiento descartada.
+3. Ejecución de pruebas fuera de línea (`py -3.12 experimentos/b3_escalado.py --verificar`), simulación concurrente de 20 hilos contra servidor HTTP/1.1 (`0,0 %` de errores y reparto equitativo entre 3 réplicas) y verificación de compatibilidad del CSV frente a `procesar_b3` de `analysis/generar_resultados.py`.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D39 | Dividir la entrega de `experimentos/b3_escalado.py` en dos hitos incrementales (núcleo de carga/exportación CSV y orquestación Docker 1–3 réplicas con verificación de `X-Replica-Host` y control previo de límite `429`), manteniendo compatibilidad exacta con `analysis/generar_resultados.py`. | Heiner | `experimentos/b3_escalado.py` — commit `0eb8501` y actualización de orquestación del `10/12/2026` |
+
+### Problemas resueltos
+- Se ajustó la prueba local en Windows (`HTTP/1.1`, `Connection: close` y `request_queue_size = 64`) para validar 20 clientes simultáneos sin descartes de cola TCP, confirmando `0,0 %` de errores y compatibilidad directa con `procesar_b3`.
+
+### Pendientes para la próxima sesión
+- [ ] Levantar Docker Desktop con `RATE_LIMIT_AUTH_PER_MIN=20000` temporal en `.env`, ejecutar `experimentos/b3_escalado.py` para generar `data/b3_escalado.csv` real y tomar las capturas `ev05_heiner_b3_carga_replicas.png` y `ev06_heiner_postman_tests_ok.png`.
+- [ ] Redactar `docs/seccion_discusion_pe_u2.tex` una vez publicados los CSV de B1, B2 y B3.
