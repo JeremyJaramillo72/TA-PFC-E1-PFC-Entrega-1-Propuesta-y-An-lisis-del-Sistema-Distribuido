@@ -1,0 +1,311 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{csquotes}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\usepackage{etoolbox}
+
+\emergencystretch=1.8em
+\appto{\bibsetup}{\emergencystretch=2.5em}
+\DefineBibliographyStrings{spanish}{
+  artno = {art. n.\textsuperscript{o}},
+}
+
+\addbibresource{referencias_pe_u2.bib}
+
+\newcommand{\ghrepo}{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido}
+\newcommand{\ghcommit}[1]{\href{\ghrepo/commit/#1}{\texttt{#1}}}
+
+\begin{document}
+
+% ==============================================================================
+% 1. CARÁTULA OFICIAL
+% ==============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    {\Large \textbf{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}}\\[0.2cm]
+    {\large Facultad de Ciencias de la Computación}\\[0.2cm]
+    {\large Carrera de Ingeniería en Software}\\[0.9cm]
+
+    \rule{\linewidth}{0.5mm}\\[0.35cm]
+    {\LARGE \textbf{Bolsa de Empleos para Graduados UTEQ}}\\[0.25cm]
+    {\large Práctica Experimental de la Unidad 2 (\texttt{GA-SUM-03 / PE-U2}):\\
+    Contenerización Multi-Etapa, Tolerancia a Fallos y Escalado Horizontal en Arquitectura de Microservicios}\\[0.25cm]
+    {\normalsize \textbf{Estado del documento:} Versión 0.1 (Estructura base, objetivos e hipótesis aprobados y protocolo experimental — pendiente de ejecución B1--B3)}\\[0.15cm]
+    \rule{\linewidth}{0.5mm}\\[0.8cm]
+
+    \textbf{Asignatura:} Aplicaciones Distribuidas (\texttt{ISR-701})\\[0.15cm]
+    \textbf{Docente:} Ing. Gleiston Cicerón Guerrero Ulloa, PhD\\[0.15cm]
+    \textbf{Nivel:} Séptimo Nivel — Paralelo ``A'' \quad|\quad \textbf{Periodo académico:} SPA 2026--2027\\[0.55cm]
+
+    \textbf{Integrantes y responsabilidades en \texttt{GA-SUM-03 / PE-U2} (Decisión \texttt{D33}):}\\[0.3cm]
+    {\footnotesize
+    \begin{tabularx}{0.98\textwidth}{>{\raggedright\arraybackslash}p{6.8cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Estudiante (GitHub)} & \textbf{Rol en PE-U2} \\
+        \midrule
+        Luis Jeremy Jaramillo Acosta (\texttt{@JeremyJaramillo72}) & Arquitecto — Infraestructura Docker/Portainer y B1 \\
+        Kenny Isaías España Vera (\texttt{@kespanav}) & Líder de Desarrollo — Manejo \texttt{503}, OpenAPI y B2 \\
+        Heiner Ariel Zambrano Ronquillo (\texttt{@Heiner-ZZZ}) & Responsable de Calidad — Postman/QA y B3 \\
+        Luis Alberto Paca Pilataza (\texttt{@Luis-paca}) & Documentación y Automatización Analítica \\
+        \bottomrule
+    \end{tabularx}}\\[0.75cm]
+
+    \textbf{Repositorio público del proyecto:}\\[0.1cm]
+    {\scriptsize\url{https://github.com/JeremyJaramillo72/TA-PFC-E1-PFC-Entrega-1-Propuesta-y-An-lisis-del-Sistema-Distribuido}}\\[0.8cm]
+
+    \vfill
+    {\large Quevedo, Los Ríos, Ecuador --- 9 de diciembre de 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% 2. OBJETIVOS E HIPÓTESIS
+% ==============================================================================
+\section{Objetivos e hipótesis}
+
+\noindent\textit{Nota de estado: los objetivos, hipótesis (\textbf{H1}--\textbf{H3}) y diseño experimental de esta sección fueron revisados y aprobados el 9 de diciembre de 2026 antes de ejecutar las corridas experimentales formales de B1, B2 y B3, en estricta compatibilidad con los encabezados CSV acordados por el equipo.}
+
+\subsection{Objetivo general}
+Evaluar experimentalmente, mediante mediciones reproducibles y verificables sobre el microservicio principal \texttt{servicio-ofertas} del proyecto \textbf{Bolsa de Empleos para Graduados UTEQ}, el impacto técnico de la construcción de contenedores en varias etapas (B1), los mecanismos de contención y recuperación ante fallos de infraestructura y proceso (B2), y el escalado horizontal de réplicas detrás de Kong API Gateway bajo carga concurrente (B3) \cite{rosa2025docker,ramasamy2023hacm,blinowski2022}.
+
+\subsection{Objetivos específicos}
+\begin{itemize}
+    \item \textbf{OE-PE1 (Eficiencia de empaquetado, caché y arranque — B1):} Cuantificar el tamaño final de imagen (\texttt{tamano\_mb}), el tiempo de construcción sin caché (\texttt{tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s}), el tiempo de reconstrucción con caché (\texttt{tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s}) y el tiempo de arranque hasta estado saludable (\texttt{tiempo\_\allowbreak arranque\_\allowbreak healthy\_s}) al comparar \texttt{src/\allowbreak servicio\_\allowbreak ofertas/\allowbreak Dockerfile} frente a \texttt{Dockerfile.\allowbreak single} bajo \texttt{UID 10001} \cite{rosa2025docker}.
+    \item \textbf{OE-PE2 (Resiliencia ante fallo de base de datos y proceso — B2):} Evaluar la respuesta de la API (\texttt{http\_\allowbreak status\_\allowbreak api}, \texttt{codigo\_\allowbreak error\_\allowbreak body}), el estado del \texttt{HEALTHCHECK} (\texttt{estado\_\allowbreak healthcheck}) y el tiempo de recuperación (\texttt{tiempo\_\allowbreak recuperacion\_ms}) ante la detención de \texttt{bd-ofertas} y la terminación abrupta del proceso principal de \texttt{servicio-ofertas}, complementando con trazas HTTP para verificar el umbral de respuesta \texttt{503} y el esquema \texttt{ErrorResponse} \cite{yu2025fault,zheng2026tolerance}.
+    \item \textbf{OE-PE3 (Rendimiento y escalado horizontal — B3):} Comparar la latencia media (\texttt{latencia\_\allowbreak media\_ms}), el percentil~95 (\texttt{latencia\_\allowbreak p95\_ms}), las solicitudes por segundo (\texttt{rps}) y el porcentaje de errores (\texttt{errores\_pct}) al escalar \texttt{servicio-ofertas} de 1 a 3 réplicas detrás de Kong API Gateway bajo 600 solicitudes con 20 clientes simultáneos \cite{blinowski2022,xie2024pbscaler}.
+    \item \textbf{OE-PE4 (Reproducibilidad y trazabilidad):} Automatizar la auditoría del entorno, el cálculo de sumas criptográficas \texttt{SHA-256} y la generación determinista de tablas y gráficos a partir de los CSV acordados en \path{data/}, sin modificar sus encabezados ni fabricar resultados \cite{zhang2026failure,monteiro2023observability}.
+\end{itemize}
+
+\subsection{Hipótesis experimentales (H1, H2 y H3)}
+
+Se mantienen íntegros los umbrales cuantificados definidos inicialmente para la práctica, sin ajustarlos en función de observaciones posteriores:
+
+\begin{itemize}
+    \item \textbf{H1 (Construcción multi-etapa y caché de capas — Experimento B1):} La imagen multi-etapa de \texttt{servicio-ofertas} reducirá su tamaño final en al menos un 45\,\% respecto a la variante de una sola etapa, y la reconstrucción con caché tras un cambio mínimo en el código tardará al menos un 70\,\% menos que la construcción sin caché (\texttt{{-}{-}no-cache}) \cite{rosa2025docker}.
+    \item \textbf{H2 (Degradación controlada y autorecuperación — Experimento B2):} Ante la detención de \texttt{bd-ofertas}, \texttt{servicio-ofertas} responderá \texttt{HTTP 503} con esquema \texttt{ErrorResponse} en un máximo de \texttt{2,5 s}; ante la muerte abrupta del proceso principal, la política \texttt{restart: unless-stopped} restaurará el estado \texttt{healthy} en menos de \texttt{15 s} \cite{yu2025fault,zheng2026tolerance}.
+    \item \textbf{H3 (Escalado horizontal tras API Gateway — Experimento B3):} Bajo 600 solicitudes con 20 clientes simultáneos, escalar \texttt{servicio-ofertas} de 1 a 3 réplicas detrás de Kong reducirá el percentil~95 de latencia ($p95$) en al menos un 25\,\%, incrementará las solicitudes por segundo (RPS) y mantendrá un 0\,\% de errores \texttt{HTTP 5xx} \cite{blinowski2022,xie2024pbscaler,ramasamy2023hacm}.
+\end{itemize}
+
+\subsection{Cronología documental y amenaza a la validez en B1}
+\begin{enumerate}
+    \item \textbf{Distinción cronológica respecto a la Sesión~19:} el 8 de diciembre de 2026 (Sesión~19 en \path{BITACORA.md}, commits \ghcommit{8d14970} y \ghcommit{d705370}), durante la refactorización de \path{src/servicio_ofertas/Dockerfile} y la creación de \path{Dockerfile.single}, el Arquitecto ejecutó una comprobación preliminar de compilación y arranque local bajo \texttt{UID 10001} registrando tamaños puntuales (\texttt{1,59 GB} en una etapa frente a \texttt{305 MB} en varias etapas, contexto \texttt{44,86 kB}). Por rigor, \textbf{no se afirma} que el componente de tamaño de \textbf{H1} haya precedido a toda comprobación preliminar; no obstante, esa verificación puntual \textbf{no equivale a las corridas experimentales formales de B1} (repeticiones con medición de \texttt{tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak arranque\_\allowbreak healthy\_s} y registro en \path{data/b1_multistage.csv}, aún inexistente). En \textbf{B2} y \textbf{B3} no existe ninguna medición previa.
+    \item \textbf{Amenaza a la validez interna en B1 (imágenes base distintas):} \texttt{src/\allowbreak servicio\_\allowbreak ofertas/\allowbreak Dockerfile} utiliza la imagen base \texttt{python:3.12.8-\allowbreak slim-\allowbreak bookworm}, mientras que \texttt{Dockerfile.\allowbreak single} parte de \texttt{python:3.12.8-\allowbreak bookworm}. Como evidencia la literatura empírica sobre optimización de \texttt{Dockerfile} \cite{rosa2025docker}, el cambio de imagen base constituye uno de los factores con mayor impacto en la reducción de tamaño y presenta compromisos con el tiempo de construcción; en consecuencia, cualquier variación observada en \texttt{tamano\_mb} reflejará el efecto combinado de la base \texttt{slim} y de la construcción \textit{multi-stage}, por lo que el análisis de B1 \textbf{no atribuirá la totalidad de la reducción de tamaño únicamente al \textit{multi-stage build}}.
+\end{enumerate}
+
+\subsection{Puntos pendientes de coordinación y evaluabilidad de H2 y H3}
+La inspección estática del repositorio en \ghcommit{f8b59e9} frente a los encabezados CSV acordados identificó cinco puntos técnicos pendientes de coordinación y verificación experimental con el equipo (sin alterar unilateralmente los esquemas de los CSV):
+\begin{itemize}
+    \item \textbf{Captura de \texttt{PoolTimeout} hacia \texttt{503} (H2):} en \path{src/servicio_ofertas/errores.py} actualmente solo se captura \texttt{psycopg.OperationalError} como \texttt{503}; el agotamiento del \textit{pool} (\texttt{timeout=2~s} en \path{base_datos.py}) puede lanzar \texttt{psycopg\_pool.PoolTimeout} y retornar \texttt{500} mientras no se integre el ajuste asignado en Sesión~19.
+    \item \textbf{Política de reinicio y ventana de \texttt{HEALTHCHECK} (H2):} \path{src/servicio_ofertas/Dockerfile} define \texttt{HEALTHCHECK} con \texttt{{-}{-}interval=10s}, lo que acota el margen frente al umbral de \texttt{15 s} para alcanzar \texttt{healthy}; además, \texttt{restart: unless-stopped} exige inyección mediante muerte abrupta (\texttt{docker kill} o \texttt{SIGKILL}), no \texttt{docker stop}.
+    \item \textbf{Evidencia complementaria para el umbral \texttt{503} de H2:} el esquema acordado de \path{data/b2_fallos.csv} registra \texttt{http\_\allowbreak status\_\allowbreak api}, \texttt{codigo\_\allowbreak error\_\allowbreak body}, \texttt{estado\_\allowbreak healthcheck} y \texttt{tiempo\_\allowbreak recuperacion\_ms}, pero no incluye una columna exclusiva para la latencia de respuesta \texttt{HTTP 503} ni una validación booleana de los siete campos de \texttt{ErrorResponse}. Como \textit{propuesta de coordinación} (sin alterar el CSV), se recomienda conservar los registros HTTP fechados del script de B2 (latencia en milisegundos, cuerpo JSON completo y cabecera \texttt{Retry-After}) y el estado de los servicios vecinos.
+    \item \textbf{Límite de tasa y balanceo en Kong (H3):} \path{gateway/kong.yml} aplica \texttt{rate-limiting} por cabecera \texttt{Authorization} con valor por defecto \texttt{RATE\_\allowbreak LIMIT\_\allowbreak AUTH\_\allowbreak PER\_\allowbreak MIN=100} en \path{docker-compose.yml}, lo cual devolvería \texttt{HTTP 429} ante 600 solicitudes en menos de un minuto con un mismo token; asimismo, conviene verificar que \path{http://servicio-ofertas:8003} distribuya efectivamente tráfico entre las 3 réplicas.
+    \item \textbf{Definición de \texttt{errores\_pct} y evidencia complementaria para \texttt{5xx} en H3:} el esquema acordado de \path{data/b3_escalado.csv} reporta el agregado \texttt{errores\_pct}, que \textbf{no debe interpretarse como porcentaje exclusivo de errores \texttt{HTTP 5xx}} sin verificar su definición exacta en el script de carga. Si \texttt{errores\_pct} resulta mayor a 0\,\%, comprobar el criterio \texttt{0\,\% de errores HTTP 5xx} exigirá evidencia complementaria (desglose por clase de código \texttt{2xx}/\texttt{429}/\texttt{4xx}/\texttt{5xx} y registros de reparto por réplica, planteado como \textit{propuesta de coordinación}). Si una hipótesis o subcriterio no resulta comprobable con los datos y evidencias disponibles, se declarará explícitamente dicha limitación.
+\end{itemize}
+
+% ==============================================================================
+% 3. ARQUITECTURA DESPLEGADA
+% ==============================================================================
+\section{Arquitectura desplegada}
+
+La arquitectura evaluada en \texttt{GA-SUM-03 / PE-U2} se sustenta en los artefactos aprobados de \texttt{FORM-TL-02} (\texttt{ADR-001} a \texttt{ADR-006} y diagramas C4 Niveles~1 a~3 en \path{docs/diagramas/}) y en el contrato REST de \texttt{FORM-TL-03} (\path{api/openapi.yaml} y entregas individuales en \path{GA-TL-03/}) \cite{ramasamy2023hacm,haindl2024security}. El sistema aplica el patrón \textit{database per service} con siete redes privadas (\texttt{internal: true}), fachada pública única mediante Kong Gateway 3.7 en modo declarativo (\textit{DB-less}) y mensajería asíncrona sobre RabbitMQ 3.13.
+
+A partir del commit \ghcommit{f8b59e9} en \path{docker-compose.yml}, el despliegue por defecto activa cuatro microservicios operativos (\texttt{servicio-identidad}, \texttt{servicio-perfiles}, \texttt{servicio-ofertas} y \texttt{servicio-postulaciones}), sus siete instancias \texttt{PostgreSQL 16}, el almacén de contadores \texttt{redis-gateway}, el bróker \texttt{rabbitmq}, la pasarela \texttt{kong-gateway} y el panel de monitoreo \textbf{Portainer CE} (\texttt{portainer/portainer-ce:2.21.5-alpine}). Los tres microservicios restantes (\texttt{servicio-ingesta}, \texttt{servicio-notificaciones} y \texttt{servicio-reportes}) permanecen bajo el perfil opcional \texttt{completo} en estado \texttt{PLACEHOLDER\_E3}. La Tabla~\ref{tab:arquitectura-pe-u2} resume los componentes verificados en \path{docker-compose.yml}.
+
+\begin{table}[htbp]
+\centering
+\caption{Componentes desplegados en \texttt{docker-compose.yml} (commit \texttt{f8b59e9}) para los experimentos de \texttt{PE-U2}.}
+\label{tab:arquitectura-pe-u2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.85cm} >{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}p{2.45cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Componente} & \textbf{Imagen / Base} & \textbf{Puertos / Redes} & \textbf{Rol en PE-U2 y control de salud} \\
+\midrule
+\texttt{kong-gateway} & Kong OSS 3.7 (\textit{DB-less}) & \texttt{8000:8000}; \texttt{net\_edge}, \texttt{net\_\allowbreak servicios} & Punto de entrada único, validación JWT \texttt{RS256}, \texttt{X-Correlation-ID}, \texttt{bolsa-error-formatter} y límite de tasa (\texttt{kong health}, \texttt{10 s}). \\
+\addlinespace[3pt]
+\texttt{redis-gateway} & \texttt{redis:7-alpine} & Interna \texttt{6379}; \texttt{net\_edge} & Almacén de contadores de \textit{rate limiting} para Kong con política \texttt{fault\_tolerant: true} (\texttt{redis-cli ping}, \texttt{10 s}). \\
+\addlinespace[3pt]
+\texttt{servicio-\allowbreak ofertas} (SUT) & \texttt{python:3.12.8-\allowbreak slim-bookworm} & Interna \texttt{8003}/\texttt{50052}; \texttt{net\_\allowbreak servicios}, \texttt{net\_db\_\allowbreak ofertas} & Microservicio objeto de B1, B2 y B3; sin \texttt{container\_name} para escalar con \texttt{{-}{-}scale servicio-ofertas=3} (\texttt{/health}, \texttt{10 s}). \\
+\addlinespace[3pt]
+\texttt{bd-ofertas} (+ 6 BDs) & \texttt{postgres:\allowbreak 16-alpine} & Interna \texttt{5432}; \texttt{net\_db\_*} (\texttt{internal: true}) & Persistencia aislada por servicio (\texttt{max\_connections=80}, \texttt{shared\_buffers=32MB}, \texttt{pg\_isready}, \texttt{10 s}). \\
+\addlinespace[3pt]
+\texttt{servicio-\allowbreak identidad}, \texttt{perfiles}, \texttt{postulaciones} & \texttt{python:3.12-\allowbreak slim} (multi-etapa) & Internos \texttt{8001}, \texttt{8002/50051}, \texttt{8004}; redes aisladas & Emisión de JWT \texttt{RS256}/JWKS y verificación de no propagación de fallos durante B2 \cite{haindl2024security,zheng2026tolerance}. \\
+\addlinespace[3pt]
+\texttt{rabbitmq} & \texttt{rabbitmq:3.13-\allowbreak management-\allowbreak alpine} & \texttt{5672}, \texttt{15672}; \texttt{net\_\allowbreak servicios} & Bróker AMQP (\texttt{bolsa.eventos}) para publicación desde la tabla \textit{Outbox} (\texttt{rabbitmq-diagnostics ping}, \texttt{15 s}). \\
+\addlinespace[3pt]
+\texttt{portainer} & \texttt{portainer-ce:\allowbreak 2.21.5-alpine} & \texttt{9000:9000}; \texttt{net\_edge}, socket \texttt{:ro} & Observabilidad visual de contenedores, estados \texttt{healthy}, réplicas y consumo de recursos (\texttt{/api/system/status}, \texttt{10 s}) \cite{zhang2026failure,monteiro2023observability}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textit{[Pendiente: incorporar el diagrama específico de arquitectura desplegada para PE-U2 con flujo Kong $\to$ réplicas de \texttt{servicio-ofertas} $\to$ \texttt{bd-ofertas} y captura fechada de Portainer en ejecución.]}
+
+% ==============================================================================
+% 4. IMPLEMENTACIÓN
+% ==============================================================================
+\section{Implementación}
+
+En el estado actual del repositorio (\ghcommit{f8b59e9}), los artefactos de implementación relevantes para la práctica experimental se organizan en tres capas:
+\begin{itemize}
+    \item \textbf{Microservicio principal (\path{src/servicio_ofertas/}):} implementado con FastAPI, Uvicorn, \texttt{psycopg\_pool} (\texttt{min\_size=1}, \texttt{max\_size=10}, \texttt{connect\_\allowbreak timeout=2~s}, \texttt{statement\_\allowbreak timeout=2000~ms}, \texttt{timeout=2~s}), servidor gRPC (\texttt{50052}), patrón \textit{Outbox} con bloqueo cooperativo \texttt{FOR UPDATE SKIP LOCKED} para tolerar múltiples réplicas y propagación de \texttt{X-Correlation-ID} en \path{app.py} y \path{errores.py}.
+    \item \textbf{Variantes de contenerización para B1 (\ghcommit{8d14970}):} el archivo \texttt{src/\allowbreak servicio\_\allowbreak ofertas/\allowbreak Dockerfile} separa la compilación de \path{proto/bolsa_uteq.proto} y la instalación de \path{requirements.txt} en la etapa \texttt{compilador}, copiando únicamente \path{/opt/venv}, los \textit{stubs} generados y el código fuente a una imagen final \texttt{python:3.12.8-\allowbreak slim-\allowbreak bookworm} ejecutada bajo \texttt{appuser} (\texttt{UID 10001}). Como línea base de comparación se dispone de \texttt{src/\allowbreak servicio\_\allowbreak ofertas/\allowbreak Dockerfile.\allowbreak single} sobre \texttt{python:3.12.8-\allowbreak bookworm} en una sola etapa.
+    \item \textbf{Borde API y seguridad (\path{gateway/}):} Kong valida firmas JWT \texttt{RS256} mediante la clave pública montada en solo lectura (\path{vol_jwt_keys}), inyecta \texttt{X-Correlation-ID} y normaliza errores perimetrales (\texttt{401}, \texttt{403}, \texttt{429}, \texttt{502}, \texttt{503}, \texttt{504}) mediante el complemento Lua \texttt{bolsa-\allowbreak error-\allowbreak formatter} \cite{haindl2024security}.
+\end{itemize}
+
+\noindent\textit{[Pendiente de implementación y verificación en los siguientes commits del equipo: ajuste de \textup{\texttt{PoolTimeout}} $\to$ \textup{\texttt{503}} y sincronización de \textup{\texttt{docs/\allowbreak api/\allowbreak openapi.yaml}} (Kenny), colección de Postman automatizada en \textup{\texttt{docs/api/}} (Heiner), y scripts \textup{\texttt{analysis/\allowbreak generar\_resultados.py}} y \textup{\texttt{experimentos/\allowbreak auditar\_entorno\_hashes.py}} (Luis Paca, segundo commit).]}
+
+% ==============================================================================
+% 5. PROTOCOLO EXPERIMENTAL
+% ==============================================================================
+\section{Protocolo experimental}
+
+El diseño experimental sigue principios de repetibilidad, trazabilidad forense y separación estricta entre captura de datos crudos y procesamiento estadístico \cite{zhang2026failure,monteiro2023observability,yu2025fault}. Antes de iniciar cada bloque experimental se registrará el inventario del entorno (sistema operativo, CPU, RAM, commit Git exacto y versiones de Docker/Python) y se calcularán huellas criptográficas \texttt{SHA-256} sobre los archivos de configuración y los conjuntos de datos resultantes.
+
+\subsection{Esquemas CSV oficiales acordados}
+Para mantener compatibilidad entre los scripts de captura del equipo y el procesamiento automático en \path{analysis/generar_resultados.py}, se respetan sin modificaciones unilaterales los encabezados oficiales acordados:
+\begin{itemize}
+    \item \textbf{B1 (\path{data/b1_multistage.csv}):} {\small\texttt{repeticion,\allowbreak variante,\allowbreak tamano\_mb,\allowbreak tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s,\allowbreak tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s,\allowbreak tiempo\_\allowbreak arranque\_\allowbreak healthy\_s,\allowbreak timestamp\_utc}}.
+    \item \textbf{B2 (\path{data/b2_fallos.csv}):} {\small\texttt{repeticion,\allowbreak escenario,\allowbreak http\_\allowbreak status\_\allowbreak api,\allowbreak codigo\_\allowbreak error\_\allowbreak body,\allowbreak estado\_\allowbreak healthcheck,\allowbreak tiempo\_\allowbreak recuperacion\_ms,\allowbreak timestamp\_utc}}.
+    \item \textbf{B3 (\path{data/b3_escalado.csv}):} {\small\texttt{repeticion,\allowbreak replicas,\allowbreak solicitudes\_\allowbreak totales,\allowbreak concurrencia,\allowbreak latencia\_\allowbreak media\_ms,\allowbreak latencia\_\allowbreak p95\_ms,\allowbreak rps,\allowbreak errores\_pct,\allowbreak timestamp\_utc}}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Diseño del protocolo experimental para los bloques B1, B2 y B3 alineado a los CSV acordados.}
+\label{tab:protocolo-experimental}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{2.75cm} >{\raggedright\arraybackslash}p{3.25cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.75cm}}
+\toprule
+\textbf{Bloque} & \textbf{Variables independientes} & \textbf{Métricas oficiales del CSV} & \textbf{Procedimiento previsto y evidencia complementaria} & \textbf{Archivo / Umbral} \\
+\midrule
+\textbf{B1}\newline (H1) & \texttt{variante} (\texttt{single} vs \texttt{multi}) y construcción sin/con caché (\texttt{{-}{-}no-cache} vs edición mínima). & \texttt{tamano\_mb}, \texttt{tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak arranque\_\allowbreak healthy\_s}. & Repetir corridas bajo el mismo contexto y \path{.dockerignore}; documentar efecto combinado de imagen base \texttt{slim} vs \texttt{bookworm}. \textit{Propuesta de coordinación:} adjuntar \texttt{docker history}. & \path{data/b1_multistage.csv}\newline $\Delta$tamaño $\ge 45$\,\%, $\Delta$caché $\ge 70$\,\%. \\
+\addlinespace[4pt]
+\textbf{B2}\newline (H2) & \texttt{escenario}: detención de \texttt{bd-ofertas} y muerte abrupta (\texttt{docker kill}) de \texttt{servicio-ofertas}. & \texttt{http\_status\_api}, \texttt{codigo\_\allowbreak error\_body}, \texttt{estado\_\allowbreak healthcheck}, \texttt{tiempo\_\allowbreak recuperacion\_ms}. & Ejecutar peticiones autenticadas antes, durante y tras el fallo; restaurar \texttt{bd-ofertas} \cite{yu2025fault,zheng2026tolerance}. \textit{Evidencia complementaria propuesta:} traza HTTP con latencia \texttt{503} (ms), cuerpo completo \texttt{ErrorResponse}, $t_{\text{up}}$ y salud de servicios vecinos. & \path{data/b2_fallos.csv}\newline \texttt{503} $\le 2{,}5\text{ s}$, \texttt{healthy} $< 15\text{ s}$. \\
+\addlinespace[4pt]
+\textbf{B3}\newline (H3) & \texttt{replicas} (\texttt{1} vs \texttt{3}) con \texttt{solicitudes\_\allowbreak totales=600} y \texttt{concurrencia=20}. & \texttt{latencia\_media\_ms}, \texttt{latencia\_p95\_ms}, \texttt{rps}, \texttt{errores\_pct}. & Emitir carga detrás de Kong con política de tasa controlada y verificar balanceo \cite{blinowski2022,xie2024pbscaler}. \textit{Evidencia complementaria propuesta:} desglose \texttt{2xx}/\texttt{429}/\texttt{4xx}/\texttt{5xx} (sin equiparar \texttt{errores\_pct} a \texttt{5xx} sin comprobarlo) y reparto por réplica. & \path{data/b3_escalado.csv}\newline $\Delta p95 \ge 25$\,\%, $\uparrow$RPS, \texttt{5xx} $= 0$\,\%. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Todos los estadísticos descriptivos sobre las columnas oficiales (media, mediana, desviación estándar y variaciones porcentuales) y las figuras comparativas (\texttt{300 dpi}) serán generados de forma determinista por \path{analysis/generar_resultados.py} únicamente a partir de los CSV reales depositados en \path{data/}. Cualquier métrica complementaria listada en la Tabla~\ref{tab:protocolo-experimental} se considera propuesta de coordinación y no una modificación aprobada de los encabezados CSV.
+
+% ==============================================================================
+% 6. RESULTADOS B1, B2 Y B3
+% ==============================================================================
+\section{Resultados B1, B2 y B3}
+
+\noindent\textbf{[SECCIÓN PENDIENTE DE EJECUCIÓN EXPERIMENTAL]}
+
+Al 9 de diciembre de 2026 todavía no se han ejecutado las corridas formales de B1, B2 ni B3, ni existen archivos en \path{data/}. Para preservar la integridad científica del estudio, en esta versión preliminar no se incorpora ningún valor numérico ni figura sintética. Una vez completadas las mediciones y verificados sus resúmenes \texttt{SHA-256}, se poblarán las tres subsecciones siguientes mediante \path{analysis/generar_resultados.py}:
+\begin{itemize}
+    \item \textbf{5.1 Resultados del experimento B1:} tabla comparativa y gráficos de \texttt{tamano\_\allowbreak mb}, \texttt{tiempo\_\allowbreak build\_\allowbreak sin\_\allowbreak cache\_s}, \texttt{tiempo\_\allowbreak build\_\allowbreak con\_\allowbreak cache\_s} y \texttt{tiempo\_\allowbreak arranque\_\allowbreak healthy\_s} a partir de \path{data/b1_multistage.csv}.
+    \item \textbf{5.2 Resultados del experimento B2:} tabla de escenarios con \texttt{http\_\allowbreak status\_\allowbreak api}, \texttt{codigo\_\allowbreak error\_\allowbreak body}, \texttt{estado\_\allowbreak healthcheck} y \texttt{tiempo\_\allowbreak recuperacion\_ms} desde \path{data/b2_fallos.csv}, acompañada de la evidencia complementaria disponible para el tiempo de respuesta \texttt{503} y el esquema completo \texttt{ErrorResponse}.
+    \item \textbf{5.3 Resultados del experimento B3:} comparación entre 1 y 3 réplicas de \texttt{latencia\_\allowbreak media\_ms}, \texttt{latencia\_\allowbreak p95\_ms}, \texttt{rps} y \texttt{errores\_\allowbreak pct} desde \path{data/b3_escalado.csv}, junto con la evidencia complementaria disponible sobre la definición de \texttt{errores\_\allowbreak pct} y el desglose de errores \texttt{HTTP 5xx}.
+\end{itemize}
+
+% ==============================================================================
+% 7. DISCUSIÓN
+% ==============================================================================
+\section{Discusión}
+
+\noindent\textbf{[SECCIÓN PENDIENTE DE RESULTADOS REALES]}
+
+Una vez disponibles las mediciones de B1, B2 y B3, esta sección contrastará cuantitativamente la evidencia empírica frente a las hipótesis \textbf{H1}, \textbf{H2} y \textbf{H3}, analizando: (i) la amenaza a la validez interna en B1 derivada de comparar imágenes base distintas (\texttt{slim-bookworm} frente a \texttt{bookworm}), separando el aporte de la imagen base frente al \textit{multi-stage build} \cite{rosa2025docker}; (ii) el comportamiento de degradación \texttt{503} (\texttt{PoolTimeout}), el efecto del intervalo de \texttt{10 s} del \texttt{HEALTHCHECK} sobre \texttt{tiempo\_\allowbreak recuperacion\_ms}, el diagnóstico de fallos y la contención de fallos en cascada \cite{zheng2026tolerance,yu2025fault,zhang2026failure}; (iii) los cuellos de botella encontrados al escalar a 3 réplicas (Kong DNS, \textit{rate limiting} o \texttt{bd-ofertas}) y el alcance exacto de \texttt{errores\_pct} frente a \texttt{HTTP 5xx} \cite{blinowski2022,xie2024pbscaler,ramasamy2023hacm}; y (iv) las limitaciones de comprobabilidad que se declaren si faltara evidencia complementaria.
+
+% ==============================================================================
+% 8. RELACIÓN CON LOS CONCEPTOS DE LA UNIDAD 2
+% ==============================================================================
+\section{Relación con los conceptos de la Unidad 2}
+
+La Tabla~\ref{tab:relacion-u2} vincula los ejes teóricos de la Unidad~2 con las decisiones implementadas en el repositorio y los experimentos diseñados. \textit{[Pendiente de ampliar con los valores empíricos obtenidos tras B1--B3.]}
+
+\begin{table}[htbp]
+\centering
+\caption{Mapeo entre conceptos de la Unidad~2, artefactos del proyecto y verificación experimental prevista.}
+\label{tab:relacion-u2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Concepto Unidad 2} & \textbf{Implementación en el proyecto} & \textbf{Vínculo experimental y respaldo bibliográfico} \\
+\midrule
+Contenerización OCI y \textit{multi-stage} & \texttt{src/\allowbreak servicio\_\allowbreak ofertas/\allowbreak Dockerfile}, \path{.dockerignore}, \texttt{appuser} (\texttt{UID 10001}), \texttt{no-new-privileges} & Evaluado en \textbf{B1} (\texttt{tamano\_mb}, tiempos de build y arranque saludable) \cite{rosa2025docker,ramasamy2023hacm}. \\
+\addlinespace[3pt]
+API Gateway y seguridad perimetral & Kong 3.7 (\textit{DB-less}), JWT \texttt{RS256}, \textit{rate limiting} en Redis, \texttt{bolsa-error-formatter} & Validado en pruebas de contrato REST y \textbf{B3} \cite{haindl2024security}. \\
+\addlinespace[3pt]
+Tolerancia a fallos y contención & \textit{Timeouts} de \textit{pool}/BD, \texttt{503 ErrorResponse}, redes \texttt{internal: true}, \texttt{restart: unless-stopped} & Evaluado en \textbf{B2} (degradación controlada, diagnóstico y recuperación) \cite{yu2025fault,zheng2026tolerance,zhang2026failure}. \\
+\addlinespace[3pt]
+Escalado horizontal y balanceo & Retiro de \texttt{container\_name}, \texttt{{-}{-}scale servicio-ofertas=3}, \texttt{SKIP LOCKED}, \texttt{max\_connections=80} & Evaluado en \textbf{B3} (\texttt{latencia\_media\_ms}, \texttt{latencia\_p95\_ms}, \texttt{rps} y \texttt{errores\_pct}) \cite{blinowski2022,xie2024pbscaler,ramasamy2023hacm}. \\
+\addlinespace[3pt]
+Observabilidad y trazabilidad & Cabecera \texttt{X-Correlation-ID}, \texttt{/health}, \texttt{HEALTHCHECK} y Portainer CE (\texttt{:9000}) & Transversal a \textbf{B2}, \textbf{B3} y auditoría \texttt{SHA-256} \cite{zhang2026failure,monteiro2023observability}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% 9. CONCLUSIONES CUANTIFICADAS
+% ==============================================================================
+\section{Conclusiones cuantificadas}
+
+\noindent\textbf{[SECCIÓN PENDIENTE DE EJECUCIÓN EXPERIMENTAL]}
+
+Las conclusiones cuantificadas —indicando explícitamente la confirmación, refutación o limitación de comprobabilidad de \textbf{H1}, \textbf{H2} y \textbf{H3} con sus porcentajes y magnitudes observadas— se redactarán únicamente después de procesar los archivos verificados \path{data/b1_multistage.csv}, \path{data/b2_fallos.csv} y \path{data/b3_escalado.csv} junto con la evidencia complementaria recolectada.
+
+% ==============================================================================
+% 10. TABLA DE APORTES INDIVIDUALES
+% ==============================================================================
+\section{Tabla de aportes individuales}
+
+La Tabla~\ref{tab:aportes-pe-u2} registra el estado parcial y verificable de las contribuciones de \texttt{GA-SUM-03 / PE-U2} al 9 de diciembre de 2026; se completará con todos los \textit{commits} definitivos al cierre de la práctica.
+
+\begin{table}[htbp]
+\centering
+\caption{Aportes individuales verificables en \texttt{GA-SUM-03 / PE-U2} (estado parcial al 09/12/2026).}
+\label{tab:aportes-pe-u2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.55cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.35cm}}
+\toprule
+\textbf{Integrante (GitHub)} & \textbf{Rol en PE-U2} & \textbf{Entregables registrados / asignados (\texttt{D33})} & \textbf{Commits PE-U2} \\
+\midrule
+Luis Jeremy Jaramillo Acosta\newline (\texttt{@JeremyJaramillo72}) & Infraestructura y B1 & Optimización multi-etapa y \path{Dockerfile.single}, Sesión~19 en \texttt{BITACORA.md}, Portainer y escalado de \texttt{servicio-ofertas} en \path{docker-compose.yml}; ejecución B1 pendiente. & \ghcommit{8d14970}, \ghcommit{d705370}, \ghcommit{f8b59e9} \\
+\addlinespace[3pt]
+Kenny Isaías España Vera\newline (\texttt{@kespanav}) & Desarrollo y B2 & Ajuste \texttt{PoolTimeout} $\to$ \texttt{503}, sincronización de \path{docs/api/openapi.yaml}, revisión de \path{.env.example} y ejecución de B2. & \textit{Pendiente de registro} \\
+\addlinespace[3pt]
+Heiner Ariel Zambrano Ronquillo\newline (\texttt{@Heiner-ZZZ}) & Calidad y B3 & Colección Postman automatizada en \path{docs/api/} (incl. rechazo \texttt{401}) y ejecución de pruebas de carga/escalado B3. & \textit{Pendiente de registro} \\
+\addlinespace[3pt]
+Luis Alberto Paca Pilataza\newline (\texttt{@Luis-paca}) & Documentación y Análisis & Estructura IEEE de \path{docs/informe_pe_u2.tex}, bibliografía verificada \path{docs/referencias_pe_u2.bib} y Sesión~20 en \texttt{BITACORA.md}; pendientes scripts \path{analysis/} y \path{experimentos/} e integración final. & \textit{Commit 1 del 09/12/2026 (en preparación)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% 11. DECLARACIÓN DE USO DE INTELIGENCIA ARTIFICIAL
+% ==============================================================================
+\section{Declaración de uso de inteligencia artificial}
+
+En la elaboración de esta primera etapa del informe (\texttt{GA-SUM-03 / PE-U2}, 9 de diciembre de 2026), el autor utilizó asistencia de inteligencia artificial generativa como apoyo para estructuración, redacción técnica, revisión editorial y asistencia técnica bajo supervisión directa. En concreto, se empleó para: (i) auditar en solo lectura el repositorio sincronizado y la disponibilidad de herramientas; (ii) estructurar y redactar la plantilla \LaTeX\ en estilo IEEE con \texttt{biblatex}/\texttt{biber} y verificar su compilación sin errores ni desbordes (\texttt{Overfull \textbackslash hbox}); (iii) asistir en la verificación campo por campo de los enlaces \path{https://doi.org/}, metadatos de Crossref y registros editoriales de \path{docs/referencias_pe_u2.bib}; y (iv) revisar la coherencia de los objetivos, hipótesis (\textbf{H1}--\textbf{H3}) y amenazas a la validez frente al código fuente (\path{docker-compose.yml}, \path{gateway/kong.yml}, \path{src/servicio_ofertas/}) y a los encabezados CSV acordados.
+
+\textbf{Control y responsabilidad del autor:} Luis Alberto Paca Pilataza revisó y aprobó los objetivos, los umbrales originales de las hipótesis, el protocolo experimental y el registro individual de \path{BITACORA.md}, y realiza personalmente todos los \textit{commits} y \textit{push} en GitHub. Ninguna medición, tabla de resultados, captura, horario ni referencia fue fabricada mediante inteligencia artificial; esta declaración se actualizará al cierre de la práctica para reflejar el uso real acumulado durante todo \texttt{PE-U2}.
+
+% ==============================================================================
+% 12. REFERENCIAS BIBLIOGRÁFICAS
+% ==============================================================================
+\printbibliography[heading=bibnumbered,title={Referencias bibliográficas}]
+
+\end{document}

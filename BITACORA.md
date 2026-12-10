@@ -552,3 +552,29 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 - [ ] Ajustar la captura de `PoolTimeout` hacia respuesta `503` en `servicio-ofertas`, sincronizar `docs/api/openapi.yaml` y revisar `.env.example` (Kenny).
 - [ ] Publicar en `docs/api/` la colección de Postman actualizada con pruebas automáticas y verificación de rechazo `401` sin token (Heiner).
 - [ ] Formular objetivos e hipótesis previas en `docs/informe_pe_u2.tex` y programar `analysis/generar_resultados.py` junto con `experimentos/auditar_entorno_hashes.py` (Luis Paca).
+
+---
+
+## Sesión 20 — 09/12/2026 (Estructura IEEE, hipótesis aprobadas y bibliografía 2022–2026 de `GA-SUM-03 / PE-U2`)
+
+- **Hora:** 18:17 – 21:17 (3 horas)
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`)
+- **Presentes:** Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. Auditoría técnica de solo lectura del repositorio sincronizado con `origin/main` en `f8b59e9`, comprobando la estructura de `docker-compose.yml`, `gateway/kong.yml`, `src/servicio_ofertas/`, las entregas previas (`FORM-TL-02` y `FORM-TL-03` / `GA-TL-03/`), la disponibilidad local de herramientas (`Git`, `Python 3.12.10`, `Matplotlib 3.11.2`, `Docker`, `pdflatex`, `biber`) y la inexistencia de datos experimentales formales en `data/`.
+2. Creación y revisión bibliográfica estricta de `docs/referencias_pe_u2.bib` en el período `2022–2026` (sin modificar `docs/referencias.bib` de E1/E2): se conservaron 6 artículos verificados (`blinowski2022`, `ramasamy2023hacm`, `monteiro2023observability`, `haindl2024security`, `yu2025fault`, `zheng2026tolerance`) y se sustituyeron las 3 referencias de `2021` (`waseem2021`, `aksakalli2021`, `laranjeiro2021rest`) por 3 artículos de revistas indexadas verificados individualmente mediante `https://doi.org/`, Crossref y editoriales oficiales: `rosa2025docker` (*Empirical Software Engineering*, 2025), `xie2024pbscaler` (*IEEE Trans. Services Computing*, 2024) y `zhang2026failure` (*ACM TOSEM*, 2026).
+3. Estructuración de `docs/informe_pe_u2.tex` con las 12 secciones de la rúbrica en estilo IEEE (`biblatex`/`biber`), conservando los umbrales originales de `H1`, `H2` y `H3`, registrando la cronología real respecto a la comprobación preliminar de la Sesión 19, documentando la amenaza a la validez interna en B1 por imágenes base distintas (`slim-bookworm` frente a `bookworm`) con respaldo en `rosa2025docker`, alineando objetivos y protocolo experimental a los encabezados oficiales de `data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`, y verificando la pertinencia semántica de cada cita.
+4. Compilación preliminar de `docs/informe_pe_u2.pdf` (`pdflatex` + `biber` × 4 pasadas) verificando `0` errores, `0` citas indefinidas, `0` desbordes horizontales (`Overfull \hbox`), ausencia de referencias anteriores a `2022` y compatibilidad intacta con `tests/test_referencias_bib.py` sobre la Entrega 2.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D35 | Mantener `docs/referencias_pe_u2.bib` independiente de `docs/referencias.bib` con 9 artículos indexados exclusivamente del período `2022–2026` (0 referencias anteriores a 2022), alinear `docs/informe_pe_u2.tex` a los encabezados CSV acordados sin alterarlos unilateralmente y registrar las evidencias complementarias requeridas para `H2` (`503` y esquema `ErrorResponse`) y `H3` (`errores_pct` frente a `HTTP 5xx`) como propuestas de coordinación con el equipo. | Luis Paca | `docs/informe_pe_u2.tex`, `docs/informe_pe_u2.pdf`, `docs/referencias_pe_u2.bib`, `BITACORA.md` |
+
+### Problemas resueltos
+- Se eliminó el riesgo de observaciones por antigüedad en las tres referencias de `2021` sustituyéndolas por artículos indexados `2024–2026` verificados contra Crossref y sus editoriales oficiales, y se evitó romper la validación `1:1` entre `docs/main.tex` y `docs/referencias.bib`.
+- Se identificaron y documentaron como puntos pendientes de coordinación cinco condiciones técnicas relevantes antes de ejecutar B2 y B3: captura de `PoolTimeout` hacia `503` en `src/servicio_ofertas/errores.py`, ventana `--interval=10s` del `HEALTHCHECK` y uso de `docker kill` con `restart: unless-stopped`, evidencia complementaria para el tiempo de respuesta `503`, ajuste de `RATE_LIMIT_AUTH_PER_MIN` en Kong y verificación del balanceo DNS y desglose de `errores_pct` frente a `HTTP 5xx`.
+
+### Pendientes para el siguiente avance (09/12/2026 — Commit 2)
+- [ ] Implementar `analysis/generar_resultados.py` compatible con los encabezados oficiales de `data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`, y `experimentos/auditar_entorno_hashes.py`, validándolos localmente sin fabricar datos experimentales.
