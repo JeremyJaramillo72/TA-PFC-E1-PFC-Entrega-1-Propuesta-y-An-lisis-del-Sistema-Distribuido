@@ -578,3 +578,28 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 
 ### Pendientes para el siguiente avance (09/12/2026 — Commit 2)
 - [ ] Implementar `analysis/generar_resultados.py` compatible con los encabezados oficiales de `data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`, y `experimentos/auditar_entorno_hashes.py`, validándolos localmente sin fabricar datos experimentales.
+
+---
+
+## Sesión 21 — 09/12/2026 (Scripts de análisis estadístico, gráficos y auditoría SHA-256 — `GA-SUM-03 / PE-U2`)
+
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`, segundo avance del `09/12/2026`)
+- **Presentes:** Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. Implementación de `analysis/generar_resultados.py` con biblioteca estándar (`pathlib`, `csv`, `statistics`, `math`, `argparse`) y `matplotlib` (`Agg`), alineado a los encabezados oficiales de `data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`. El script valida estrictamente antes de escribir salidas: presencia obligatoria de variantes `single-stage` y `multi-stage` (≥ 3 repeticiones cada una) en B1; presencia de los dos escenarios obligatorios (detención de `bd-ofertas` y muerte abrupta/reinicio del proceso principal, con ≥ 5 repeticiones cada uno) en B2; y comparación de 1 frente a 3 réplicas (≥ 3 repeticiones, ≥ 500 solicitudes, ≥ 20 clientes y avisos ante desviaciones respecto a 600 solicitudes o 20 clientes) en B3, usando `statistics.stdev` muestral y sin equiparar `errores_pct` a errores exclusivamente `HTTP 5xx`.
+2. Implementación de `experimentos/auditar_entorno_hashes.py` con tres modos (`--entorno`, `--generar-sha256` y `--verificar-sha256`): inventario real del equipo sin lectura de `.env` ni secretos, detección segura de Docker detenido, cálculo binario `SHA-256` exclusivamente para los tres CSV oficiales en formato estándar de dos espacios, bloqueo de sobrescritura silenciosa (`--forzar`) y verificación `OK`/`ERROR`/`FALTANTE` con códigos de salida automatizables.
+3. Ejecución de pruebas locales obligatorias (`py_compile`, `--help`, `--entorno`, ejecución desde CMD de Windows y comportamiento sin CSV reales) y pruebas unitarias controladas con datos sintéticos en un directorio temporal externo al repositorio eliminado al finalizar, confirmando cero artefactos sintéticos y ausencia de `data/SHA256SUMS` definitivo en el repositorio.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D36 | Exigir validación atómica y semántica en `analysis/generar_resultados.py` (variantes `single-stage`/`multi-stage` en B1, dos escenarios obligatorios con 5 repeticiones en B2 y 1 frente a 3 réplicas con advertencias de carga en B3) y restringir `experimentos/auditar_entorno_hashes.py` a los tres CSV oficiales sin generar `data/SHA256SUMS` definitivo hasta disponer de los datos reales. | Luis Paca | `analysis/generar_resultados.py`, `experimentos/auditar_entorno_hashes.py` |
+
+### Problemas resueltos
+- Se aseguró la salida UTF-8 sin errores desde CMD de Windows y el manejo controlado del estado detenido del daemon de Docker en `--entorno`.
+- Se confirmó en pruebas aisladas el rechazo de variantes genéricas en B1, escenarios incompletos en B2, encabezados alterados, `NaN`, negativos, duplicados y alteraciones de un solo byte en la verificación `SHA-256`.
+
+### Pendientes para la próxima sesión (10/12/2026)
+- [ ] Elaborar el diagrama de despliegue y avanzar la documentación técnica prevista para el jueves `10/12/2026` conforme al cronograma de `GA-SUM-03 / PE-U2`.
+- [ ] Ejecutar `analysis/generar_resultados.py` y generar/verificar `data/SHA256SUMS` una vez que estén disponibles los tres archivos CSV reales (`data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`).
