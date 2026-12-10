@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg import OperationalError
-from psycopg_pool import PoolError
+from psycopg_pool import PoolClosed, PoolTimeout
 from starlette.exceptions import HTTPException
 
 logger = logging.getLogger("servicio_ofertas")
@@ -118,4 +118,5 @@ def registrar_manejadores(app: FastAPI) -> None:
         return respuesta_error(request, 503, cabeceras={"Retry-After": "30"})
 
     app.add_exception_handler(OperationalError, base_no_disponible)
-    app.add_exception_handler(PoolError, base_no_disponible)
+    app.add_exception_handler(PoolTimeout, base_no_disponible)
+    app.add_exception_handler(PoolClosed, base_no_disponible)

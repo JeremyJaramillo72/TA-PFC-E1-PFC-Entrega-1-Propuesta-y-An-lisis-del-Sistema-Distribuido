@@ -12,7 +12,7 @@ from typing import Annotated, Optional
 from fastapi import Body, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import JSONResponse
 from psycopg import OperationalError
-from psycopg_pool import PoolError
+from psycopg_pool import PoolClosed, PoolTimeout
 
 from . import base_datos
 from .config import Configuracion, cargar_configuracion
@@ -131,7 +131,7 @@ def crear_app(config: Configuracion | None = None, *, procesos_fondo: bool = Tru
     def health() -> JSONResponse:
         try:
             base_datos.comprobar(pool)
-        except (OperationalError, PoolError):
+        except (OperationalError, PoolTimeout, PoolClosed):
             return JSONResponse(
                 {"status": "DOWN", "servicio": "servicio-ofertas", "baseDatos": "DOWN"},
                 status_code=503,
