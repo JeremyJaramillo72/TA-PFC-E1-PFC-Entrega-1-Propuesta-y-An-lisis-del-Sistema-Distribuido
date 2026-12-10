@@ -1,10 +1,11 @@
 # ==============================================================================
-# Bolsa de Empleos para Graduados UTEQ — Orquestación Docker Compose (TA-PFC-E2)
-# Referencias: ADR-003 (7 microservicios / DB per service), ADR-004 (gRPC+AMQP),
-#              ADR-005 (multi-stage, redes aisladas, healthchecks), ADR-006 (Kong)
+# Bolsa de Empleos para Graduados UTEQ — Orquestación Docker Compose (E2 / PE-U2)
+# Referencias: ADR-003 (7 microservicios / BD por servicio), ADR-004 (gRPC+AMQP),
+#              ADR-005 (varias etapas, redes aisladas, verificaciones de salud), ADR-006 (Kong)
 #
 # Uso local (copiar .env.example a .env antes de levantar; nunca versionar .env):
 #   docker compose up -d --build
+#   docker compose up -d --scale servicio-ofertas=3
 #   docker compose --profile completo up -d --build
 # ==============================================================================
 
@@ -20,7 +21,7 @@ x-postgres-base: &postgres-base
     - -c
     - shared_buffers=32MB
     - -c
-    - max_connections=30
+    - max_connections=80
   healthcheck:
     test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
     interval: 10s
@@ -286,11 +287,11 @@ services:
       servicio-identidad:
         condition: service_healthy
 
+  # Sin container_name fijo para permitir escalado horizontal (--scale servicio-ofertas=3)
   servicio-ofertas:
     build:
       context: .
       dockerfile: src/servicio_ofertas/Dockerfile
-    container_name: bolsa-servicio-ofertas
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -477,6 +478,29 @@ services:
       servicio-identidad:
         condition: service_healthy
 
+  # ============================================================================
+  # MONITOREO DE CONTENEDORES: Portainer CE (GA-SUM-03 / PE-U2)
+  # ============================================================================
+  portainer:
+    image: portainer/portainer-ce:2.21.5-alpine
+    container_name: bolsa-portainer
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${PORTAINER_PORT:-9000}:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - vol_portainer:/data
+    networks:
+      - net_edge
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/api/system/status"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+
 # ==============================================================================
 # REDES SEGMENTADAS (ADR-005): edge, servicios y 7 redes privadas de datos
 # ==============================================================================
@@ -521,3 +545,4 @@ volumes:
   vol_rabbitmq:
   vol_jwt_private:
   vol_jwt_keys:
+  vol_portainer:
