@@ -679,3 +679,26 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 ### Pendientes para la próxima sesión
 - [ ] Levantar Docker Desktop con `RATE_LIMIT_AUTH_PER_MIN=20000` temporal en `.env`, ejecutar `experimentos/b3_escalado.py` para generar `data/b3_escalado.csv` real y tomar las capturas `ev05_heiner_b3_carga_replicas.png` y `ev06_heiner_postman_tests_ok.png`.
 - [ ] Redactar `docs/seccion_discusion_pe_u2.tex` una vez publicados los CSV de B1, B2 y B3.
+
+---
+
+## Sesión 25 — 11/12/2026 (Evidencia personal de despliegue reproducible desde clon limpio — `GA-SUM-03 / PE-U2`)
+
+- **Hora final observada en evidencia principal:** 09:48 (11/12/2026)
+- **Modalidad:** Práctica individual de verificación de reproducibilidad en equipo local Windows (`DESKTOP-OSLA9DF`, usuario `desktop-osla9df\junior25`)
+- **Presentes:** Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. **Preparación del entorno y verificación de estado inicial limpio:** se verificó la activación del motor de Docker Desktop y se comprobó mediante `docker ps -a --filter "name=bolsa-"` y `docker volume ls --filter "name=bolsa-uteq"` la ausencia de contenedores y volúmenes previos del proyecto en la estación local.
+2. **Clonación limpia y validación de configuración:** se creó la carpeta temporal independiente `C:\temp_pe_u2_clon`, se clonó desde GitHub el repositorio grupal en `C:\temp_pe_u2_clon\bolsa-uteq-clon` sobre el commit exacto `eb689f3` (`eb689f3c66d238661353d40dbc5f92fdbbae5a74`), se verificó mediante `git status` la rama `main` con árbol de trabajo limpio (`working tree clean`), se generó `.env` a partir de `.env.example` sin exponer credenciales y se validó el descriptor de orquestación con `docker compose config --quiet` (código de salida `0`).
+3. **Construcción, despliegue y comprobación de salud de los 15 contenedores:** se ejecutó `docker compose up -d --build`, observándose la descarga (`Pulled`) de 4 imágenes base (`postgres:16-alpine`, `portainer/portainer-ce:2.21.5-alpine`, `redis:7-alpine`, `rabbitmq:3.13-management-alpine`), la construcción (`Built`) de 5 imágenes propias (`kong-gateway`, `servicio-identidad`, `servicio-perfiles`, `servicio-ofertas`, `servicio-postulaciones`), la creación (`Created`) de 9 redes Docker y 11 volúmenes nombrados y el arranque (`Started`/`Healthy`) de los contenedores. Mediante `whoami`, `hostname`, `date /t`, `time /t` (`09:48` del `11/12/2026`) y `docker compose ps` se verificaron los **15 contenedores en estado `healthy`** (7 bases de datos PostgreSQL 16, 4 microservicios implementados, Kong Gateway, Redis, RabbitMQ y Portainer).
+4. **Registro de evidencias reales:** se incorporaron en el repositorio principal la evidencia obligatoria `docs/figuras/evidencias_pe_u2/ev07_luis_clon_limpio_cmd.png` y las dos evidencias complementarias `docs/figuras/evidencias_pe_u2/ev07a_luis_clon_preparacion.png` y `docs/figuras/evidencias_pe_u2/ev07b_luis_construccion_despliegue.png`. Se dejó constancia de que esta verificación corresponde a la reproducibilidad del despliegue base desde cero y no a la ejecución de los experimentos B1, B2 y B3.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D40 | Reorganizar el orden de los avances del `11/12/2026` ante la ausencia pendiente de `data/b2_fallos.csv` y `data/b3_escalado.csv`, publicando primero la evidencia personal de despliegue reproducible desde un clon limpio (`eb689f3`, 15 contenedores `healthy`) y postergando la generación de tablas, gráficos y `data/SHA256SUMS` hasta contar con los tres CSV experimentales reales. | Luis Paca | `docs/figuras/evidencias_pe_u2/ev07_luis_clon_limpio_cmd.png`, `docs/figuras/evidencias_pe_u2/ev07a_luis_clon_preparacion.png`, `docs/figuras/evidencias_pe_u2/ev07b_luis_construccion_despliegue.png`, `BITACORA.md` |
+
+### Pendientes para los siguientes avances del 11/12/2026 (Commits 5 y 6)
+- [ ] Al publicarse `data/b2_fallos.csv` (Kenny) y `data/b3_escalado.csv` (Heiner), ejecutar `python analysis/generar_resultados.py`, generar y verificar `data/SHA256SUMS` y capturar la segunda evidencia personal de verificación analítica/SHA-256 (Commit 5).
+- [ ] Integrar los resultados reales, la discusión (`docs/seccion_discusion_pe_u2.tex`), las conclusiones cuantificadas, las evidencias y la actualización de `README.md` en el informe definitivo `docs/informe_pe_u2.pdf` (Commit 6).
