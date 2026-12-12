@@ -1,0 +1,11 @@
+repeticion,escenario,http_status_api,codigo_error_body,estado_healthcheck,tiempo_recuperacion_ms,timestamp_utc
+1,caida_bd,503,SERVICIO_NO_DISPONIBLE,unhealthy,23293.97,2026-12-12T02:37:53.003695Z
+2,caida_bd,503,SERVICIO_NO_DISPONIBLE,healthy,60075.94,2026-12-12T02:40:23.355598Z
+3,caida_bd,503,SERVICIO_NO_DISPONIBLE,unhealthy,8812.51,2026-12-12T02:41:48.911415Z
+4,caida_bd,503,SERVICIO_NO_DISPONIBLE,unhealthy,8952.0,2026-12-12T02:43:14.149440Z
+5,caida_bd,503,SERVICIO_NO_DISPONIBLE,unhealthy,11110.0,2026-12-12T02:44:41.390712Z
+1,caida_microservicio,200,RECUPERADO_OK,healthy,9475.06,2026-12-12T02:44:51.254124Z
+2,caida_microservicio,200,RECUPERADO_OK,healthy,6929.0,2026-12-12T02:44:58.340306Z
+3,caida_microservicio,200,RECUPERADO_OK,healthy,7518.1,2026-12-12T02:45:06.016187Z
+4,caida_microservicio,200,RECUPERADO_OK,healthy,7726.01,2026-12-12T02:45:13.928159Z
+5,caida_microservicio,200,RECUPERADO_OK,healthy,8541.92,2026-12-12T02:45:22.621581Z
