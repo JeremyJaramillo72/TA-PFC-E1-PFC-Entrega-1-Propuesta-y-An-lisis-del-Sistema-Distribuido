@@ -851,3 +851,28 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 - [ ] Integrar `docs/seccion_discusion_pe_u2.tex` cuando Heiner Zambrano lo publique en remoto y alinear la Sección 8 con dicha discusión.
 - [ ] **Commit 9:** obtener personalmente en CMD la evidencia obligatoria `ev08_luis_analysis_sha256_latex.png`, incorporar las tres capturas complementarias del `11/12` (`ev08a`–`ev08c`) y documentarlas en el informe.
 - [ ] **Commit 10:** incorporar el enlace del video de presentación, generar la hoja SGA y ejecutar la revisión final de entrega.
+
+---
+
+## Sesión 31 — 12/12/2026 (Redacción modular de la Discusión y Amenazas a la Validez — `GA-SUM-03 / PE-U2`)
+
+- **Hora:** 17:00 – 18:00 *(1 hora, con intermitencias y problemas de suministro eléctrico)*
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`)
+- **Presentes:** Heiner Ariel Zambrano Ronquillo
+
+### Temas tratados
+1. Revisión de los tres conjuntos de datos crudos verificados con `data/SHA256SUMS` (`data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`), las tablas LaTeX en `docs/tablas/` y la estructura de `docs/informe_pe_u2.tex` junto con `docs/referencias_pe_u2.bib`.
+2. Redacción del archivo modular `docs/seccion_discusion_pe_u2.tex` (publicado en el commit `0d1f42c`) para su inserción mediante `\input{seccion_discusion_pe_u2}` en la Sección 7: contraste cuantitativo de hipótesis (`H1` alcanzada con salvedades, `H2` con respaldo parcial y `H3` no cumplida globalmente), cinco decisiones de contenerización y despliegue para el PFC hacia Entrega 3, y análisis más tabla resumen de seis amenazas a la validez (`tab:amenazas-validez`).
+3. Compilación de prueba fuera del repositorio (`pdflatex` → `biber` → `pdflatex` → `pdflatex`) sobre una copia temporal de `docs/informe_pe_u2.tex` para validar el archivo modular antes de subirlo, logrando `0` errores, `0 Overfull \hbox`, `0` citas indefinidas y `0` referencias indefinidas.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D46 | Publicar la discusión crítica y las amenazas a la validez en el archivo modular `docs/seccion_discusion_pe_u2.tex` con cifras reales de B1–B3, citas verificadas de `docs/referencias_pe_u2.bib` y `0 Overfull \hbox`, manteniendo intacto `docs/informe_pe_u2.tex` para su integración limpia en el cierre documental. | Heiner | `docs/seccion_discusion_pe_u2.tex` — commit `0d1f42c` |
+
+### Problemas resueltos
+- Se eliminó un desborde de línea detectado en compilación de prueba (`Overfull \hbox` de `58,99 pt` en `PoolError/OperationalError`) incorporando `\allowbreak`, y se concluyó la entrega modular dentro de la hora disponible pese a los cortes eléctricos intermitentes.
+
+### Pendientes para el cierre del 12/12/2026
+- [ ] Integración de `\input{seccion_discusion_pe_u2}` en `docs/informe_pe_u2.tex` y compilación final por Luis Paca.
+- [ ] Participación con cámara y voz en el video de respaldo del equipo (ejecución en Postman y explicación de resultados B3).
