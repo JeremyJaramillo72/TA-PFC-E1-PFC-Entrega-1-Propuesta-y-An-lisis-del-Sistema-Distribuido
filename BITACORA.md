@@ -816,3 +816,38 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 - [ ] **Commit 8:** integrar `docs/seccion_discusion_pe_u2.tex` (Heiner Zambrano), contrastar definitivamente `H1`, `H2` y `H3` y redactar las conclusiones cuantificadas finales.
 - [ ] **Commit 9:** obtener personalmente en CMD la evidencia obligatoria `ev08_luis_analysis_sha256_latex.png`, incorporar las tres capturas complementarias del `11/12` (`ev08a`–`ev08c`) y documentarlas en el informe.
 - [ ] **Commit 10:** incorporar el enlace del video de presentación, generar la hoja SGA y ejecutar la revisión final de entrega.
+
+---
+
+## Sesión 30 — 12/12/2026 (Conclusiones cuantificadas de H1–H3, implicaciones para el PFC y correcciones técnicas/editoriales — `GA-SUM-03 / PE-U2`)
+
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`, segundo avance del `12/12/2026`, Commit 8 con asistencia supervisada de IA Antigravity)
+- **Presentes:** Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. **Verificación inicial posterior al Commit 7:** se comprobó en solo lectura la sincronización del repositorio (`HEAD` y `origin/main` en `0fd4734`, árbol limpio, sin nuevos commits remotos), la integridad `OK` 3/3 de `data/SHA256SUMS` y la ausencia vigente de `docs/seccion_discusion_pe_u2.tex` (Heiner Zambrano), conservando intacta la Sección 6 como pendiente de su aporte sin crear ni atribuir texto ajeno.
+2. **Redacción de conclusiones cuantificadas y evaluación de hipótesis (Sección 8 de `docs/informe_pe_u2.tex`):** se incorporó en tercera persona una tabla de contraste y el análisis cuantificado completo sin alterar los umbrales originales, sujeto a revisión cuando se integre la discusión de Heiner:
+   - **H1 (B1):** umbrales observados alcanzados con salvedades metodológicas (`1516,78` → `290,51 MiB`, `-80,85 %` ≥ `45 %`; caché *multi-stage* `52,32 ± 7,03 s` → `2,11 ± 0,08 s`, `-95,96 %` ≥ `70 %`; *single-stage* `-92,08 %`), precisando que la reducción de tamaño no puede atribuirse únicamente a *multi-stage* por el cambio de imagen base (`bookworm` vs `slim-bookworm`), diferenciando `MiB` de `MB`/`GB` y ponderando la dispersión inicial sin caché como posible efecto de red no medido.
+   - **H2 (B2):** respaldo parcial bajo las condiciones realmente ensayadas (`caida_bd`: `5/5` `HTTP 503`, `SERVICIO_NO_DISPONIBLE`, 7 campos de `ErrorResponse` en `EV03`, `4 unhealthy`/`1 healthy`, `22.448,88 ± 21.870,05 ms` conservando Rep. 2 de `60.075,94 ms`; `caida_microservicio`: `RestartCount` `0→5`, `8.038,02 ± 989,52 ms`, `5/5 < 15 s`), declarando las seis delimitaciones (sin latencia `HTTP 503`, umbral `≤ 2,5 s` no comprobado, sin `Retry-After`, uso de `SIGTERM` y no `SIGKILL`, recuperación de BD ≠ latencia `503`, y umbral `15 s` aplicable únicamente a `caida_microservicio`).
+   - **H3 (B3):** no se cumple globalmente (`1` réplica: media `p95` `199,18 ms` y `114,91 RPS`; `3` réplicas: media `p95` `260,89 ms` y `106,66 RPS`; `p95` `+30,98 %`, RPS `-7,18 %`, latencia media `-1,44 %`, `3.600/3.600` `HTTP 200`, `0 %` errores `HTTP 5xx` y reparto `X-Replica-Host`), distinguiendo explicaciones plausibles (contención en anfitrión único, BD compartida, sobrecarga de Kong) de causas comprobadas y reiterando que `p95` representa la media por repetición.
+   - **Implicaciones y recomendaciones para el PFC:** vinculación con los siete ejes del proyecto *Bolsa de Empleos para Graduados UTEQ* y recomendaciones futuras claramente diferenciadas de lo ya implementado.
+3. **Correcciones técnicas y editoriales sobre la versión 0.5:**
+   - **Socket Docker (`:ro`):** aclarado en las Secciones 2.3, 2.4, 2.5, 3.2, Tablas 1 y 3, Figura 3 y `README.md` que montar `/var/run/docker.sock:ro` solo restringe el sistema de archivos y no vuelve de solo lectura las operaciones de la API del *daemon* Docker (sin modificar `docker-compose.yml`).
+   - **Umbral de `15 s` de H2:** delimitado explícitamente en la descripción y pie de la Figura 8 (`fig_b2_recuperacion.pdf`, conservado intacto) y en la Sección 8 que el umbral corresponde exclusivamente a `caida_microservicio` y no a `caida_bd`.
+   - **Legibilidad de `tabla_b3.tex`:** incorporada la macro local `\inputTablaB3Legible` en el preámbulo de `docs/informe_pe_u2.tex` para envolver `\multicolumn{7}{l}` en `p{0.96\textwidth}`, recuperando el tamaño tipográfico completo sin alterar `docs/tablas/tabla_b3.tex` ni `analysis/generar_resultados.py`.
+   - **Revisión editorial y actualización documental:** corrección ortográfica (`autorecuperación` → `autorrecuperación`), actualización de títulos y estados (portada versión `0.6`, Tabla 11 de `verificación experimental prevista` a `verificación experimental ejecutada`, Tabla 5 a `0fd4734`), conversión de referencias cruzadas a `\label`/`\ref`, incorporación de `0fd4734` en `tab:aportes-pe-u2`, actualización de la declaración de IA y de la sección `PE-U2` en `README.md`.
+4. **Verificación de pruebas y compilación:** inspección del motivo por el cual `tests/test_referencias_bib.py` reporta `skipped=1` (guarda deliberada `@unittest.skipUnless(os.environ.get("VERIFY_CROSSREF_ONLINE") == "1", ...)` sobre la consulta en vivo a Crossref para `docs/referencias.bib` de E1/E2, sin alterar la prueba) y compilación limpia en cuatro pasadas (`pdflatex` → `biber` → `pdflatex` → `pdflatex`) con inspección visual de `docs/informe_pe_u2.pdf` (versión `0.6`).
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D45 | Avanzar en el Commit 8 incorporando las conclusiones cuantificadas y el contraste de `H1`–`H3` (sujetas a revisión al recibirse `docs/seccion_discusion_pe_u2.tex` de Heiner Zambrano, conservando la Sección 6 pendiente sin atribuir trabajo ajeno) junto con las correcciones técnicas y editoriales sobre la versión `0.5` (`docker.sock:ro`, delimitación del umbral de `15 s` de H2, mejora de legibilidad de `tabla_b3.tex` desde el preámbulo sin tocar archivos generados y referencias cruzadas automáticas). | Luis Paca | `README.md`, `docs/informe_pe_u2.tex`, `docs/informe_pe_u2.pdf`, `BITACORA.md` |
+
+### Problemas resueltos
+- Se eliminó la reducción tipográfica innecesaria de la Tabla 9 (`docs/tablas/tabla_b3.tex`) permitiendo el salto de línea local de su fila de variación desde el preámbulo de `docs/informe_pe_u2.tex` sin modificar el archivo generado en `9efa55a`.
+- Se corrigieron las afirmaciones imprecisas sobre el montaje `/var/run/docker.sock:ro` y sobre el alcance del umbral de `15 s` en B2, así como los títulos desactualizados y el error ortográfico detectados en la revisión de la versión `0.5`.
+
+### Pendientes para el cierre de la entrega (Commits 9 y 10 e integración de discusión)
+- [ ] Integrar `docs/seccion_discusion_pe_u2.tex` cuando Heiner Zambrano lo publique en remoto y alinear la Sección 8 con dicha discusión.
+- [ ] **Commit 9:** obtener personalmente en CMD la evidencia obligatoria `ev08_luis_analysis_sha256_latex.png`, incorporar las tres capturas complementarias del `11/12` (`ev08a`–`ev08c`) y documentarlas en el informe.
+- [ ] **Commit 10:** incorporar el enlace del video de presentación, generar la hoja SGA y ejecutar la revisión final de entrega.
