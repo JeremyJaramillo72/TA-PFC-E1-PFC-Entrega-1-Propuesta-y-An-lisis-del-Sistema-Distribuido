@@ -10,9 +10,10 @@ Evalúa en N repeticiones (por defecto 5) dos escenarios con el sistema en march
      - Reactiva bd-ofertas (docker compose start bd-ofertas) y mide el tiempo
        en milisegundos hasta recuperar estado saludable y respuesta HTTP 200.
   2. caida_microservicio:
-     - Termina abruptamente el proceso PID 1 dentro del contenedor servicio-ofertas
-       con SIGKILL para activar la política de reinicio automático de Docker
-       (restart: unless-stopped).
+     - Termina el proceso PID 1 (Uvicorn) dentro del contenedor servicio-ofertas con
+       SIGTERM para activar la política de reinicio automático de Docker
+       (restart: unless-stopped). Linux ignora un SIGKILL enviado al PID 1 desde su
+       propio namespace; SIGTERM sí se atiende porque Uvicorn registra un manejador.
      - Cronometra en milisegundos hasta que RestartCount se incrementa, el
        contenedor vuelve a estado 'healthy' y GET /api/v1/ofertas responde 200.
 
@@ -225,17 +226,17 @@ def ejecutar_escenario_caida_microservicio(
     token: str,
     espera_max_s: int = 90,
 ) -> dict[str, object]:
-    """Termina el PID 1 interno con SIGKILL y cronometra la recuperación por política restart."""
+    """Termina el PID 1 interno con SIGTERM y cronometra la recuperación por política restart."""
     _, reinicios_antes = inspeccionar_salud_y_reinicios(contenedor)
     print(
         f"[B2] Repetición {repeticion} | Escenario: caida_microservicio "
-        f"(RestartCount inicial={reinicios_antes}) -> enviando SIGKILL a PID 1..."
+        f"(RestartCount inicial={reinicios_antes}) -> enviando SIGTERM a PID 1..."
     )
 
     inicio = time.perf_counter()
-    # Matar PID 1 desde dentro produce salida 137 y activa restart: unless-stopped
+    # PID 1 ignora un SIGKILL interno; con SIGTERM Uvicorn termina y Docker aplica restart: unless-stopped
     ejecutar(
-        ["docker", "exec", contenedor, "python", "-c", "import os, signal; os.kill(1, signal.SIGKILL)"],
+        ["docker", "exec", contenedor, "python", "-c", "import os, signal; os.kill(1, signal.SIGTERM)"],
         check=False,
     )
 
