@@ -311,8 +311,8 @@ Al finalizar se genera `docs/main.pdf` con tabla de contenido, referencias cruza
 La práctica experimental `GA-SUM-03 / PE-U2` (*Contenerización y despliegue de microservicios*) evalúa de forma reproducible sobre el microservicio principal `servicio-ofertas` tres dimensiones de arquitectura distribuida: **(B1)** empaquetado *multi-stage*, reutilización de caché de capas y arranque saludable; **(B2)** degradación controlada (`HTTP 503` con `ErrorResponse`) ante caída de base de datos y recuperación ante fallo de proceso; y **(B3)** escalado horizontal de `1` a `3` réplicas detrás de **Kong API Gateway** bajo carga concurrente.
 
 > **Estado verificado al `11/12/2026` (procedimientos documentados frente a actividades ejecutadas):**
-> - **Ejecutado y publicado:** despliegue base reproducible de los **15 contenedores `healthy`** (evidencias `ev01`/`ev02a` de Jeremy y despliegue desde clon limpio `ev07`/`ev07a`/`ev07b` de Luis sobre el commit `eb689f3`), ejecución y CSV real de **B1** (`data/b1_multistage.csv` y captura `ev02b`), scripts automatizados de B1, B2, B3, análisis estadístico y auditoría `SHA-256`, colección Postman `PE-U2` y diagrama de arquitectura.
-> - **Documentado pero pendiente de ejecución definitiva:** corridas formales de **B2** (`data/b2_fallos.csv`, responsable: Kenny España) y **B3** (`data/b3_escalado.csv`, responsable: Heiner Zambrano), ejecución en vivo de la colección Postman, validación/confirmación del mecanismo de inyección de fallos en B2, generación definitiva de tablas/gráficos de resultados y manifiesto `data/SHA256SUMS`, e integración de la discusión (`docs/seccion_discusion_pe_u2.tex`) y conclusiones cuantificadas.
+> - **Ejecutado y publicado:** despliegue base reproducible de los **15 contenedores `healthy`** (evidencias `ev01`/`ev02a` de Jeremy y despliegue desde clon limpio `ev07`/`ev07a`/`ev07b` de Luis sobre `eb689f3`), ejecución y CSV real de **B1** (`data/b1_multistage.csv` y captura `ev02b`), ejecución y CSV real de **B3** (`data/b3_escalado.csv` y captura `ev05`, con corrección DNS en `8a69dc6`), verificación en vivo de la colección **Postman `PE-U2`** (`34/34` aserciones aprobadas, captura `ev06`), scripts automatizados de B1, B2, B3, análisis estadístico y auditoría `SHA-256`, suite de verificación estática [`tests/test_coherencia_pe_u2.py`](tests/test_coherencia_pe_u2.py) (`322318a`) y diagrama de arquitectura.
+> - **Documentado pero pendiente para el cierre experimental (Commit 7):** corrida formal de **B2** (`data/b2_fallos.csv`, evidencias `ev03`/`ev04` y validación/confirmación del mecanismo de inyección de fallos por Kenny España), generación integral de tablas/gráficos definitivos de los tres bloques, manifiesto `data/SHA256SUMS` y captura `ev08`, integración de la discusión (`docs/seccion_discusion_pe_u2.tex`, Heiner Zambrano) y conclusiones cuantificadas definitivas.
 
 ### Arquitectura distribuida y diagrama de despliegue
 
@@ -376,19 +376,20 @@ El siguiente procedimiento fue verificado en vivo en Windows CMD el `11/12/2026`
    docker compose ps
    ```
    Todos los contenedores deben reportar `Up ... (healthy)`. Opcionalmente, inspeccionar la interfaz de monitoreo en `http://localhost:9000` (Portainer CE).
-6. **Detener los contenedores conservando los datos persistentes:**
+6. **Detener los contenedores conservando estado o datos persistentes:**
    ```bat
-   docker compose down
+   docker compose stop        :: detiene los contenedores conservándolos y manteniendo todos los volúmenes
+   docker compose down        :: detiene y remueve contenedores/redes temporales conservando los 11 volúmenes nombrados
    ```
-   *(Este comando detiene y remueve los contenedores y redes temporales manteniendo intactos los 11 volúmenes nombrados de bases de datos, claves RSA, RabbitMQ y Portainer. Utilice `docker compose down -v` únicamente si desea restablecer por completo los volúmenes locales).*
+   *(Utilice `docker compose stop` cuando únicamente requiera pausar los contenedores para reiniciarlos rápidamente con `docker compose start`; use `docker compose down` para limpiar contenedores sin perder los datos de PostgreSQL, claves RSA, RabbitMQ ni Portainer; y reserve `docker compose down -v` exclusivamente para restablecer por completo los volúmenes locales).*
 
 ### Experimentos B1, B2 y B3 y comandos de los scripts
 
-| Bloque | Script y responsable | Estado real (`11/12/2026`) | Salida esperada y observaciones técnicas |
+| Bloque | Script y responsable | Estado real (`11/12/2026`) | Salida y observaciones técnicas verificadas |
 | :---: | :--- | :--- | :--- |
 | **B1** | [`experimentos/b1_multistage.py`](experimentos/b1_multistage.py) (`@JeremyJaramillo72`) | **Ejecutado** (`4f796be`) | [`data/b1_multistage.csv`](data/b1_multistage.csv) (6 filas: 3 `single-stage` + 3 `multi-stage`). Compara `Dockerfile.single` (`bookworm`) frente a `Dockerfile` (`slim-bookworm`); incluye `--intervalo-salud 1` por defecto para resolución de arranque de `1 s`. |
 | **B2** | [`experimentos/b2_fallos.py`](experimentos/b2_fallos.py) (`@kespanav`) | **Script publicado (`3c1d89b`); ejecución pendiente** | `data/b2_fallos.csv` (*pendiente*, 5 repeticiones en `caida_bd` y 5 en `caida_microservicio`). **Advertencia metodológica:** el mecanismo de inyección de fallos para `caida_microservicio` (señal interna sobre PID 1 frente a políticas de `restart: unless-stopped`) se encuentra **pendiente de validación y confirmación experimental por su responsable** antes de la ejecución definitiva. |
-| **B3** | [`experimentos/b3_escalado.py`](experimentos/b3_escalado.py) (`@Heiner-ZZZ`) | **Script publicado (`0eb8501`, `7ba1844`); ejecución pendiente** | `data/b3_escalado.csv` (*pendiente*, ≥ 3 repeticiones por nivel `1` y `3` réplicas, `600` solicitudes y `20` clientes). Requiere `httpx` y ajustar temporalmente `RATE_LIMIT_AUTH_PER_MIN` en `.env` (p. ej., `20000`) para evitar rechazos `HTTP 429` ajenos al escalado. |
+| **B3** | [`experimentos/b3_escalado.py`](experimentos/b3_escalado.py) (`@Heiner-ZZZ`) | **Ejecutado** (`8a69dc6`, `ff831ae`) | [`data/b3_escalado.csv`](data/b3_escalado.csv) (6 filas: 3 con `1` réplica + 3 con `3` réplicas, `600` solicitudes, `20` clientes, `0,00 %` de errores y `3.600/3.600` respuestas `HTTP 200`). En `8a69dc6` se corrigió la sonda `verificar_reparto_replicas` para exigir `HTTP 200` sin errores en `X-Replica-Host` y recargar Kong ante caché DNS obsoleta; ejecutado con `RATE_LIMIT_AUTH_PER_MIN=20000` temporal (restaurado luego a `100`) y fase de calentamiento descartada. |
 
 Comandos verificados con `--help` desde la raíz del repositorio:
 
@@ -404,34 +405,39 @@ python experimentos/b2_fallos.py --repeticiones 5
 python experimentos/b3_escalado.py --repeticiones 3 --solicitudes 600 --concurrencia 20 --niveles 1 3 --restaurar-una-replica
 ```
 
-### Validación de CSV, generación de resultados y verificación `SHA-256`
+### Validación de CSV, pruebas de coherencia, análisis reproducible y verificación `SHA-256`
 
-Una vez publicados los tres archivos CSV oficiales (`data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`), el flujo reproducible de auditoría, integridad y generación de resultados comprende:
+El flujo reproducible de auditoría, validación de datos, pruebas estáticas y generación de resultados comprende:
 
 ```bat
 :: 1. Auditar características reales del equipo local (sin leer .env ni secretos)
 python experimentos/auditar_entorno_hashes.py --entorno
 
-:: 2. Validar esquemas, tipos, variantes/escenarios y repeticiones sin generar salidas
-python analysis/generar_resultados.py --solo-validar
+:: 2. Validar exclusivamente los CSV ya disponibles sin generar salidas
+python analysis/generar_resultados.py --solo-validar --experimentos B1 B3
 
-:: 3. Generar tablas LaTeX (docs/tablas/) y gráficos PNG 300 dpi + PDF (analysis/ y docs/figuras/)
+:: 3. Validación y generación integral (requiere los 3 CSV oficiales: B1, B2 y B3)
+python analysis/generar_resultados.py --solo-validar
 python analysis/generar_resultados.py
 
 :: 4. Generar y verificar manifiesto de integridad data/SHA256SUMS (solo con los 3 CSV reales)
 python experimentos/auditar_entorno_hashes.py --generar-sha256
 python experimentos/auditar_entorno_hashes.py --verificar-sha256
+
+:: 5. Suite de pruebas estáticas de coherencia PE-U2 (requiere PyYAML >= 6.0.2 de requirements.txt)
+python -m unittest tests/test_coherencia_pe_u2.py -v
 ```
 
-- `analysis/generar_resultados.py` admite además `--experimentos {B1,B2,B3}`, `--data-dir`, `--tablas-dir`, `--analysis-dir` y `--figuras-dir` para pruebas aisladas sin sobrescribir datos crudos.
-- `experimentos/auditar_entorno_hashes.py` bloquea la generación de `data/SHA256SUMS` si falta cualquiera de los tres CSV y evita sobrescrituras accidentales salvo que se indique explícitamente `--forzar`. Actualmente `data/SHA256SUMS` **no se ha generado** porque restan `data/b2_fallos.csv` y `data/b3_escalado.csv`.
+- `analysis/generar_resultados.py` admite `--experimentos {B1,B2,B3}`, `--data-dir`, `--tablas-dir`, `--analysis-dir` y `--figuras-dir`; actualmente `B1` y `B3` superan `--solo-validar`, mientras el procesamiento integral queda reservado para cuando se publique `data/b2_fallos.csv`.
+- `experimentos/auditar_entorno_hashes.py` bloquea la generación de `data/SHA256SUMS` si falta cualquiera de los tres CSV y evita sobrescrituras accidentales salvo que se indique explícitamente `--forzar`. Actualmente `data/SHA256SUMS` **no se ha generado** porque resta `data/b2_fallos.csv`.
+- [`tests/test_coherencia_pe_u2.py`](tests/test_coherencia_pe_u2.py) (publicado en `322318a` por `@JeremyJaramillo72`) verifica estáticamente `Dockerfile`, `Dockerfile.single`, `.dockerignore`, `docker-compose.yml`, `gateway/kong.yml`, `gateway/Dockerfile`, sincronización de `openapi.yaml`, colección Postman, sintaxis de scripts y estructura de CSV publicados. Depende de `PyYAML>=6.0.2` (incluido en `requirements.txt`, además de la biblioteca estándar de Python); su código fue inspeccionado estáticamente en esta documentación y su ejecución local requiere instalar `requirements.txt` previamente.
 
 ### Contrato OpenAPI y colección Postman (`PE-U2`)
 
 - **Contrato sincronizado (OpenAPI 3.0.3):** [`docs/api/openapi.yaml`](docs/api/openapi.yaml) (idéntico en `SHA-256` a [`api/openapi.yaml`](api/openapi.yaml)).
 - **Colección automatizada (9 peticiones):** [`docs/api/bolsa_uteq_pe_u2.postman_collection.json`](docs/api/bolsa_uteq_pe_u2.postman_collection.json) (rechazo `401` sin token JWT verificando `ErrorResponse`, inicio de sesión `EMPRESA`, ciclo CRUD completo sobre `/api/v1/ofertas` y casos negativos `400`/`409`, verificando `X-Correlation-ID` y `X-Replica-Host`).
 - **Entorno Postman:** [`docs/api/bolsa_uteq_pe_u2.postman_environment.json`](docs/api/bolsa_uteq_pe_u2.postman_environment.json) (apunta a `http://localhost:8000` con credenciales de plantilla de desarrollo).
-- *Estado:* artefactos validados estáticamente; la ejecución en vivo y publicación de la captura `ev06_heiner_postman_tests_ok.png` permanecen pendientes.
+- *Estado:* **validado en vivo** el `11/12/2026` por Heiner Zambrano mediante *Collection Runner* contra `http://localhost:8000`, obteniendo **`34/34` aserciones aprobadas (`Failed: 0`, `Errors: 0`)**, evidenciado en [`ev06_heiner_postman_tests_ok.png`](docs/figuras/evidencias_pe_u2/ev06_heiner_postman_tests_ok.png).
 
 ### Compilación del informe técnico `GA-SUM-03 / PE-U2` (LaTeX)
 
@@ -453,9 +459,9 @@ La salida compilada se ubica en [`docs/informe_pe_u2.pdf`](docs/informe_pe_u2.pd
 ├── analysis/
 │   └── generar_resultados.py                       # Validación CSV, tablas booktabs y gráficos PNG/PDF
 ├── data/
-│   ├── b1_multistage.csv                           # Datos crudos reales de B1 (publicado)
+│   ├── b1_multistage.csv                           # Datos crudos reales de B1 (publicado — 4f796be)
 │   ├── b2_fallos.csv                               # [Pendiente de ejecución — Kenny España]
-│   ├── b3_escalado.csv                             # [Pendiente de ejecución — Heiner Zambrano]
+│   ├── b3_escalado.csv                             # Datos crudos reales de B3 (publicado — ff831ae)
 │   └── SHA256SUMS                                  # [Pendiente hasta disponer de los 3 CSV reales]
 ├── docs/
 │   ├── api/
@@ -466,15 +472,17 @@ La salida compilada se ubica en [`docs/informe_pe_u2.pdf`](docs/informe_pe_u2.pd
 │   │   └── arquitectura_pe_u2.drawio               # Diagrama editable de despliegue PE-U2
 │   ├── figuras/
 │   │   ├── arquitectura_pe_u2.png                  # Exportación 4084 × 2972 px en modo claro
-│   │   └── evidencias_pe_u2/                       # Capturas reales fechadas de ejecución
+│   │   └── evidencias_pe_u2/                       # 8 capturas reales publicadas (ev01–ev02b, ev05–ev07b)
 │   ├── informe_pe_u2.tex                           # Informe técnico LaTeX de PE-U2
 │   ├── informe_pe_u2.pdf                           # Informe técnico compilado
 │   └── referencias_pe_u2.bib                       # Bibliografía independiente (2022–2026, IEEE)
-└── experimentos/
-    ├── auditar_entorno_hashes.py                   # Auditoría --entorno e integridad SHA-256
-    ├── b1_multistage.py                            # Automatización del experimento B1
-    ├── b2_fallos.py                                # Automatización del experimento B2 (pendiente validar señal)
-    └── b3_escalado.py                              # Automatización del experimento B3
+├── experimentos/
+│   ├── auditar_entorno_hashes.py                   # Auditoría --entorno e integridad SHA-256
+│   ├── b1_multistage.py                            # Automatización del experimento B1
+│   ├── b2_fallos.py                                # Automatización del experimento B2 (pendiente validar señal)
+│   └── b3_escalado.py                              # Automatización del experimento B3 (fix DNS en 8a69dc6)
+└── tests/
+    └── test_coherencia_pe_u2.py                    # Pruebas estáticas de coherencia PE-U2 (322318a, requiere PyYAML)
 ```
 
 ### Evidencias reales publicadas (`docs/figuras/evidencias_pe_u2/`)
@@ -484,8 +492,10 @@ La salida compilada se ubica en [`docs/informe_pe_u2.pdf`](docs/informe_pe_u2.pd
 | `EV01` | Luis Jeremy Jaramillo | `docker compose ps` con los 15 contenedores en estado `healthy` (`10/12/2026`, estación B1) | [`ev01_jeremy_compose_healthy.png`](docs/figuras/evidencias_pe_u2/ev01_jeremy_compose_healthy.png) |
 | `EV02a` | Luis Jeremy Jaramillo | Panel web Portainer CE `2.21.5` (`localhost:9000`) mostrando contenedores `healthy` | [`ev02a_jeremy_portainer.png`](docs/figuras/evidencias_pe_u2/ev02a_jeremy_portainer.png) |
 | `EV02b` | Luis Jeremy Jaramillo | Comparativa `docker images bolsa-ofertas`: `b1-unaetapa` (`1.59 GB`) frente a `b1-multietapa` (`305 MB`) | [`ev02b_jeremy_b1_tamanos.png`](docs/figuras/evidencias_pe_u2/ev02b_jeremy_b1_tamanos.png) |
+| `EV05` | Heiner Ariel Zambrano | Ejecución real de `b3_escalado.py` (`1` y `3` réplicas, `600` req, `20` clientes, `0,00 %` errores, `codigos={'200': 600}` y reparto `X-Replica-Host`, `11/12/2026 20:25`) | [`ev05_heiner_b3_carga_replicas.png`](docs/figuras/evidencias_pe_u2/ev05_heiner_b3_carga_replicas.png) |
+| `EV06` | Heiner Ariel Zambrano | *Collection Runner* de Postman contra `http://localhost:8000`: **`34/34` aserciones aprobadas** (`Failed: 0`, `Errors: 0`, `11/12/2026 08:28:53 PM`) | [`ev06_heiner_postman_tests_ok.png`](docs/figuras/evidencias_pe_u2/ev06_heiner_postman_tests_ok.png) |
 | `EV07a` | Luis Alberto Paca | Preparación del clon limpio (`C:\temp_pe_u2_clon\bolsa-uteq-clon`), rama `main` y árbol limpio (`11/12/2026 09:42`) | [`ev07a_luis_clon_preparacion.png`](docs/figuras/evidencias_pe_u2/ev07a_luis_clon_preparacion.png) |
 | `EV07b` | Luis Alberto Paca | Salida real de `docker compose up -d --build` (`Pulled`, `Built`, `Created`, `Started`/`Healthy`, `09:46`) | [`ev07b_luis_construccion_despliegue.png`](docs/figuras/evidencias_pe_u2/ev07b_luis_construccion_despliegue.png) |
 | `EV07` | Luis Alberto Paca | Verificación final en CMD (`whoami`, `hostname`, `11/12/2026 09:48`, `15/15` contenedores `healthy`) | [`ev07_luis_clon_limpio_cmd.png`](docs/figuras/evidencias_pe_u2/ev07_luis_clon_limpio_cmd.png) |
 
-*Evidencias pendientes de publicación por el equipo:* capturas de B2 (`ev03` y `ev04`, Kenny España), capturas de B3 y Postman (`ev05` y `ev06`, Heiner Zambrano) y verificación analítica/`SHA-256` (`ev08`, Luis Paca, una vez disponibles los tres CSV reales).
+*Evidencias pendientes para el cierre experimental (Commit 7):* capturas de B2 (`ev03` y `ev04`, Kenny España) y verificación analítica/`SHA-256` integral (`ev08`, Luis Paca, una vez disponibles los tres CSV reales).

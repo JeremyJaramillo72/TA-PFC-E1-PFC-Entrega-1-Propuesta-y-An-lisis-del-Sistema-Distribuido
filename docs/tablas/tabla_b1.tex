@@ -1,0 +1,19 @@
+% Generado automáticamente por analysis/generar_resultados.py (no editar manualmente)
+\begin{table}[htbp]
+\centering
+\caption{Resultados del experimento B1: tamaño de imagen, tiempos de construcción y arranque saludable (media $\pm$ desviación estándar muestral).}
+\label{tab:resultados-b1}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{Variante} & \textbf{$n$} & \textbf{Tamaño (MB)} & \textbf{Sin caché (s)} & \textbf{Con caché (s)} & \textbf{Ahorro caché} & \textbf{Arranque (s)} \\
+\midrule
+multi-stage & 3 & 290.51 $\pm$ 0.00 & 52.32 $\pm$ 7.03 & 2.11 $\pm$ 0.08 & 95.96\,\% & 3.37 $\pm$ 0.15 \\
+single-stage & 3 & 1516.78 $\pm$ 0.00 & 62.47 $\pm$ 47.77 & 4.95 $\pm$ 4.06 & 92.08\,\% & 3.33 $\pm$ 0.02 \\
+\midrule
+\multicolumn{7}{l}{\textbf{Reducción de tamaño (single-stage vs multi-stage):} 80.85\,\%} \\
+\multicolumn{7}{p{0.96\textwidth}}{\scriptsize\textit{Nota de validez:} Las variantes comparan python:3.12.8-bookworm (single) frente a python:3.12.8-slim-bookworm (multi); la reducción de tamaño refleja el efecto combinado de la imagen base slim y del multi-stage build.} \\
+\bottomrule
+\end{tabular}
+\end{table}

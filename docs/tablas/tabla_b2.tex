@@ -1,0 +1,18 @@
+% Generado automáticamente por analysis/generar_resultados.py (no editar manualmente)
+\begin{table}[htbp]
+\centering
+\caption{Resultados del experimento B2: respuestas de la API, estados de salud y tiempos de recuperación por escenario (media $\pm$ desviación estándar muestral).}
+\label{tab:resultados-b2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} c >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Escenario} & \textbf{$n$} & \textbf{HTTP API} & \textbf{Código de error} & \textbf{Healthcheck} & \textbf{Recuperación (ms)} \\
+\midrule
+caida\_bd & 5 & 503 (5) & SERVICIO\_NO\_DISPONIBLE (5) & healthy (1), unhealthy (4) & 22448.88 $\pm$ 21870.05 \\
+caida\_microservicio & 5 & 200 (5) & RECUPERADO\_OK (5) & healthy (5) & 8038.02 $\pm$ 989.52 \\
+\midrule
+\multicolumn{6}{p{0.96\textwidth}}{\scriptsize\textit{Nota metodológica:} Los datos de data/b2\_fallos.csv no sustituyen los registros HTTP fechados necesarios para comprobar la latencia <= 2,5 s de HTTP 503 ni todos los campos de ErrorResponse.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
