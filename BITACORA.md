@@ -785,3 +785,34 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 - [ ] Recibir `data/b2_fallos.csv`, evidencias `EV03`–`EV04`, validación definitiva del mecanismo de inyección B2 y salida `--entorno` de Kenny España, junto con `docs/seccion_discusion_pe_u2.tex` de Heiner Zambrano.
 - [ ] Ejecutar la validación integral de los tres CSV, generar automáticamente las tablas LaTeX (`docs/tablas/`) y gráficos definitivos (`analysis/` y `docs/figuras/`), generar y verificar `data/SHA256SUMS` y obtener la evidencia personal `EV08`.
 - [ ] Integrar B2, la corrección definitiva del protocolo B2, la discusión de Heiner y las conclusiones cuantificadas definitivas de `H1`, `H2` y `H3` en `docs/informe_pe_u2.pdf`.
+
+---
+
+## Sesión 29 — 12/12/2026 (Registro del procesamiento experimental del 11/12 e integración de resultados B1–B3, protocolo B2 y trazabilidad SHA-256 — `GA-SUM-03 / PE-U2`)
+
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`, primer avance del `12/12/2026`, Commit 7 de integración experimental; las tareas del cierre del `11/12` fueron ejecutadas personalmente por el autor y la integración documental del `12/12` contó con asistencia supervisada de IA Antigravity)
+- **Presentes:** Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. **A. Actividades ejecutadas personalmente por Luis Alberto Paca Pilataza el viernes `11/12/2026` (`23:45:50`, commit `9efa55a`):**
+   - Validación integral de los tres CSV reales (`data/b1_multistage.csv`, `data/b2_fallos.csv` y `data/b3_escalado.csv`) mediante `python analysis/generar_resultados.py --solo-validar` (resultado `OK` en los tres bloques).
+   - Generación automática mediante `python analysis/generar_resultados.py` de las tres tablas LaTeX (`docs/tablas/tabla_b1.tex`, `tabla_b2.tex`, `tabla_b3.tex`) y los doce archivos gráficos (`fig_b1_multistage`, `fig_b2_recuperacion` y `fig_b3_escalado` en formatos `PDF` y `PNG` en `analysis/` y `docs/figuras/`).
+   - Generación y verificación criptográfica del manifiesto `data/SHA256SUMS` mediante `python experimentos/auditar_entorno_hashes.py --generar-sha256` y `--verificar-sha256` (`OK` en los 3 CSV), publicando los 20 archivos correspondientes en el commit `9efa55a`.
+2. **B. Actividades de integración documental del sábado `12/12/2026` (con asistencia supervisada de IA Antigravity):**
+   - **Entorno experimental de Kenny y protocolo B2:** incorporación en la Tabla 5 (`tab:entorno-auditado`) de los datos reales de la Estación 3 proporcionados por Kenny Isaías España Vera mediante mensaje con la salida reportada de `auditar_entorno_hashes.py --entorno` (`2026-12-12T02:31:25Z`, Windows 10 `10.0.19045`, AMD Ryzen 3 7320U de 8 núcleos lógicos, `7.24 GB` RAM, Python `3.12.5`, Docker `29.4.3`, Compose `v5.1.3`, 2 CPU / ~3 GB RAM en Docker Desktop), declarando explícitamente su procedencia; actualización de todas las menciones a B2 en `docs/informe_pe_u2.tex` para documentar el mecanismo realmente ejecutado en `4856733` (`os.kill(1, signal.SIGTERM)` al PID 1 de Uvicorn activando `restart: unless-stopped`), diferenciándolo de `SIGKILL` y manteniendo intacta `H2`.
+   - **Integración de resultados B1–B3, tablas, gráficos, `EV03`/`EV04` y `data/SHA256SUMS`:** inclusión directa mediante `\input` de las tres tablas generadas (empleando una envoltura local segura de ancho en `docs/informe_pe_u2.tex` para ajustar `tabla_b3.tex` sin alterar sus datos ni regenerar los archivos de `9efa55a`), integración de los tres gráficos vectoriales `PDF` intactos (manteniendo constancia de las observaciones visuales menores), incrustación de las capturas originales `EV03` y `EV04` de Kenny, redacción descriptiva de B1 (`80,85 %` tamaño, `95,96 %` caché *multi-stage*, `92,08 %` *single-stage* con denominadores y unidades `MiB`/`MB` declarados), B2 (`5/5` `HTTP 503`, `ErrorResponse` 7 campos en `EV03`, `22.448,88 ± 21.870,05 ms` en `caida_bd` conservando Rep. 2 de `60.075,94 ms` `healthy`; `RestartCount` `0→5` y `8.038,02 ± 989,52 ms` `< 15 s` en `caida_microservicio`, declarando la ausencia de latencia `503` y `Retry-After` y el uso de `SIGTERM`) y B3 (`-1,44 %` latencia media, `+30,98 %` media `p95` por repetición, `-7,18 %` RPS, `3.600/3.600` `HTTP 200` y `0 %` errores `5xx`), e incorporación de la tabla de trazabilidad `data/SHA256SUMS`.
+   - **Actualización de aportes, `README.md`, declaración de IA y compilación:** incorporación de `4856733`, `dac869c`, `a39cc95` (Kenny) y `9efa55a` (Luis, 20 archivos) en `tab:aportes-pe-u2` (excluyendo *merges*), actualización de la sección `PE-U2` de `README.md` y compilación/revisión visual de `docs/informe_pe_u2.pdf` (versión `0.5`, `12/12/2026`).
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D44 | Organizar la jornada del `12/12/2026` en cuatro avances progresivos (Commit 7: integración experimental B1–B3, entorno B2, `EV03`/`EV04`, tablas/gráficos y `SHA256SUMS`; Commit 8: discusión integrada y conclusiones definitivas; Commit 9: evidencia personal `EV08` en CMD y complementarias; Commit 10: video, hoja SGA y cierre), conservando intactos los archivos generados en `9efa55a` y resolviendo el ancho de `tabla_b3.tex` mediante envoltura desde `docs/informe_pe_u2.tex`. | Luis Paca | `README.md`, `docs/informe_pe_u2.tex`, `docs/informe_pe_u2.pdf`, `BITACORA.md` |
+
+### Problemas resueltos
+- Se eliminó toda contradicción documental sobre el estado de B2 en portada, coordinación, arquitectura, implementación, protocolo, resultados y tabla de aportes, manteniendo intactas las limitaciones reales de comprobabilidad de `H2`.
+- Se integró `docs/tablas/tabla_b3.tex` mediante `\input` con ajuste automático a `\textwidth` desde el preámbulo del documento principal sin modificar ni regenerar los archivos publicados en `9efa55a`.
+
+### Pendientes para los siguientes avances del 12/12/2026 (Commits 8, 9 y 10)
+- [ ] **Commit 8:** integrar `docs/seccion_discusion_pe_u2.tex` (Heiner Zambrano), contrastar definitivamente `H1`, `H2` y `H3` y redactar las conclusiones cuantificadas finales.
+- [ ] **Commit 9:** obtener personalmente en CMD la evidencia obligatoria `ev08_luis_analysis_sha256_latex.png`, incorporar las tres capturas complementarias del `11/12` (`ev08a`–`ev08c`) y documentarlas en el informe.
+- [ ] **Commit 10:** incorporar el enlace del video de presentación, generar la hoja SGA y ejecutar la revisión final de entrega.
