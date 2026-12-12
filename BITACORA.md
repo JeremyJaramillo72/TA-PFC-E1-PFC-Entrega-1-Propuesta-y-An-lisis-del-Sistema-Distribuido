@@ -705,7 +705,34 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 
 ---
 
-## Sesión 26 — 11/12/2026 (Documentación PE-U2 en README, integración de evidencias, entorno B1 y observaciones metodológicas — `GA-SUM-03 / PE-U2`)
+## Sesión 26 — 11/12/2026 (Ejecución real del experimento B3, verificación Postman en vivo y evidencias — `GA-SUM-03 / PE-U2`)
+
+- **Hora:** 15:00 – 18:00 y 20:00 – 20:35 *(pausa intermedia entre 18:00 y 20:00 por corte de suministro eléctrico)*
+- **Modalidad:** Ejecución experimental en equipo local Windows (`HP`, usuario `hp\heiner`) con Docker Desktop `29.6.1` y Postman
+- **Presentes:** Heiner Ariel Zambrano Ronquillo
+
+### Temas tratados
+1. **Auditoría del entorno y levantamiento completo del despliegue:** registro del entorno real mediante `python experimentos/auditar_entorno_hashes.py --entorno` (`Windows 11`, `12th Gen Intel(R) Core(TM) i7-1255U`, `12` núcleos lógicos, `15.68 GB` RAM, `Docker 29.6.1`, `Docker Compose v5.2.0`), ajuste temporal de `RATE_LIMIT_AUTH_PER_MIN=20000` en el `.env` local (restaurado a `100` al concluir las pruebas) y despliegue saludable de los `17` contenedores en `docker compose up -d --build`.
+2. **Corrección de sonda DNS en `experimentos/b3_escalado.py` y ejecución oficial de B3:** se detectó que, al escalar de `3` a `1` réplica, la caché DNS de Kong retenía direcciones previas generando `502`/`504`; se reforzó `verificar_reparto_replicas` en `experimentos/b3_escalado.py` para exigir `0` errores HTTP y recargar Kong cuando exista caché obsoleta. Con la corrección aplicada se obtuvieron las `6` corridas oficiales (`600` solicitudes, `20` clientes simultáneos, `0,00 %` de errores en ambos niveles):
+   - `1` réplica (`n=3`): latencia media `122,01 ± 17,11 ms`, media `p95` `199,18 ± 59,46 ms`, rendimiento `114,91 ± 12,50 RPS`, errores `0,00 %`.
+   - `3` réplicas (`n=3`, reparto `~200/200/200` por contenedor en `X-Replica-Host`): latencia media `120,25 ± 15,14 ms`, media `p95` `260,89 ± 44,21 ms`, rendimiento `106,66 ± 4,78 RPS`, errores `0,00 %`.
+3. **Validación automática de Postman (`Collection Runner`) y archivo crudo:** verificación completa en vivo de `docs/api/bolsa_uteq_pe_u2.postman_collection.json` contra `http://localhost:8000` con `34/34` aserciones aprobadas (`Failed: 0`, `Errors: 0`) y validación del CSV crudo mediante `analysis/generar_resultados.py --experimentos B3 --solo-validar`.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D41 | Reforzar `verificar_reparto_replicas` en `experimentos/b3_escalado.py` para exigir `0` errores HTTP y limpiar caché DNS de Kong al escalar entre `1` y `3` réplicas, y publicar el CSV crudo `data/b3_escalado.csv` junto con las capturas fechadas `ev05_heiner_b3_carga_replicas.png` y `ev06_heiner_postman_tests_ok.png`. | Heiner | `experimentos/b3_escalado.py`, `data/b3_escalado.csv`, `docs/figuras/evidencias_pe_u2/ev05_heiner_b3_carga_replicas.png`, `docs/figuras/evidencias_pe_u2/ev06_heiner_postman_tests_ok.png` |
+
+### Problemas resueltos
+- Se eliminó la contaminación por caché DNS de Kong al reducir réplicas (`3 → 1`) exigiendo verificación `HTTP 200` limpia en `X-Replica-Host` y recarga declarativa automática de Kong antes de las mediciones, pasando de `66,67 %` de errores `502`/`504` a `0,00 %` en todas las corridas.
+- Se verificó la compatibilidad exacta de `data/b3_escalado.csv` con `analysis/generar_resultados.py` sin editar ninguna celda manualmente y se restauró `RATE_LIMIT_AUTH_PER_MIN=100` en `.env` local.
+
+### Pendientes para el cierre de la jornada
+- [ ] Redactar `docs/seccion_discusion_pe_u2.tex` con el contraste de hipótesis B1–B3, decisiones para el PFC y amenazas a la validez una vez publicado `data/b2_fallos.csv`.
+
+---
+
+## Sesión 27 — 11/12/2026 (Documentación PE-U2 en README, integración de evidencias, entorno B1 y observaciones metodológicas — `GA-SUM-03 / PE-U2`)
 
 - **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`, segundo avance documental del `11/12/2026`, reorganizado ante la ausencia pendiente de los CSV de B2 y B3)
 - **Presentes:** Luis Alberto Paca Pilataza
@@ -720,7 +747,7 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 ### Decisiones tomadas
 | # | Decisión | Responsable | Evidencia |
 | :--- | :--- | :--- | :--- |
-| D41 | Reorganizar el quinto avance (`Commit 5`) para incorporar la documentación de `GA-SUM-03 / PE-U2` en `README.md`, las especificaciones del equipo B1 de Jeremy con procedencia declarada, las seis evidencias reales publicadas, la documentación de reproducibilidad desde clon limpio, las observaciones metodológicas de B1/B2 y la tabla de aportes actualizada en `docs/informe_pe_u2.pdf`, reservando para el `Commit 6` el procesamiento estadístico conjunto de los tres CSV, tablas/gráficos finales, `data/SHA256SUMS`, `EV08`, la discusión de Heiner, el ajuste definitivo del protocolo B2 y las conclusiones cuantificadas. | Luis Paca | `README.md`, `docs/informe_pe_u2.tex`, `docs/informe_pe_u2.pdf`, `BITACORA.md` |
+| D42 | Reorganizar el quinto avance (`Commit 5`) para incorporar la documentación de `GA-SUM-03 / PE-U2` en `README.md`, las especificaciones del equipo B1 de Jeremy con procedencia declarada, las seis evidencias reales publicadas, la documentación de reproducibilidad desde clon limpio, las observaciones metodológicas de B1/B2 y la tabla de aportes actualizada en `docs/informe_pe_u2.pdf`, reservando para el `Commit 6` el procesamiento estadístico conjunto de los tres CSV, tablas/gráficos finales, `data/SHA256SUMS`, `EV08`, la discusión de Heiner, el ajuste definitivo del protocolo B2 y las conclusiones cuantificadas. | Luis Paca | `README.md`, `docs/informe_pe_u2.tex`, `docs/informe_pe_u2.pdf`, `BITACORA.md` |
 
 ### Problemas resueltos
 - Se aseguró la separación estricta entre las cuatro estaciones de trabajo en `tab:entorno-auditado` sin reutilizar especificaciones de un integrante para otro y declarando la fuente exacta de los datos de Jeremy.
