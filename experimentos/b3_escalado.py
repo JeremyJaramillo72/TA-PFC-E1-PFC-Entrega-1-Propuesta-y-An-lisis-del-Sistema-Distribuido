@@ -272,9 +272,9 @@ def asegurar_ofertas_semilla(url_base: str, token_emp: str, token_admin: str, mi
 
 
 def verificar_reparto_replicas(
-    url_base: str, token: str, replicas_esperadas: int, espera_max_s: int = 30
+    url_base: str, token: str, replicas_esperadas: int, espera_max_s: int = 45
 ) -> Counter[str]:
-    """Comprueba mediante X-Replica-Host que Kong distribuye tráfico entre las réplicas activas."""
+    """Comprueba mediante X-Replica-Host que Kong enruta limpio entre las réplicas activas."""
     url = f"{url_base.rstrip('/')}/api/v1/ofertas?page=1&size=20"
     sondeos = max(9, replicas_esperadas * 5)
     limite = time.perf_counter() + espera_max_s
@@ -284,6 +284,7 @@ def verificar_reparto_replicas(
     with httpx.Client(timeout=10.0) as cliente:
         while True:
             conteo.clear()
+            errores_sonda = 0
             for _ in range(sondeos):
                 resp = cliente.get(
                     url,
@@ -293,10 +294,17 @@ def verificar_reparto_replicas(
                         "X-Correlation-ID": str(uuid.uuid4()),
                     },
                 )
+                if resp.status_code != 200:
+                    errores_sonda += 1
                 host = resp.headers.get("X-Replica-Host", "desconocido")
                 conteo[host] += 1
             distintas = len([k for k in conteo if k != "desconocido"])
-            if replicas_esperadas <= 1 or distintas >= replicas_esperadas:
+            listo = (
+                errores_sonda == 0
+                and "desconocido" not in conteo
+                and distintas == replicas_esperadas
+            )
+            if listo:
                 break
             if not recarga_intentada:
                 recarga_intentada = True
@@ -305,8 +313,8 @@ def verificar_reparto_replicas(
                 continue
             if time.perf_counter() > limite:
                 print(
-                    f"[AVISO] Solo se observaron {distintas}/{replicas_esperadas} réplicas distintas "
-                    f"en X-Replica-Host: {dict(conteo)}"
+                    f"[AVISO] Sonda incompleta ({distintas}/{replicas_esperadas} réplicas, "
+                    f"errores_sonda={errores_sonda}) en X-Replica-Host: {dict(conteo)}"
                 )
                 break
             time.sleep(2)
