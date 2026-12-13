@@ -876,3 +876,32 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 ### Pendientes para el cierre del 12/12/2026
 - [ ] Integración de `\input{seccion_discusion_pe_u2}` en `docs/informe_pe_u2.tex` y compilación final por Luis Paca.
 - [ ] Participación con cámara y voz en el video de respaldo del equipo (ejecución en Postman y explicación de resultados B3).
+
+---
+
+## Sesión 32 — 12/12/2026 (Integración modular de la discusión de Heiner y evidencias personales EV08–EV08c de reproducibilidad — `GA-SUM-03 / PE-U2`)
+
+- **Hora observada en evidencia principal `EV08`:** identificación `18:47`, captura con reloj de Windows `18:49` (`12/12/2026`)
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`, Commit 9 — ejecución personal de verificación en Windows CMD por Luis Alberto Paca Pilataza y asistencia documental supervisada de IA Antigravity)
+- **Presentes:** Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. **A. Actividades ejecutadas personalmente por Luis Alberto Paca Pilataza (`12/12/2026`, `18:47`–`18:49`, `DESKTOP-OSLA9DF` / `desktop-osla9df\junior25`):**
+   - Ejecución personal en Windows CMD de `whoami`, `hostname`, `date /t` y `time /t` (`18:47`), `python analysis/generar_resultados.py` (validación `OK` de B1–B3 y generación determinista de los `15` archivos), `python experimentos/auditar_entorno_hashes.py --verificar-sha256` (`3/3 OK` contra `data/SHA256SUMS`) y compilación reproducible en cuatro pasadas (`pdflatex` → `biber` → `pdflatex` → `pdflatex`) de `docs/informe_pe_u2.pdf` (`40 páginas`, `3.357.500 bytes`), capturada con el reloj de Windows (`18:49`) en `docs/figuras/evidencias_pe_u2/ev08_luis_analysis_sha256_latex.png`.
+   - Aporte de las tres capturas originales del `11/12/2026` (`23:50`) acreditando la validación inicial, generación de `data/SHA256SUMS` y creación del commit `9efa55a` (`ev08a_luis_validacion_resultados.png`, `ev08b_luis_generacion_sha256.png`, `ev08c_luis_commit_resultados.png`).
+2. **B. Actividades de auditoría e integración documental del `12/12/2026` (con asistencia supervisada de IA Antigravity):**
+   - **Auditoría inicial y contraste de `docs/seccion_discusion_pe_u2.tex`:** verificación en solo lectura de la sincronización en `c4b11aa` (Commit 8 `66fa77d` de Luis; `0d1f42c` y `c4b11aa` de Heiner), validación de las `9/9` citas en `docs/referencias_pe_u2.bib`, comprobación de todas las métricas frente a los CSV e integración directa mediante `\input{seccion_discusion_pe_u2}` en la Sección 6 de `docs/informe_pe_u2.tex` conservando intacto el archivo original de Heiner (`@Heiner-ZZZ`), añadiendo únicamente una nota editorial externa sobre `--retries=6` (`60 s`) en `HEALTHCHECK` y el carácter plausible de la descarga inicial en B1.
+   - **Integración de evidencias `EV08`–`EV08c` y análisis de archivos regenerados:** ubicación de las cuatro capturas como PNG válidos en `docs/figuras/evidencias_pe_u2/`, integración de `EV08` en la Sección 5.4 y de `EV08a`–`EV08c` en el nuevo Anexo B; verificación mediante `git diff` de que las 3 tablas y 6 PNG regenerados son idénticos byte a byte y los 6 PDF varían únicamente en `6 bytes` del metadato `/CreationDate` (`20261211234318` → `20261212184805/06`) sin modificar ni revertir archivos versionados ni alterar CSV/`SHA256SUMS`.
+   - **Cierre documental de Commit 9 y compilación `v0.8`:** actualización de portada a versión `0.8`, eliminación de todas las menciones obsoletas sobre discusión y `EV08` pendientes, actualización de `tab:aportes-pe-u2` (`66fa77d`, `0d1f42c`, `c4b11aa`), declaración de uso de IA y `README.md` (enlaces a las 14 evidencias), recompilación en cuatro pasadas (`pdflatex` → `biber` → `pdflatex` → `pdflatex`), limpieza de los 8 auxiliares temporales de LaTeX en `docs/` y verificación visual del PDF.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D47 | Integrar `docs/seccion_discusion_pe_u2.tex` (`0d1f42c`, Heiner Zambrano) en la Sección 6 mediante `\input` preservando intacto su contenido y autoría, incorporar la evidencia principal personal `EV08` (`12/12/2026 18:47–18:49`) en la Sección 5.4 y las tres complementarias del `11/12` (`EV08a`–`EV08c`) en el Anexo B, actualizar `README.md` y el informe a versión `0.8` dejando pendiente únicamente el cierre administrativo del Commit 10. | Luis Paca | `docs/figuras/evidencias_pe_u2/ev08*.png`, `README.md`, `docs/informe_pe_u2.tex`, `docs/informe_pe_u2.pdf`, `BITACORA.md` |
+
+### Problemas resueltos
+- Se constató byte a byte que la regeneración de `analysis/generar_resultados.py` durante `EV08` produce tablas y PNG idénticos y únicamente actualiza 6 bytes de `/CreationDate` en los 6 PDF vectoriales, comprobando la reproducibilidad determinista sin alterar CSV ni `data/SHA256SUMS`.
+- Se retiraron todas las referencias obsoletas a la discusión de Heiner y a `EV08` como pendientes, consolidando el informe técnico completo en versión `0.8` previo al cierre administrativo.
+
+### Pendiente únicamente para el Commit 10 (cierre administrativo y entrega final)
+- [ ] **Commit 10:** grabar e incorporar el enlace real del video de presentación del equipo, generar `docs/hoja_sga.pdf` y realizar la revisión final de entrega en el SGA.
