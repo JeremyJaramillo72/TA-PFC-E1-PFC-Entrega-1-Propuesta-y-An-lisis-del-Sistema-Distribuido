@@ -30,6 +30,12 @@ Plataforma distribuida basada en microservicios para gestionar la inserción lab
 
 ## Videos de presentación
 
+### Práctica Experimental de la Unidad 2 (`GA-SUM-03 / PE-U2`) — Contenerización y despliegue de microservicios
+Video de respaldo del equipo **EJPZ** (5–7 min, participación con rostro y voz de los cuatro integrantes) mostrando el despliegue reproducible con Docker Compose, Portainer, las pruebas en Postman y la demostración experimental de `servicio-ofertas`.
+
+- **Enlace (YouTube):** https://youtu.be/5oW-XKHsL7s
+- **Fecha de grabación:** 12 de diciembre de 2026.
+
 ### Entrega 2 (`TA-PFC-E2`) — Arquitectura de microservicios, API REST y Docker
 Video de presentación del equipo **EJPZ** (5–7 min) demostrando la arquitectura de siete microservicios, Kong API Gateway, el contrato OpenAPI 3 y la prueba de concepto con `docker compose up`.
 
@@ -312,13 +318,13 @@ La práctica experimental `GA-SUM-03 / PE-U2` (*Contenerización y despliegue de
 
 > **Estado verificado al `12/12/2026` (commit `701a8df`):**
 > - **Ejecutado y publicado:** despliegue base reproducible de los **15 contenedores `healthy`** (`ev01`/`ev02a` de Jeremy y clon limpio `ev07`/`ev07a`/`ev07b` de Luis sobre `eb689f3`); ejecución y CSV reales de los tres experimentos —**B1** (`data/b1_multistage.csv`, `ev02b`), **B2** (`data/b2_fallos.csv`, `ev03`/`ev04`, con inyección `SIGTERM` al PID 1 en `4856733`) y **B3** (`data/b3_escalado.csv`, `ev05`, con corrección DNS en `8a69dc6`)—; verificación en vivo de la colección **Postman `PE-U2`** (`34/34` aserciones aprobadas, `ev06`); validación integral de los tres CSV, generación automática de las **3 tablas LaTeX** (`docs/tablas/tabla_b1.tex`–`tabla_b3.tex`), los **12 archivos gráficos** (`analysis/` y `docs/figuras/`) y el manifiesto verificado [`data/SHA256SUMS`](data/SHA256SUMS) (`9efa55a`, `ev08a`–`ev08c`); integración experimental B1–B3 (`0fd4734`), conclusiones cuantificadas (`66fa77d`), discusión crítica y amenazas a la validez [`docs/seccion_discusion_pe_u2.tex`](docs/seccion_discusion_pe_u2.tex) (`0d1f42c` / Sesión 31 `c4b11aa` de Heiner Zambrano) y evidencia personal reproducible en Windows CMD [`ev08_luis_analysis_sha256_latex.png`](docs/figuras/evidencias_pe_u2/ev08_luis_analysis_sha256_latex.png) (`701a8df`) integrados en [`docs/informe_pe_u2.pdf`](docs/informe_pe_u2.pdf) (versión `0.9` candidata a `1.0`), junto con la hoja de entrega SGA independiente [`docs/hoja_sga_pe_u2.pdf`](docs/hoja_sga_pe_u2.pdf); suite estática [`tests/test_coherencia_pe_u2.py`](tests/test_coherencia_pe_u2.py) (`322318a`) y diagrama de arquitectura.
-> - **Pendiente para declarar la entrega completamente finalizada (`v1.0`):** incorporar el enlace definitivo del **video de presentación grupal** (`5–7 min`) una vez publicado.
+> - **Video de respaldo publicado (`12/12/2026`):** enlace público disponible en https://youtu.be/5oW-XKHsL7s (rostro y voz de los cuatro integrantes del equipo EJPZ).
 
 ### Video de presentación (`GA-SUM-03 / PE-U2`) y documentos de entrega
 
-- **Informe técnico experimental (versión `0.9`):** [`docs/informe_pe_u2.pdf`](docs/informe_pe_u2.pdf) (fuente: [`docs/informe_pe_u2.tex`](docs/informe_pe_u2.tex), discusión modular: [`docs/seccion_discusion_pe_u2.tex`](docs/seccion_discusion_pe_u2.tex), bibliografía IEEE 2022–2026: [`docs/referencias_pe_u2.bib`](docs/referencias_pe_u2.bib)).
+- **Informe técnico experimental (`GA-SUM-03 / PE-U2`):** [`docs/informe_pe_u2.pdf`](docs/informe_pe_u2.pdf) (fuente: [`docs/informe_pe_u2.tex`](docs/informe_pe_u2.tex), discusión modular: [`docs/seccion_discusion_pe_u2.tex`](docs/seccion_discusion_pe_u2.tex), bibliografía IEEE 2022–2026: [`docs/referencias_pe_u2.bib`](docs/referencias_pe_u2.bib)).
 - **Hoja de entrega SGA (`GA-SUM-03 / PE-U2`, 1 página):** [`docs/hoja_sga_pe_u2.pdf`](docs/hoja_sga_pe_u2.pdf) (fuente: [`docs/hoja_sga_pe_u2.tex`](docs/hoja_sga_pe_u2.tex); creada de forma independiente para preservar intacta [`docs/hoja_sga.pdf`](docs/hoja_sga.pdf) de la Entrega 2 `TA-PFC-E2`).
-- **Video de presentación grupal (5–7 min, participación de los cuatro integrantes):** *pendiente de publicación definitiva; se incorporará el enlace público accesible para el docente en cuanto esté disponible.*
+- **Video de respaldo grupal (5–7 min, participación de los cuatro integrantes):** https://youtu.be/5oW-XKHsL7s *(grabado y publicado el 12 de diciembre de 2026)*.
 
 ### Arquitectura distribuida y diagrama de despliegue
 
@@ -530,4 +536,4 @@ La salida compilada se ubica en [`docs/informe_pe_u2.pdf`](docs/informe_pe_u2.pd
 | Heiner Ariel Zambrano Ronquillo (`@Heiner-ZZZ`) | Responsable de Calidad — Postman/QA y B3 | `7` (`c2b2137`, `0eb8501`, `7ba1844`, `8a69dc6`, `ff831ae`, `0d1f42c`, `c4b11aa`) | Colección/entorno Postman (`34/34` en vivo), `experimentos/b3_escalado.py` (fix DNS), `data/b3_escalado.csv`, `EV05`–`EV06`, `docs/seccion_discusion_pe_u2.tex`, Sesiones 23–24, 26 y 31 |
 | Luis Alberto Paca Pilataza (`@Luis-paca`) | Documentación y Automatización Analítica | `9` publicados (`c2ba9fd`, `7ecc8e3`, `1c8abeb`, `7ce5837`, `1b096ea`, `9efa55a`, `0fd4734`, `66fa77d`, `701a8df`) + cierre documental en preparación | `informe_pe_u2.{tex,pdf}`, `hoja_sga_pe_u2.{tex,pdf}`, `referencias_pe_u2.bib` (9 refs 2022–2026), `generar_resultados.py`, `auditar_entorno_hashes.py`, diagrama `arquitectura_pe_u2`, 3 tablas, 12 gráficos, `data/SHA256SUMS`, `EV07`–`EV08c`, `README.md`, Sesiones 20–22, 25, 27–30 y 32–33 |
 
-*Pendiente único antes de declarar la entrega completamente finalizada (`v1.0`):* incorporar el enlace público del video grupal (`5–7 min`).
+**Video de respaldo `GA-SUM-03 / PE-U2` publicado:** https://youtu.be/5oW-XKHsL7s
