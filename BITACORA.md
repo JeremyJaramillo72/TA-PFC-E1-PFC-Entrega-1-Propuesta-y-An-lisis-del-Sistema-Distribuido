@@ -905,3 +905,28 @@ Asignatura: Aplicaciones Distribuidas (ISR-701) — SPA 2026-2027
 
 ### Pendiente únicamente para el Commit 10 (cierre administrativo y entrega final)
 - [ ] **Commit 10:** grabar e incorporar el enlace real del video de presentación del equipo, generar `docs/hoja_sga.pdf` y realizar la revisión final de entrega en el SGA.
+
+---
+
+## Sesión 33 — 12/12/2026 (Preparación de cierre documental, declaración de IA, hoja SGA independiente de PE-U2 y auditoría final — `GA-SUM-03 / PE-U2`)
+
+- **Modalidad:** Trabajo técnico individual en repositorio local (`GA-SUM-03 / PE-U2`, preparación del cierre documental Commit 10 con asistencia supervisada de IA)
+- **Presentes:** Luis Alberto Paca Pilataza
+
+### Temas tratados
+1. **Auditoría inicial y verificación integral del repositorio:** se confirmó en solo lectura la sincronización de `main` y `origin/main` en el Commit 9 (`701a8df`, `12/12/2026 19:09:01`, `8` archivos), sin nuevos aportes remotos de compañeros; se validaron los tres CSV (`analysis/generar_resultados.py --solo-validar`), la integridad `3/3 OK` de `data/SHA256SUMS` (`--verificar-sha256`), las `14` capturas (`EV01`–`EV08c`), las `3` tablas, los `12` gráficos y `docs/seccion_discusion_pe_u2.tex`. Se confirmó que los `6` archivos `fig_b*.pdf` modificados localmente por la ejecución personal de `EV08` difieren únicamente en `6 bytes` del metadato `/CreationDate` y permanecen sin revertir ni incluir en el commit.
+2. **Actualización de la Declaración de uso de IA y tabla de aportes en `docs/informe_pe_u2.tex`:** se reemplazó la lista extensa de la Sección 10 por un único párrafo formal en tercera persona sobre el uso de inteligencia artificial generativa Gemini como herramienta de apoyo en revisión/corrección del documento LaTeX y asistencia en scripts (sin inventar versión del modelo y conservando intactos los registros históricos de `BITACORA.md`). Se actualizó la Tabla 14 (`tab:aportes-pe-u2`) al commit `701a8df` con los `30` commits técnicos reales del equipo (`9` Jeremy, `5` Kenny, `7` Heiner, `9` Luis + cierre documental en preparación, excluyendo los *merges* `000440c` y `9f36dc6`), y se incorporó la nota del video de presentación grupal (5–7 min, pendiente de enlace definitivo).
+3. **Creación y compilación de la hoja de entrega SGA independiente (`docs/hoja_sga_pe_u2.{tex,pdf}`):** tras detectar que `docs/hoja_sga.{tex,pdf}` corresponde a la Entrega 2 (`TA-PFC-E2`, `5/12/2026`) y contar con autorización expresa, se elaboró y compiló `docs/hoja_sga_pe_u2.tex` / `docs/hoja_sga_pe_u2.pdf` con el encabezado institucional tipográfico UTEQ de una sola página exacta, los datos académicos reales, los cuatro integrantes, el resumen de entregables `PE-U2` y la URL completa del repositorio en una sola línea, preservando intactas las entregas anteriores.
+4. **Actualización de `README.md` y compilación `v0.9`:** se actualizó exclusivamente la sección `GA-SUM-03 / PE-U2` de `README.md` (objetivos experimentales, enlaces a `docs/informe_pe_u2.pdf` y `docs/hoja_sga_pe_u2.{tex,pdf}`, apartado de video pendiente, enlaces a las `14` evidencias y tabla de aportes individuales) y se compilaron `docs/informe_pe_u2.pdf` (versión `0.9`, manteniendo esta versión hasta disponer del enlace real del video) y `docs/hoja_sga_pe_u2.pdf` (1 página) con revisión visual y limpieza de auxiliares.
+
+### Decisiones tomadas
+| # | Decisión | Responsable | Evidencia |
+| :--- | :--- | :--- | :--- |
+| D48 | Crear la hoja de entrega SGA específica de `PE-U2` en `docs/hoja_sga_pe_u2.{tex,pdf}` (1 página exacta con diseño institucional tipográfico) preservando intacta `docs/hoja_sga.{tex,pdf}` de `TA-PFC-E2`, actualizar la Sección 10 de `docs/informe_pe_u2.tex` a la declaración académica breve en tercera persona (Gemini) y consolidar `README.md` y `docs/informe_pe_u2.pdf` en versión `0.9` a la espera únicamente del enlace definitivo del video de presentación. | Luis Paca | `docs/hoja_sga_pe_u2.tex`, `docs/hoja_sga_pe_u2.pdf`, `README.md`, `docs/informe_pe_u2.tex`, `docs/informe_pe_u2.pdf`, `BITACORA.md` |
+
+### Problemas resueltos
+- Se preservó intacta la hoja SGA de la Entrega 2 (`docs/hoja_sga.{tex,pdf}`) mediante la creación del archivo independiente `docs/hoja_sga_pe_u2.{tex,pdf}` de exactamente una página y URL completa en una sola línea.
+- Se sintetizó la Sección 10 del informe en un solo párrafo académico formal manteniendo la trazabilidad histórica completa en `BITACORA.md`.
+
+### Pendiente único antes de cerrar la versión definitiva `1.0` y publicar Commit 10
+- [ ] Incorporar el enlace definitivo y accesible del video de presentación grupal (`5–7 min`) en `README.md`, `docs/informe_pe_u2.tex` (actualizando a versión `1.0`) y `docs/hoja_sga_pe_u2.tex` si corresponde, antes del Commit 10 y la comprobación desde clon limpio.
