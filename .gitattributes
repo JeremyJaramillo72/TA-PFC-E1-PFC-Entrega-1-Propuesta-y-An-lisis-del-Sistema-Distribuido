@@ -1,0 +1,2 @@
+# Preserva finales de linea CRLF de los CSV medidos en Windows para que data/SHA256SUMS valide 3/3 OK en Linux, macOS y Windows
+data/*.csv text eol=crlf
